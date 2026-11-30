@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="native_downloading_title">Camera WiFi Manager — ダウンロード中</string>
+    <string name="native_complete_title">Camera WiFi Manager — ダウンロード完了</string>
+    <string name="native_files_downloaded">ダウンロード済み：%1$s件</string>
+    <string name="native_download_failures">ダウンロード済み：%1$s、失敗：%2$s</string>
+    <string name="native_starting">ダウンロードを開始中…</string>
+    <string name="native_progress_channel">カメラからのダウンロード</string>
+    <string name="native_progress_description">写真と動画のダウンロードの進行状況</string>
+    <string name="native_complete_channel">ダウンロード完了</string>
+    <string name="native_complete_description">カメラからのダウンロード完了時の通知</string>
+    <string name="native_update_ready">Camera WiFi Managerの更新を準備できました</string>
+    <string name="native_update_install">タップして更新をインストール</string>
+    <string name="native_update_failed">Camera WiFi Managerの更新に失敗しました</string>
+    <string name="native_update_retry">インターネットに接続してアプリから再試行してください</string>
+    <string name="native_update_channel">アプリの更新</string>
+    <string name="native_update_description">アプリ更新の準備完了通知</string>
+    <string name="native_updating">アプリの更新をダウンロード中</string>
+</resources>

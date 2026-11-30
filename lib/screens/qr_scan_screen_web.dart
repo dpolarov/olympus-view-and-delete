@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../services/connection_history.dart';
 
 class QrScanScreen extends StatefulWidget {
@@ -15,7 +16,7 @@ class QrScanScreen extends StatefulWidget {
 class _QrScanScreenState extends State<QrScanScreen> {
   final _ssid = TextEditingController();
   final _password = TextEditingController();
-  List<SavedConnection> _history = const [];
+  List<SavedConnection> _history = [];
   String _status = '';
 
   @override
@@ -36,7 +37,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
     if (ssid.isEmpty) return;
 
     setState(() {
-      _status = 'Connect this device to WiFi network "$ssid" in your system settings, then return here and press Done.';
+      _status = context.l10n.connectInstructions(ssid);
     });
   }
 
@@ -50,26 +51,28 @@ class _QrScanScreenState extends State<QrScanScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Connect to Camera')),
+      appBar: AppBar(title: Text(context.l10n.connectCamera)),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          const Text(
-            'Web browsers cannot switch WiFi networks automatically. Enter the camera WiFi credentials, connect through your system settings, then return to the browser.',
-          ),
+          Text(context.l10n.browserWifiExplanation),
           if (_history.isNotEmpty) ...[
             const SizedBox(height: 20),
-            const Text('Saved cameras',
-                style: TextStyle(fontWeight: FontWeight.bold)),
-            ..._history.map((item) => ListTile(
-                  leading: const Icon(Icons.wifi),
-                  title: Text(item.ssid),
-                  subtitle: Text(item.lastConnectedStr),
-                  onTap: () {
-                    _ssid.text = item.ssid;
-                    _password.text = item.password;
-                  },
-                )),
+            Text(
+              context.l10n.savedCameras,
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            ..._history.map(
+              (item) => ListTile(
+                leading: const Icon(Icons.wifi),
+                title: Text(item.ssid),
+                subtitle: Text(item.lastConnectedStr),
+                onTap: () {
+                  _ssid.text = item.ssid;
+                  _password.text = item.password;
+                },
+              ),
+            ),
           ],
           const SizedBox(height: 20),
           TextField(
@@ -80,12 +83,12 @@ class _QrScanScreenState extends State<QrScanScreen> {
           TextField(
             controller: _password,
             obscureText: true,
-            decoration: const InputDecoration(labelText: 'Password'),
+            decoration: InputDecoration(labelText: context.l10n.password),
           ),
           const SizedBox(height: 16),
           FilledButton(
             onPressed: _showInstructions,
-            child: const Text('Show connection instructions'),
+            child: Text(context.l10n.showInstructions),
           ),
           if (_status.isNotEmpty) ...[
             const SizedBox(height: 20),
@@ -93,7 +96,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
             const SizedBox(height: 16),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Done'),
+              child: Text(context.l10n.done),
             ),
           ],
         ],

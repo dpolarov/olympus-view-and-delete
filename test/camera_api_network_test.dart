@@ -7,20 +7,40 @@ import 'package:olympus_tg6_manager/services/camera_api.dart';
 
 CameraApi _apiReturning(
   FutureOr<http.Response> Function(http.Request request) handler,
-) =>
-    CameraApi(client: MockClient((req) async => handler(req)));
+) => CameraApi(client: MockClient((req) async => handler(req)));
 
 CameraFile _file(String name) => CameraFile(
-      directory: '/DCIM/100OLYMP',
-      filename: name,
-      size: 100,
-      attributes: 0,
-      dateRaw: 0,
-      timeRaw: 0,
-      date: DateTime(2024, 1, 1),
-    );
+  directory: '/DCIM/100OLYMP',
+  filename: name,
+  size: 100,
+  attributes: 0,
+  dateRaw: 0,
+  timeRaw: 0,
+  date: DateTime(2024, 1, 1),
+);
 
 void main() {
+  test('listAllFiles retries a temporarily unavailable camera directory after wake', () async {
+    var attempts = 0;
+    final batches = <CameraFile>[];
+    final api = _apiReturning((request) {
+      if (request.url.path == '/switch_cammode.cgi') {
+        return http.Response('', 200);
+      }
+      attempts++;
+      return attempts == 1
+          ? http.Response('Camera busy', 520)
+          : http.Response(
+              'VER_100\n/DCIM/100OLYMP,QA.JPG,100,0,22735,29642',
+              200,
+            );
+    });
+    final files = await api.listAllFiles(onBatch: batches.addAll);
+    expect(attempts, 2);
+    expect(files.single.filename, 'QA.JPG');
+    expect(batches, hasLength(1));
+    api.dispose();
+  });
   group('CameraApi.listImages — network errors', () {
     test('404 yields an empty list (treated as empty directory)', () async {
       final api = _apiReturning((_) => http.Response('', 404));
@@ -99,9 +119,11 @@ void main() {
         }
         return http.Response('OK', 200);
       });
-      final result = await api.deleteFiles(
-        [_file('P1.JPG'), _file('P2.JPG'), _file('P3.JPG')],
-      );
+      final result = await api.deleteFiles([
+        _file('P1.JPG'),
+        _file('P2.JPG'),
+        _file('P3.JPG'),
+      ]);
       expect(result.success, 2);
       expect(result.failed, 1);
     });

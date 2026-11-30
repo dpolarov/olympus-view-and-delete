@@ -101,6 +101,29 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, BACKGROUND_CHANNEL)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
+                    "confirmCameraNetwork" -> {
+                        try {
+                            val identity = CameraDownloadIdentity.confirmConnected(this,
+                                requireNotNull(call.argument<String>("ssid")))
+                            result.success(identity.fingerprint)
+                        } catch (_: Exception) {
+                            result.error("camera_identity_unavailable", "Camera WiFi is unavailable", null)
+                        }
+                    }
+                    "cameraNetworkIdentity", "bindCameraNetwork" -> {
+                        try {
+                            val identity = CameraDownloadIdentity.capture(this)
+                            if (call.method == "bindCameraNetwork") {
+                                val expected = call.argument<String>("expected")
+                                check(expected == null || expected == identity.fingerprint)
+                                check(getSystemService(ConnectivityManager::class.java)
+                                    .bindProcessToNetwork(identity.network))
+                            }
+                            result.success(identity.fingerprint)
+                        } catch (_: Exception) {
+                            result.error("camera_identity_unavailable", "Camera WiFi is unavailable", null)
+                        }
+                    }
                     "getDownloadedKeys" -> result.success(history.getKeys().toList())
                     "markDownloaded" -> {
                         history.mark(call.argument<String>("key") ?: "")
@@ -149,7 +172,8 @@ class MainActivity : FlutterActivity() {
                         }
 
                         try {
-                            BackgroundDownloadService.enqueue(this, org.json.JSONArray(itemsJson)) {
+                            val identity = CameraDownloadIdentity.capture(this)
+                            BackgroundDownloadService.enqueue(this, org.json.JSONArray(itemsJson), identity) {
                                 val serviceIntent = Intent(this, BackgroundDownloadService::class.java)
                                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                                     startForegroundService(serviceIntent)
@@ -158,7 +182,10 @@ class MainActivity : FlutterActivity() {
                                 }
                             }
                         } catch (error: Exception) {
-                            result.error("download_start_failed", error.message, null)
+                            val code = if (error.message == "camera_mismatch" ||
+                                error.message == "camera_identity_unavailable") error.message
+                                else "download_start_failed"
+                            result.error(requireNotNull(code), "Connect to the original camera before downloading", null)
                             return@setMethodCallHandler
                         }
                         result.success(null)

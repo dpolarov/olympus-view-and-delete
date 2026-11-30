@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:http/http.dart' as http;
+
 import 'app_logger.dart';
 import 'file_saver.dart' as file_saver;
 import 'service_config.dart';
@@ -55,8 +56,7 @@ class CameraFile {
   String resizeImgUrl([int size = kPreviewImageSize]) =>
       '$_cameraBase/get_resizeimg.cgi?DIR=$fullPath&size=$size';
   String get downloadUrl => '$_cameraBase$fullPath';
-  String get downloadHistoryKey =>
-      '$fullPath|$size|$dateRaw|$timeRaw';
+  String get downloadHistoryKey => '$fullPath|$size|$dateRaw|$timeRaw';
 
   String get sizeHuman {
     if (size < 1024) return '$size B';
@@ -114,10 +114,10 @@ class CameraApi {
   final http.Client _client;
 
   Map<String, String> get _headers => {
-        'User-Agent': 'OI.Share v2',
-        'Host': cameraIp,
-        'Connection': 'Keep-Alive',
-      };
+    'User-Agent': 'OI.Share v2',
+    'Host': cameraIp,
+    'Connection': 'Keep-Alive',
+  };
 
   /// Test if camera is reachable.
   ///
@@ -153,8 +153,10 @@ class CameraApi {
   /// Switch camera mode: play, rec, shutter
   Future<void> switchMode(String mode) async {
     await _client
-        .get(Uri.parse('$_cameraBase/switch_cammode.cgi?mode=$mode'),
-            headers: _headers)
+        .get(
+          Uri.parse('$_cameraBase/switch_cammode.cgi?mode=$mode'),
+          headers: _headers,
+        )
         .timeout(timeout);
   }
 
@@ -163,18 +165,25 @@ class CameraApi {
   /// If [onBatch] is provided, each directory's files are reported immediately
   /// so the UI can display them progressively.
   /// [depth] guards against pathologically deep / cyclic responses.
-  Future<List<CameraFile>> listImages(String dir,
-      {void Function(List<CameraFile>)? onBatch, int depth = 0}) async {
+  Future<List<CameraFile>> listImages(
+    String dir, {
+    void Function(List<CameraFile>)? onBatch,
+    int depth = 0,
+  }) async {
     if (depth > _maxDirDepth) return [];
     http.Response resp;
     try {
       resp = await _client
-          .get(Uri.parse('$_cameraBase/get_imglist.cgi?DIR=$dir'),
-              headers: _headers)
+          .get(
+            Uri.parse('$_cameraBase/get_imglist.cgi?DIR=$dir'),
+            headers: _headers,
+          )
           .timeout(timeout);
     } catch (e) {
-      AppLogger.warning('listImages($dir) request failed: $e',
-          name: 'camera_api');
+      AppLogger.warning(
+        'listImages($dir) request failed: $e',
+        name: 'camera_api',
+      );
       return []; // empty or inaccessible directory
     }
 
@@ -222,8 +231,10 @@ class CameraApi {
           immediateFiles.add(file);
         }
       } catch (e) {
-        AppLogger.debug('skipping malformed imglist record: $e',
-            name: 'camera_api');
+        AppLogger.debug(
+          'skipping malformed imglist record: $e',
+          name: 'camera_api',
+        );
         continue;
       }
     }
@@ -236,8 +247,11 @@ class CameraApi {
 
     // Then recurse into subdirectories
     for (final subDir in subDirs) {
-      final subFiles =
-          await listImages(subDir, onBatch: onBatch, depth: depth + 1);
+      final subFiles = await listImages(
+        subDir,
+        onBatch: onBatch,
+        depth: depth + 1,
+      );
       files.addAll(subFiles);
     }
 
@@ -247,19 +261,28 @@ class CameraApi {
   /// List all files on the camera.
   /// If [onBatch] is provided, files are reported progressively as each
   /// directory is scanned, allowing the UI to show results immediately.
-  Future<List<CameraFile>> listAllFiles(
-      {void Function(List<CameraFile>)? onBatch}) async {
+  Future<List<CameraFile>> listAllFiles({
+    void Function(List<CameraFile>)? onBatch,
+  }) async {
     try {
       await switchMode('play');
     } catch (e, st) {
       // Non-fatal: camera may already be in play mode. Log for diagnostics.
-      AppLogger.warning('switchMode(play) failed (continuing)',
-          name: 'camera_api', error: e, stackTrace: st);
+      AppLogger.warning(
+        'switchMode(play) failed (continuing)',
+        name: 'camera_api',
+        error: e,
+        stackTrace: st,
+      );
     }
 
     await Future.delayed(kCameraModeSwitchDelay);
 
-    final allFiles = await listImages('/DCIM', onBatch: onBatch);
+    var allFiles = await listImages('/DCIM', onBatch: onBatch);
+    for (var retry = 0; allFiles.isEmpty && retry < 2; retry++) {
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      allFiles = await listImages('/DCIM', onBatch: onBatch);
+    }
 
     // Sort newest first
     allFiles.sort((a, b) => b.date.compareTo(a.date));
@@ -270,8 +293,10 @@ class CameraApi {
   Future<bool> deleteFile(CameraFile file) async {
     try {
       final resp = await _client
-          .get(Uri.parse('$_cameraBase/exec_erase.cgi?DIR=${file.fullPath}'),
-              headers: _headers)
+          .get(
+            Uri.parse('$_cameraBase/exec_erase.cgi?DIR=${file.fullPath}'),
+            headers: _headers,
+          )
           .timeout(timeout);
       // Olympus returns 200 on success; 403/500 etc on failure.
       if (resp.statusCode != 200) return false;
@@ -280,8 +305,10 @@ class CameraApi {
       if (body.contains('error') || body.contains('fail')) return false;
       return true;
     } catch (e) {
-      AppLogger.warning('deleteFile(${file.fullPath}) failed: $e',
-          name: 'camera_api');
+      AppLogger.warning(
+        'deleteFile(${file.fullPath}) failed: $e',
+        name: 'camera_api',
+      );
       return false;
     }
   }
@@ -372,8 +399,12 @@ class CameraApi {
         }
         success++;
       } catch (e, st) {
-        AppLogger.warning('download/save failed for ${files[i].filename}',
-            name: 'camera_api', error: e, stackTrace: st);
+        AppLogger.warning(
+          'download/save failed for ${files[i].filename}',
+          name: 'camera_api',
+          error: e,
+          stackTrace: st,
+        );
         failed++;
       }
       onProgress?.call(i + 1, files.length, files[i].filename);

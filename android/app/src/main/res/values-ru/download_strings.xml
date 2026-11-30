@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="native_downloading_title">Camera WiFi Manager — загрузка</string>
+    <string name="native_complete_title">Camera WiFi Manager — загрузка завершена</string>
+    <string name="native_files_downloaded">Скачано файлов: %1$s</string>
+    <string name="native_download_failures">Скачано: %1$s; ошибок: %2$s</string>
+    <string name="native_starting">Начало загрузки…</string>
+    <string name="native_progress_channel">Загрузки с камеры</string>
+    <string name="native_progress_description">Прогресс загрузки фото и видео</string>
+    <string name="native_complete_channel">Загрузка завершена</string>
+    <string name="native_complete_description">Уведомления о завершении загрузок с камеры</string>
+    <string name="native_update_ready">Обновление Camera WiFi Manager готово</string>
+    <string name="native_update_install">Нажмите для установки обновления</string>
+    <string name="native_update_failed">Сбой обновления Camera WiFi Manager</string>
+    <string name="native_update_retry">Откройте приложение и повторите при доступном интернете</string>
+    <string name="native_update_channel">Обновления приложения</string>
+    <string name="native_update_description">Уведомления о готовности обновления</string>
+    <string name="native_updating">Загрузка обновления приложения</string>
+</resources>

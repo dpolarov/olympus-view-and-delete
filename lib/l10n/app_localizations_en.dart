@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -60,7 +61,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancel => 'Cancel';
 
   @override
-  String get selectFiles => 'Select Files';
+  String get selectFiles => 'Select files';
 
   @override
   String get selectAllDelete => 'Select All & Delete';
@@ -93,7 +94,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deselectAll => 'Deselect all';
 
   @override
-  String get selectByDates => 'Select all by same dates';
+  String get selectByDates => 'Select by dates';
 
   @override
   String get showRaw => 'Show RAW files';
@@ -146,4 +147,584 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get trademarkDisclaimer =>
       'Olympus and OM System are trademarks of their respective owners. This is an unofficial app, not affiliated with or endorsed by OM Digital Solutions.';
+
+  @override
+  String get rawOnly => 'RAW only';
+
+  @override
+  String get jpgOnly => 'JPG only';
+
+  @override
+  String get updateAvailable => 'Update available';
+
+  @override
+  String updateVersionAvailable(String value) {
+    return 'Camera WiFi Manager $value is available.';
+  }
+
+  @override
+  String get whatsNew => 'What\'s new';
+
+  @override
+  String get downloadUpdateBackground =>
+      'Download this update in the background?';
+
+  @override
+  String get later => 'Later';
+
+  @override
+  String get update => 'Update';
+
+  @override
+  String get allowUpdateInstall =>
+      'Allow Camera WiFi Manager to install updates, then return to the app.';
+
+  @override
+  String get notificationsDisabled =>
+      'Notifications are off. Download progress and the Install button will remain visible in Camera WiFi Manager.';
+
+  @override
+  String get updateStarted =>
+      'Update download started. Camera auto-connect is paused until it finishes.';
+
+  @override
+  String get installerUnavailable =>
+      'The installer could not be opened. Use the Install button to try again.';
+
+  @override
+  String get backgroundDownloadFinished => 'Background download finished.';
+
+  @override
+  String get noDownloadedFiles => 'No downloaded files in the current view.';
+
+  @override
+  String get filesQueued => 'Files added to download queue.';
+
+  @override
+  String get updateDownloaded => 'Update downloaded';
+
+  @override
+  String updateReady(String value) {
+    return 'Camera WiFi Manager $value is ready to install.';
+  }
+
+  @override
+  String get updateDownloadFailed => 'Update download failed';
+
+  @override
+  String get apkDownloadFailed =>
+      'The APK could not be downloaded. Check the internet connection and retry.';
+
+  @override
+  String get updatePaused => 'Update paused';
+
+  @override
+  String get waitingInternet =>
+      'Waiting for internet. Do not connect to the camera Wi-Fi until the APK finishes downloading.';
+
+  @override
+  String get androidDownloadPaused =>
+      'Android paused the download and will retry automatically.';
+
+  @override
+  String get downloadingUpdate => 'Downloading update';
+
+  @override
+  String get keepInternet =>
+      'Keep an internet connection. Camera auto-connect is temporarily disabled.';
+
+  @override
+  String get preparingDownload => 'Preparing download…';
+
+  @override
+  String installVersion(String value) {
+    return 'Install $value';
+  }
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get cancelUpdateConnect => 'Cancel update and connect to camera';
+
+  @override
+  String get selectDownloaded => 'Select downloaded';
+
+  @override
+  String get listView => 'List view';
+
+  @override
+  String get gridView => 'Grid view';
+
+  @override
+  String get refreshGallery => 'Refresh gallery';
+
+  @override
+  String get aboutApp => 'About Camera WiFi Manager';
+
+  @override
+  String get tryDemo => 'Try demo mode';
+
+  @override
+  String selectedCount(String value) {
+    return '$value selected';
+  }
+
+  @override
+  String get cancelSelection => 'Cancel selection';
+
+  @override
+  String get downloadSelected => 'Download selected';
+
+  @override
+  String get deleteSelected => 'Delete selected';
+
+  @override
+  String get connectCamera => 'Connect to camera';
+
+  @override
+  String get moreActions => 'More actions';
+
+  @override
+  String get connecting => 'Connecting to camera…';
+
+  @override
+  String get downloadTooltip => 'Download';
+
+  @override
+  String get deleteTooltip => 'Delete';
+
+  @override
+  String get queuedForDownload => 'Queued for download';
+
+  @override
+  String queuedFile(String value) {
+    return 'Queued: $value';
+  }
+
+  @override
+  String get downloadRetry => 'Download failed. Tap to retry.';
+
+  @override
+  String get failedPreview => 'Failed to load preview';
+
+  @override
+  String get loadingPreview => 'Loading preview…';
+
+  @override
+  String get finishDownloads =>
+      'Finish downloads before deleting camera files.';
+
+  @override
+  String get deleteFailed => 'Deletion failed';
+
+  @override
+  String deleteConfirmFile(String value) {
+    return 'Delete $value? This cannot be undone!';
+  }
+
+  @override
+  String downloadConfirmCount(String value, String size) {
+    return 'Download $value file(s) ($size)?';
+  }
+
+  @override
+  String deleteConfirmCount(String value, String size) {
+    return 'Delete $value file(s) ($size)? This cannot be undone!';
+  }
+
+  @override
+  String deleteResults(String value, String failed) {
+    return 'Deleted: $value; failed: $failed';
+  }
+
+  @override
+  String get connectionFailed =>
+      'Connection failed. Check camera Wi-Fi and permissions.';
+
+  @override
+  String get unknownQr => 'Unknown QR format';
+
+  @override
+  String connectInstructions(String value) {
+    return 'Connect to $value in system Wi-Fi settings, then return and press Done.';
+  }
+
+  @override
+  String get connect => 'Connect';
+
+  @override
+  String get showInstructions => 'Show connection instructions';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get cameraPermissionExplanation =>
+      'Camera access is used only to scan the camera’s QR code. You can also use saved cameras or enter Wi-Fi details.';
+
+  @override
+  String get allowCamera => 'Allow camera access';
+
+  @override
+  String get permissionTitle => 'Camera Wi-Fi access';
+
+  @override
+  String get nearbyExplanation =>
+      'Nearby devices access connects directly to the camera. Android 12 and older use location permission for Wi-Fi. The app does not determine your physical location.';
+
+  @override
+  String get continueAction => 'Continue';
+
+  @override
+  String get privacyPolicy => 'Privacy Policy';
+
+  @override
+  String get appDescription =>
+      'Wi-Fi file manager for Olympus/OM System cameras.';
+
+  @override
+  String changelogVersion(String value) {
+    return 'Changelog v$value';
+  }
+
+  @override
+  String get systemLanguage => 'System';
+
+  @override
+  String get demoMode => 'Demo mode';
+
+  @override
+  String get demoExplanation =>
+      'Simulation only. No camera, network or real file changes.';
+
+  @override
+  String get demoDownloadComplete => 'Simulated download complete';
+
+  @override
+  String get demoDeleteConfirm => 'Delete demo files?';
+
+  @override
+  String queueProgress(String done, String total, String remaining) {
+    return 'Downloads: $done of $total · $remaining remaining';
+  }
+
+  @override
+  String queueFailed(String value) {
+    return 'Failed: $value';
+  }
+
+  @override
+  String queueCurrent(String value) {
+    return 'Now: $value';
+  }
+
+  @override
+  String get resumeDownloads => 'Resume downloads';
+
+  @override
+  String get cancelDownloads => 'Cancel downloads';
+
+  @override
+  String get resumeFailed => 'Could not resume downloads';
+
+  @override
+  String get originalCameraRequired =>
+      'Connect to the original camera to resume this queue. Unidentified older queues must be cancelled and added again.';
+
+  @override
+  String get nativeDownloadingTitle => 'Camera WiFi Manager — downloading';
+
+  @override
+  String get nativeCompleteTitle => 'Camera WiFi Manager — download complete';
+
+  @override
+  String nativeFilesDownloaded(String value) {
+    return 'Files downloaded: $value';
+  }
+
+  @override
+  String nativeDownloadFailures(String value, String failed) {
+    return 'Downloaded: $value; failed: $failed';
+  }
+
+  @override
+  String get nativeStarting => 'Starting download…';
+
+  @override
+  String get nativeProgressChannel => 'Camera downloads';
+
+  @override
+  String get nativeProgressDescription => 'Photo and video download progress';
+
+  @override
+  String get nativeCompleteChannel => 'Download completed';
+
+  @override
+  String get nativeCompleteDescription => 'Alerts when camera downloads finish';
+
+  @override
+  String get aboutChangelog =>
+      '• New graphite camera-shell UI with coral actions, no purple tones\n• Compact toolbar, adaptive gallery and restyled dialogs\n• Download requests in full-screen preview are queued in FIFO order\n• Swiping or leaving preview no longer cancels queued downloads\n• Repeated Download taps do not duplicate an in-progress file\n• Overall progress shows completed/total, remaining and current file\n• Queue progress and failures remain visible in the main gallery\n• Failed downloads can be retried without stopping later files\n• Android plays one default notification sound when the queue ends\n• Progress is per completed file; force-closing the app stops the queue';
+
+  @override
+  String get debugInformation => 'Debug information';
+
+  @override
+  String get refresh => 'Refresh';
+
+  @override
+  String get debugCopied => 'Debug report copied to clipboard.';
+
+  @override
+  String get copyDebugReport => 'Copy full debug report';
+
+  @override
+  String get diagnosticsFailed => 'Could not collect diagnostics.';
+
+  @override
+  String get diagnosticsTip =>
+      'Hold four fingers on the app for about 0.35 seconds to open this screen.';
+
+  @override
+  String get staleProcess =>
+      'The running process started before the installed APK was updated. Restart the app.';
+
+  @override
+  String get versionMismatch =>
+      'Android package version and Dart source version do not match.';
+
+  @override
+  String versionConsistent(String value, String build) {
+    return 'Runtime version is consistent: $value (build $build).';
+  }
+
+  @override
+  String get aboutDiagnosticsHint => 'About. Hold for diagnostics.';
+
+  @override
+  String get browserWifiExplanation =>
+      'Browsers cannot switch Wi-Fi automatically. Connect to the camera in system settings, then return here.';
+
+  @override
+  String get nativeUpdateReady => 'Camera WiFi Manager update ready';
+
+  @override
+  String get nativeUpdateInstall => 'Tap to install the downloaded update';
+
+  @override
+  String get nativeUpdateFailed => 'Camera WiFi Manager update failed';
+
+  @override
+  String get nativeUpdateRetry =>
+      'Open the app and retry when internet is available';
+
+  @override
+  String get nativeUpdateChannel => 'Application updates';
+
+  @override
+  String get nativeUpdateDescription =>
+      'Alerts when an application update is ready';
+
+  @override
+  String get nativeUpdating => 'Downloading application update';
+
+  @override
+  String get diagnosticApplication => 'Application';
+
+  @override
+  String get diagnosticRuntimePackageVersion => 'Runtime package version';
+
+  @override
+  String get diagnosticDartSourceConstants => 'Dart source constants';
+
+  @override
+  String get diagnosticPackageName => 'Package name';
+
+  @override
+  String get diagnosticFlavor => 'Flavor';
+
+  @override
+  String get diagnosticBuildType => 'Build type';
+
+  @override
+  String get diagnosticExternalUpdaterEnabled => 'External updater enabled';
+
+  @override
+  String get diagnosticProcessStaleAfterInstall =>
+      'Process stale after install';
+
+  @override
+  String get diagnosticProcessStarted => 'Process started';
+
+  @override
+  String get diagnosticPackageLastUpdated => 'Package last updated';
+
+  @override
+  String get diagnosticPackageFirstInstalled => 'Package first installed';
+
+  @override
+  String get diagnosticInstaller => 'Installer';
+
+  @override
+  String get diagnosticBuild => 'Build';
+
+  @override
+  String get diagnosticBuildTimeUTC => 'Build time UTC';
+
+  @override
+  String get diagnosticGitCommit => 'Git commit';
+
+  @override
+  String get diagnosticDeviceAndroid => 'Device / Android';
+
+  @override
+  String get diagnosticManufacturer => 'Manufacturer';
+
+  @override
+  String get diagnosticBrand => 'Brand';
+
+  @override
+  String get diagnosticModel => 'Model';
+
+  @override
+  String get diagnosticDevice => 'Device';
+
+  @override
+  String get diagnosticProduct => 'Product';
+
+  @override
+  String get diagnosticHardware => 'Hardware';
+
+  @override
+  String get diagnosticAPILevel => 'API level';
+
+  @override
+  String get diagnosticSecurityPatch => 'Security patch';
+
+  @override
+  String get diagnosticBuildID => 'Build ID';
+
+  @override
+  String get diagnostic64BitProcess => '64-bit process';
+
+  @override
+  String get diagnosticLocale => 'Locale';
+
+  @override
+  String get diagnosticTimeZone => 'Time zone';
+
+  @override
+  String get diagnosticDisplayResources => 'Display / resources';
+
+  @override
+  String get diagnosticPhysicalDisplay => 'Physical display';
+
+  @override
+  String get diagnosticDensity => 'Density';
+
+  @override
+  String get diagnosticMemoryAvailable => 'Memory available';
+
+  @override
+  String get diagnosticMemoryTotal => 'Memory total';
+
+  @override
+  String get diagnosticLowMemoryFlag => 'Low-memory flag';
+
+  @override
+  String get diagnosticStorageAvailable => 'Storage available';
+
+  @override
+  String get diagnosticStorageTotal => 'Storage total';
+
+  @override
+  String get diagnosticBattery => 'Battery';
+
+  @override
+  String get diagnosticIgnoringBatteryOptimizations =>
+      'Ignoring battery optimizations';
+
+  @override
+  String get diagnosticNetworkCamera => 'Network / camera';
+
+  @override
+  String get diagnosticWiFiSSID => 'Wi-Fi SSID';
+
+  @override
+  String get diagnosticDeviceWiFiIP => 'Device Wi-Fi IP';
+
+  @override
+  String get diagnosticActiveTransports => 'Active transports';
+
+  @override
+  String get diagnosticNetworkValidated => 'Network validated';
+
+  @override
+  String get diagnosticNetworkMetered => 'Network metered';
+
+  @override
+  String get diagnosticCameraEndpoint => 'Camera endpoint';
+
+  @override
+  String get diagnosticCameraIP => 'Camera IP';
+
+  @override
+  String get diagnosticSavedCameras => 'Saved cameras';
+
+  @override
+  String get diagnosticApplicationState => 'Application state';
+
+  @override
+  String get diagnosticBackgroundDownloadRunning =>
+      'Background download running';
+
+  @override
+  String get diagnosticDownloadedHistoryEntries => 'Downloaded-history entries';
+
+  @override
+  String get diagnosticExternalUpdateSupportedNow =>
+      'External update supported now';
+
+  @override
+  String get diagnosticPermissions => 'Permissions';
+
+  @override
+  String get diagnosticProcess => 'Process';
+
+  @override
+  String get diagnosticDeviceUptime => 'Device uptime';
+
+  @override
+  String get diagnosticDebuggablePackage => 'Debuggable package';
+
+  @override
+  String get diagnosticNativeLibraryDir => 'Native library dir';
+
+  @override
+  String get diagnosticDeclaredPermissions => 'Declared permissions';
+
+  @override
+  String get diagnosticUnknown => 'unknown';
+
+  @override
+  String get diagnosticUnavailable => 'unavailable';
+
+  @override
+  String get diagnosticYes => 'yes';
+
+  @override
+  String get diagnosticNo => 'no';
+
+  @override
+  String get diagnosticGRANTED => 'GRANTED';
+
+  @override
+  String get diagnosticDenied => 'denied';
+
+  @override
+  String get diagnosticNone => 'none';
 }

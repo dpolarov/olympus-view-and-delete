@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
 import '../constants.dart';
+import '../l10n/l10n.dart';
 import '../services/app_logger.dart';
 import '../services/background_download_service.dart';
 import '../services/camera_api.dart';
@@ -73,6 +74,9 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
     _api = widget.api ?? CameraApi();
     _downloadQueue = widget.downloadQueue ?? PreviewDownloadQueue.instance;
     _downloadQueue.addListener(_onDownloadsChanged);
+    BackgroundDownloadService.historyRevision.addListener(
+      _onNativeDownloadsChanged,
+    );
     _ownsClient = widget.httpClient == null;
     _client = widget.httpClient ?? http.Client();
     _files = List.of(widget.files);
@@ -86,6 +90,9 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
   @override
   void dispose() {
     _downloadQueue.removeListener(_onDownloadsChanged);
+    BackgroundDownloadService.historyRevision.removeListener(
+      _onNativeDownloadsChanged,
+    );
     _cameraQueue.dispose();
     ThumbnailManager.instance.resumeNetwork();
     _pageController.dispose();
@@ -99,6 +106,10 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
     setState(() => _downloadedKeys.addAll(_downloadQueue.completedKeys));
   }
 
+  void _onNativeDownloadsChanged() {
+    unawaited(_refreshDownloadedHistory());
+  }
+
   String _cacheKey(CameraFile file) => file.downloadHistoryKey;
 
   bool _isDownloaded(CameraFile file) =>
@@ -107,15 +118,15 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
   Future<void> _refreshDownloadedHistory() async {
     final keys = await DownloadHistory.load();
     if (!mounted) return;
-    setState(() => _downloadedKeys = {...keys, ..._downloadQueue.completedKeys});
+    setState(
+      () => _downloadedKeys = {...keys, ..._downloadQueue.completedKeys},
+    );
   }
 
   void _loadAround(int index) {
     final generation = ++_preloadGeneration;
     final currentKey = _cacheKey(_files[index]);
-    _cameraQueue.cancelPendingPreloads(
-      exceptKey: 'preview:$currentKey',
-    );
+    _cameraQueue.cancelPendingPreloads(exceptKey: 'preview:$currentKey');
     // Evict far-away frames immediately. The old terminal eviction at the end
     // of `_loadAroundPrioritized` only ran after a full settle, so paging
     // faster than preloads could finish let `_imageCache` grow unbounded.
@@ -128,9 +139,7 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
   int get debugPreviewCacheCount => _imageCache.length;
 
   bool _isCurrentPreload(int index, int generation) =>
-      mounted &&
-      index == _currentIndex &&
-      generation == _preloadGeneration;
+      mounted && index == _currentIndex && generation == _preloadGeneration;
 
   Future<bool> _downloadsAreRunning() async {
     if (_busy || _downloadQueue.isBusy) return true;
@@ -172,11 +181,7 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
 
     // Priority 2: all foreground/background downloads. Neighbor previews wait
     // until those downloads are idle, then resume automatically.
-    if (!await _waitForDownloadsIdle(
-      index,
-      generation,
-      initialDelay: true,
-    )) {
+    if (!await _waitForDownloadsIdle(index, generation, initialDelay: true)) {
       return;
     }
 
@@ -193,10 +198,10 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
       if (!await _waitForDownloadsIdle(index, generation)) return;
 
       final pair = indexes
-          .map((neighbor) => _loadImage(
-                neighbor,
-                priority: _priorityNeighborPreload,
-              ))
+          .map(
+            (neighbor) =>
+                _loadImage(neighbor, priority: _priorityNeighborPreload),
+          )
           .toList(growable: false);
       await Future.wait(pair);
       if (!_isCurrentPreload(index, generation)) return;
@@ -217,23 +222,24 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
   Future<void> _downloadCurrent() async {
     final file = _files[_currentIndex];
     try {
-      if (widget.downloadQueue == null && BackgroundDownloadService.isSupported) {
+      if (widget.downloadQueue == null &&
+          BackgroundDownloadService.isSupported) {
         await BackgroundDownloadService.enqueue([file]);
       } else if (!_downloadQueue.enqueue(file)) {
         return;
       }
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.toString())),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.downloadError(error))));
       }
       return;
     }
     if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Queued for download: ${file.filename}')),
+      SnackBar(content: Text(context.l10n.queuedFile(file.filename))),
     );
   }
 
@@ -243,19 +249,21 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: kBackgroundColor,
-        title: const Text(AppStrings.deleteFiles),
+        title: Text(context.l10n.deleteFiles),
         content: Text(
-          '${AppStrings.delete} ${file.filename} (${file.sizeHuman})?\n\nThis cannot be undone!',
+          context.l10n.deleteConfirmFile(
+            "${file.filename} (${file.sizeHuman})",
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text(AppStrings.cancel),
+            child: Text(context.l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: TextButton.styleFrom(foregroundColor: kErrorColor),
-            child: const Text(AppStrings.delete),
+            child: Text(context.l10n.delete),
           ),
         ],
       ),
@@ -263,9 +271,9 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
     if (confirmed != true || !mounted) return;
     if (_downloadQueue.isBusy || await BackgroundDownloadService.isRunning()) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Finish downloads before deleting camera files.'),
-        ));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.finishDownloads)));
       }
       return;
     }
@@ -286,8 +294,9 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
           Navigator.pop(context, true);
           return;
         }
-        final newIndex =
-            _currentIndex >= _files.length ? _files.length - 1 : _currentIndex;
+        final newIndex = _currentIndex >= _files.length
+            ? _files.length - 1
+            : _currentIndex;
         setState(() {
           _currentIndex = newIndex;
           _busy = false;
@@ -298,16 +307,14 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
         _loadAround(newIndex);
       } else {
         setState(() => _busy = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('${AppStrings.delete} failed')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(context.l10n.deleteFailed)));
       }
     } catch (e) {
       if (mounted) {
         setState(() => _busy = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${AppStrings.delete} failed: $e')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(context.l10n.deleteFailed)));
       }
     }
   }
@@ -319,21 +326,20 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
   ) async {
     for (var attempt = 1; attempt <= _maxPreviewAttempts; attempt++) {
       try {
-        final resp = await _client.get(
-          Uri.parse(url),
-          headers: {
-            'User-Agent': 'OI.Share v2',
-            'Host': cameraIp,
-            'Connection': 'Keep-Alive',
-          },
-        ).timeout(kPreviewLoadTimeout);
+        final resp = await _client
+            .get(
+              Uri.parse(url),
+              headers: {
+                'User-Agent': 'OI.Share v2',
+                'Host': cameraIp,
+                'Connection': 'Keep-Alive',
+              },
+            )
+            .timeout(kPreviewLoadTimeout);
 
         if (resp.statusCode == 200 && resp.bodyBytes.isNotEmpty) {
           final bytes = Uint8List.fromList(resp.bodyBytes);
-          if (isCompleteCameraJpeg(
-            bytes,
-            expectedLength: resp.contentLength,
-          )) {
+          if (isCompleteCameraJpeg(bytes, expectedLength: resp.contentLength)) {
             return bytes;
           }
           AppLogger.debug(
@@ -383,10 +389,7 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
     );
   }
 
-  Future<void> _loadImage(
-    int index, {
-    required int priority,
-  }) {
+  Future<void> _loadImage(int index, {required int priority}) {
     if (index < 0 || index >= _files.length) return Future<void>.value();
     final file = _files[index];
     final key = _cacheKey(file);
@@ -444,12 +447,16 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
       );
       if (!mounted) return;
       if (bytes != null) {
-        unawaited(ImageDiskCache.instance.put(key, 'preview', bytes).catchError(
-              (Object e) => AppLogger.debug(
-                'preview disk cache put failed: $e',
-                name: 'photo_preview',
+        unawaited(
+          ImageDiskCache.instance
+              .put(key, 'preview', bytes)
+              .catchError(
+                (Object e) => AppLogger.debug(
+                  'preview disk cache put failed: $e',
+                  name: 'photo_preview',
+                ),
               ),
-            ));
+        );
         setState(() {
           _imageCache[key] = bytes;
           _loading.remove(key);
@@ -503,20 +510,27 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
           foregroundColor: OlympusPalette.text,
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
+            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
             onPressed: () => Navigator.pop(context, _deletedPaths.isNotEmpty),
           ),
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(file.filename,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 14, fontWeight: FontWeight.w500)),
+              Text(
+                file.filename,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
               Text(
                 '${file.sizeHuman} · ${file.dateTimeStr}',
                 style: const TextStyle(
-                  fontSize: 11, color: OlympusPalette.secondaryText),
+                  fontSize: 11,
+                  color: OlympusPalette.secondaryText,
+                ),
               ),
             ],
           ),
@@ -524,7 +538,9 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
             Text(
               '${_currentIndex + 1}/${_files.length}',
               style: const TextStyle(
-                color: OlympusPalette.mutedText, fontSize: 12),
+                color: OlympusPalette.mutedText,
+                fontSize: 12,
+              ),
             ),
             if (_busy)
               const Padding(
@@ -544,29 +560,31 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
                   queued
                       ? Icons.hourglass_top
                       : downloadError != null
-                          ? Icons.error_outline
-                          : _isDownloaded(file)
-                              ? Icons.download_done
-                              : Icons.download,
+                      ? Icons.error_outline
+                      : _isDownloaded(file)
+                      ? Icons.download_done
+                      : Icons.download,
                   color: downloadError != null
                       ? kErrorColor
                       : _isDownloaded(file)
-                          ? kAccentColor
-                          : kPrimaryColor,
+                      ? kAccentColor
+                      : kPrimaryColor,
                 ),
                 tooltip: queued
-                    ? 'Queued for download'
+                    ? context.l10n.queuedForDownload
                     : downloadError != null
-                        ? 'Download failed: $downloadError · tap to retry'
-                        : _isDownloaded(file)
-                            ? 'Already downloaded · tap to download again'
-                            : AppStrings.downloadTooltip,
+                    ? context.l10n.downloadRetry
+                    : _isDownloaded(file)
+                    ? context.l10n.downloadTooltip
+                    : context.l10n.downloadTooltip,
                 onPressed: queued ? null : _downloadCurrent,
               ),
               IconButton(
                 icon: const Icon(
-                  Icons.delete_outline_rounded, color: kErrorColor),
-                tooltip: AppStrings.deleteTooltip,
+                  Icons.delete_outline_rounded,
+                  color: kErrorColor,
+                ),
+                tooltip: context.l10n.deleteTooltip,
                 onPressed: _deleteCurrent,
               ),
             ],
@@ -588,25 +606,31 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
             final isError = _error.contains(key);
 
             if (isError && bytes == null) {
-              return const Center(
+              return Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.broken_image, color: Colors.grey, size: 64),
-                    SizedBox(height: 12),
-                    Text('Failed to load preview',
-                        style: TextStyle(color: Colors.grey)),
+                    const Icon(
+                      Icons.broken_image,
+                      color: Colors.grey,
+                      size: 64,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      context.l10n.failedPreview,
+                      style: const TextStyle(color: Colors.grey),
+                    ),
                   ],
                 ),
               );
             }
 
             if (isLoading && bytes == null) {
-              return const Center(
+              return Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    SizedBox(
+                    const SizedBox(
                       width: 40,
                       height: 40,
                       child: CircularProgressIndicator(
@@ -614,9 +638,11 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
                         strokeWidth: 3,
                       ),
                     ),
-                    SizedBox(height: 16),
-                    Text('Loading preview...',
-                        style: TextStyle(color: Colors.grey)),
+                    const SizedBox(height: 16),
+                    Text(
+                      context.l10n.loadingPreview,
+                      style: const TextStyle(color: Colors.grey),
+                    ),
                   ],
                 ),
               );
@@ -701,8 +727,10 @@ class _PreviewCameraQueue {
 
   void cancelPendingPreloads({String? exceptKey}) {
     final cancelled = _pending
-        .where((task) =>
-            task.priority > _exclusivePriorityMax && task.key != exceptKey)
+        .where(
+          (task) =>
+              task.priority > _exclusivePriorityMax && task.key != exceptKey,
+        )
         .toList(growable: false);
     _pending.removeWhere((task) => cancelled.contains(task));
     for (final task in cancelled) {

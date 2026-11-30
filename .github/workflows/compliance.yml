@@ -20,4 +20,4 @@ jobs:
           name: google-play-compliance
           path: compliance-report.txt
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 1

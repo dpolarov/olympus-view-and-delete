@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../constants.dart';
+import '../l10n/l10n.dart';
 import '../services/background_download_service.dart';
 import '../services/preview_download_queue.dart';
 import '../theme/olympus_theme.dart';
@@ -14,7 +15,8 @@ class PreviewDownloadProgress extends StatefulWidget {
   final PreviewDownloadQueue? queue;
 
   @override
-  State<PreviewDownloadProgress> createState() => _PreviewDownloadProgressState();
+  State<PreviewDownloadProgress> createState() =>
+      _PreviewDownloadProgressState();
 }
 
 class _PreviewDownloadProgressState extends State<PreviewDownloadProgress> {
@@ -26,7 +28,10 @@ class _PreviewDownloadProgressState extends State<PreviewDownloadProgress> {
     super.initState();
     if (widget.queue == null && BackgroundDownloadService.isSupported) {
       unawaited(_poll());
-      _timer = Timer.periodic(const Duration(seconds: 1), (_) => unawaited(_poll()));
+      _timer = Timer.periodic(
+        const Duration(seconds: 1),
+        (_) => unawaited(_poll()),
+      );
     }
   }
 
@@ -53,29 +58,32 @@ class _PreviewDownloadProgressState extends State<PreviewDownloadProgress> {
       builder: (context, _) {
         final nativeRunning = _native['running'] == true;
         final recoverable = _native['recoverable'] == true;
-        if (!downloads.isBusy && !nativeRunning && !recoverable) return const SizedBox.shrink();
+        if (!downloads.isBusy && !nativeRunning && !recoverable) {
+          return const SizedBox.shrink();
+        }
 
-        final language = Localizations.localeOf(context).languageCode;
-        final done = (nativeRunning || recoverable) ? (_native['done'] as int? ?? 0) : downloads.finishedCount;
-        final total = (nativeRunning || recoverable) ? (_native['total'] as int? ?? 0) : downloads.totalCount;
-        final remaining = (nativeRunning || recoverable) ? total - done : downloads.queuedCount;
-        final failed = nativeRunning ? (_native['failed'] as int? ?? 0) : downloads.failedCount;
-        final title = switch (language) {
-          'ru' => 'Загрузка: $done из $total · осталось $remaining',
-          'uk' => 'Завантаження: $done із $total · залишилось $remaining',
-          _ => 'Downloads: $done of $total · $remaining remaining',
-        };
-        final errorText = switch (language) {
-          'ru' => 'Ошибок: $failed',
-          'uk' => 'Помилок: $failed',
-          _ => 'Failed: $failed',
-        };
-        final filename = nativeRunning ? _native['filename'] as String? : downloads.activeFilename;
-        final current = switch (language) {
-          'ru' => 'Сейчас: $filename',
-          'uk' => 'Зараз: $filename',
-          _ => 'Now: $filename',
-        };
+        final done = (nativeRunning || recoverable)
+            ? (_native['done'] as int? ?? 0)
+            : downloads.finishedCount;
+        final total = (nativeRunning || recoverable)
+            ? (_native['total'] as int? ?? 0)
+            : downloads.totalCount;
+        final remaining = (nativeRunning || recoverable)
+            ? total - done
+            : downloads.queuedCount;
+        final failed = nativeRunning
+            ? (_native['failed'] as int? ?? 0)
+            : downloads.failedCount;
+        final title = context.l10n.queueProgress(
+          done.toString(),
+          total.toString(),
+          remaining.toString(),
+        );
+        final errorText = context.l10n.queueFailed(failed.toString());
+        final filename = nativeRunning
+            ? _native['filename'] as String?
+            : downloads.activeFilename;
+        final current = context.l10n.queueCurrent(filename ?? '');
 
         return Container(
           decoration: const BoxDecoration(
@@ -99,7 +107,8 @@ class _PreviewDownloadProgressState extends State<PreviewDownloadProgress> {
                       style: const TextStyle(
                         color: OlympusPalette.text,
                         fontSize: 12,
-                        fontWeight: FontWeight.w500),
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                   if (failed > 0)
@@ -119,22 +128,26 @@ class _PreviewDownloadProgressState extends State<PreviewDownloadProgress> {
                           try {
                             await BackgroundDownloadService.resumeQueue();
                             await _poll();
-                          } catch (_) {
+                          } catch (error) {
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Could not resume downloads')),
+                                SnackBar(
+                                  content: Text(
+                                    context.l10n.originalCameraRequired,
+                                  ),
+                                ),
                               );
                             }
                           }
                         },
-                        child: const Text('Resume downloads'),
+                        child: Text(context.l10n.resumeDownloads),
                       ),
                     TextButton(
                       onPressed: () async {
                         await BackgroundDownloadService.cancelQueue();
                         await _poll();
                       },
-                      child: const Text('Cancel downloads'),
+                      child: Text(context.l10n.cancelDownloads),
                     ),
                   ],
                 ),
@@ -152,7 +165,9 @@ class _PreviewDownloadProgressState extends State<PreviewDownloadProgress> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: OlympusPalette.secondaryText, fontSize: 11),
+                    color: OlympusPalette.secondaryText,
+                    fontSize: 11,
+                  ),
                 ),
               ],
             ],

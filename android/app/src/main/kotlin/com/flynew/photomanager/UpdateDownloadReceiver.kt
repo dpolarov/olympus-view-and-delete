@@ -63,15 +63,12 @@ class UpdateDownloadReceiver : BroadcastReceiver() {
             @Suppress("DEPRECATION")
             Notification.Builder(context)
         }
-        val title = if (version.isBlank()) {
-            "Olympus View update ready"
-        } else {
-            "Olympus View $version is ready"
-        }
+        val title = LocalizedStrings.text(context, R.string.native_update_ready) +
+            if (version.isBlank()) "" else " $version"
         val notification = builder
             .setSmallIcon(R.drawable.ic_download_notification)
             .setContentTitle(title)
-            .setContentText("Tap to install the downloaded update")
+            .setContentText(LocalizedStrings.text(context, R.string.native_update_install))
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
             .build()
@@ -90,8 +87,8 @@ class UpdateDownloadReceiver : BroadcastReceiver() {
         val suffix = if (version.isBlank()) "" else " $version"
         val notification = builder
             .setSmallIcon(R.drawable.ic_download_notification)
-            .setContentTitle("Olympus View$suffix update failed")
-            .setContentText("Open the app and try again when internet is available")
+            .setContentTitle(LocalizedStrings.text(context, R.string.native_update_failed) + suffix)
+            .setContentText(LocalizedStrings.text(context, R.string.native_update_retry))
             .setAutoCancel(true)
             .build()
         context.getSystemService(NotificationManager::class.java)
@@ -102,10 +99,10 @@ class UpdateDownloadReceiver : BroadcastReceiver() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Application updates",
+            LocalizedStrings.text(context, R.string.native_update_channel),
             NotificationManager.IMPORTANCE_DEFAULT,
         ).apply {
-            description = "Alerts when an Olympus View APK update is ready"
+            description = LocalizedStrings.text(context, R.string.native_update_description)
             enableVibration(true)
         }
         context.getSystemService(NotificationManager::class.java)
@@ -123,8 +120,8 @@ class UpdateDownloadReceiver : BroadcastReceiver() {
         fun enqueue(context: Context, url: String, version: String): Long {
             cancel(context)
             val request = DownloadManager.Request(Uri.parse(url))
-                .setTitle("Olympus View $version")
-                .setDescription("Downloading application update")
+                .setTitle("Camera WiFi Manager $version")
+                .setDescription(LocalizedStrings.text(context, R.string.native_updating))
                 .setMimeType(APK_MIME)
                 .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
                 .setAllowedOverMetered(true)

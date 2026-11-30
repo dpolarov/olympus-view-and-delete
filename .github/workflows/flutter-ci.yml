@@ -44,6 +44,9 @@ jobs:
       - name: Analyze
         run: flutter analyze
 
+      - name: Verify native notification translations
+        run: python3 scripts/generate_android_l10n.py --check
+
       - name: Test
         run: flutter test
 
@@ -162,7 +165,7 @@ jobs:
             build/app/outputs/flutter-apk/app-github-release.apk
             build/app/outputs/bundle/githubRelease/app-github-release.aab
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 1
 
   windows:
     name: Windows x64

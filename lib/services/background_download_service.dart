@@ -9,8 +9,9 @@ import 'camera_api.dart';
 class BackgroundDownloadService {
   BackgroundDownloadService._();
 
-  static const MethodChannel _channel =
-      MethodChannel('com.flynew.photomanager/background_download');
+  static const MethodChannel _channel = MethodChannel(
+    'com.flynew.photomanager/background_download',
+  );
 
   // HomeScreen refreshes downloaded-file history before asking whether the
   // native service is still running. The native worker writes the final
@@ -22,13 +23,23 @@ class BackgroundDownloadService {
   static const Duration _completionGrace = Duration(seconds: 5);
   static bool _observedRunning = false;
   static DateTime? _completionGraceUntil;
+  static final ValueNotifier<int> historyRevision = ValueNotifier(0);
+  static int _nativeRevision = -1;
 
   static bool get isSupported =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
   static Future<Map<String, dynamic>> status() async {
     if (!isSupported) return {};
-    return await _channel.invokeMapMethod<String, dynamic>('queueStatus') ?? {};
+    final state =
+        await _channel.invokeMapMethod<String, dynamic>('queueStatus') ?? {};
+    final revision =
+        state['historyRevision'] as int? ?? state['done'] as int? ?? 0;
+    if (revision != _nativeRevision) {
+      _nativeRevision = revision;
+      historyRevision.value++;
+    }
+    return state;
   }
 
   static Future<void> enqueue(List<CameraFile> files) async {
@@ -42,7 +53,8 @@ class BackgroundDownloadService {
     }
   }
 
-  static Future<void> cancelQueue() => _channel.invokeMethod<void>('cancelQueue');
+  static Future<void> cancelQueue() =>
+      _channel.invokeMethod<void>('cancelQueue');
 
   static Future<void> resumeQueue() => enqueue([]);
 
@@ -71,7 +83,8 @@ class BackgroundDownloadService {
 
   static Future<bool> isRunning() async {
     if (!isSupported) return false;
-    final nativeRunning = await _channel.invokeMethod<bool>('isRunning') ?? false;
+    final nativeRunning =
+        await _channel.invokeMethod<bool>('isRunning') ?? false;
     if (nativeRunning) {
       _observedRunning = true;
       _completionGraceUntil = null;

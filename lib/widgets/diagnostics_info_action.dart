@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
+
 /// About action that does not depend on Flutter's long-press gesture arena.
 ///
 /// A normal tap opens About. Holding the pointer in place invokes diagnostics
@@ -73,7 +75,7 @@ class _DiagnosticsInfoActionState extends State<DiagnosticsInfoAction> {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'About. Hold for diagnostics.',
+      label: context.l10n.aboutDiagnosticsHint,
       child: Listener(
         behavior: HitTestBehavior.opaque,
         onPointerDown: _onPointerDown,

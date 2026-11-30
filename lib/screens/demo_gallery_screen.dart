@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
+
 /// Offline simulation. This route never receives a CameraApi, file saver,
 /// download service, or connection history.
 class DemoGalleryScreen extends StatefulWidget {
@@ -14,29 +16,20 @@ class _DemoGalleryScreenState extends State<DemoGalleryScreen> {
   final _selected = <int>{};
   final _downloaded = <int>{};
 
-  String _text(String en, String ru, String uk) {
-    return switch (Localizations.localeOf(context).languageCode) {
-      'ru' => ru,
-      'uk' => uk,
-      _ => en,
-    };
-  }
-
   String _filename(int id) => 'DEMO_000$id.JPG';
 
   void _toggle(int id) => setState(() {
-        if (!_selected.remove(id)) _selected.add(id);
-      });
+    if (!_selected.remove(id)) _selected.add(id);
+  });
 
   void _download() {
     setState(() {
       _downloaded.addAll(_selected);
       _selected.clear();
     });
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(_text('Simulated download complete',
-          'Имитация загрузки завершена', 'Імітацію завантаження завершено')),
-    ));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(context.l10n.demoDownloadComplete)));
   }
 
   Future<void> _delete() async {
@@ -44,16 +37,15 @@ class _DemoGalleryScreenState extends State<DemoGalleryScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(_text('Delete demo files?', 'Удалить демофайлы?',
-            'Видалити демофайли?')),
+        title: Text(context.l10n.demoDeleteConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(_text('Cancel', 'Отмена', 'Скасувати')),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(_text('Delete', 'Удалить', 'Видалити')),
+            child: Text(context.l10n.deleteTooltip),
           ),
         ],
       ),
@@ -67,39 +59,42 @@ class _DemoGalleryScreenState extends State<DemoGalleryScreen> {
   }
 
   Widget _sample(int id) => ColoredBox(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        child: Center(
-          child: Icon(
-            [Icons.landscape, Icons.wb_sunny, Icons.forest][id % 3],
-            size: 64,
-          ),
-        ),
-      );
+    color: Theme.of(context).colorScheme.surfaceContainerHighest,
+    child: Center(
+      child: Icon(
+        [Icons.landscape, Icons.wb_sunny, Icons.forest][id % 3],
+        size: 64,
+      ),
+    ),
+  );
 
   void _preview(int id) {
-    Navigator.of(context).push<void>(MaterialPageRoute<void>(
-      builder: (context) => Scaffold(
-        appBar: AppBar(title: Text(_filename(id))),
-        body: Center(
-          child: AspectRatio(aspectRatio: 4 / 3, child: _sample(id)),
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (context) => Scaffold(
+          appBar: AppBar(title: Text(_filename(id))),
+          body: Center(
+            child: AspectRatio(aspectRatio: 4 / 3, child: _sample(id)),
+          ),
         ),
       ),
-    ));
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
     return Scaffold(
       appBar: AppBar(
-        title: Text(_text('Demo mode', 'Деморежим', 'Деморежим')),
+        title: Text(context.l10n.demoMode),
         actions: [
           IconButton(
-            tooltip: _text('Download', 'Скачать', 'Завантажити'),
+            tooltip: context.l10n.downloadTooltip,
             onPressed: _selected.isEmpty ? null : _download,
             icon: const Icon(Icons.download),
           ),
           IconButton(
-            tooltip: _text('Delete', 'Удалить', 'Видалити'),
+            tooltip: context.l10n.deleteTooltip,
             onPressed: _selected.isEmpty ? null : _delete,
             icon: const Icon(Icons.delete_outline),
           ),
@@ -109,20 +104,16 @@ class _DemoGalleryScreenState extends State<DemoGalleryScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.all(16),
-            child: Text(_text(
-              'Simulation only. No camera, network or real file changes.',
-              'Только имитация. Без камеры, сети и изменения реальных файлов.',
-              'Лише імітація. Без камери, мережі та змін реальних файлів.',
-            )),
+            child: Text(context.l10n.demoExplanation),
           ),
           Expanded(
             child: GridView.builder(
               padding: const EdgeInsets.all(12),
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+              gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
                 maxCrossAxisExtent: 220,
                 mainAxisSpacing: 8,
                 crossAxisSpacing: 8,
-                childAspectRatio: 0.9,
+                childAspectRatio: 0.9 / textScale,
               ),
               itemCount: _files.length,
               itemBuilder: (context, index) {

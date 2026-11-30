@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../constants.dart';
+import '../l10n/l10n.dart';
 import '../services/camera_api.dart';
 import '../theme/olympus_theme.dart';
 
@@ -81,9 +82,9 @@ class _DateFilterSheetState extends State<DateFilterSheet> {
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
-            'Filter by Date',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+          Text(
+            context.l10n.filterByDate,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 16),
           Flexible(
@@ -91,7 +92,7 @@ class _DateFilterSheetState extends State<DateFilterSheet> {
               shrinkWrap: true,
               children: [
                 _DateTile(
-                  label: 'All dates',
+                  label: context.l10n.allDates,
                   count: widget.files.length,
                   active: widget.selectedDate == null && _from == null,
                   onTap: () => widget.onDateSelected(null),
@@ -108,9 +109,9 @@ class _DateFilterSheetState extends State<DateFilterSheet> {
                 const SizedBox(height: 16),
                 const Divider(color: kBorderColor),
                 const SizedBox(height: 8),
-                const Text(
-                  'Date Range',
-                  style: TextStyle(
+                Text(
+                  context.l10n.dateRange,
+                  style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color: OlympusPalette.secondaryText,
@@ -129,7 +130,7 @@ class _DateFilterSheetState extends State<DateFilterSheet> {
                         child: Text(
                           _from != null
                               ? _from.toString().substring(0, 10)
-                              : 'From...',
+                              : context.l10n.from,
                           style: const TextStyle(fontSize: 14),
                         ),
                       ),
@@ -151,7 +152,7 @@ class _DateFilterSheetState extends State<DateFilterSheet> {
                         child: Text(
                           _to != null
                               ? _to.toString().substring(0, 10)
-                              : 'To...',
+                              : context.l10n.to,
                           style: const TextStyle(fontSize: 14),
                         ),
                       ),
@@ -167,8 +168,8 @@ class _DateFilterSheetState extends State<DateFilterSheet> {
                       padding: const EdgeInsets.symmetric(vertical: 12),
                     ),
                     child: Text(
-                      'Apply Range'
-                      '${(_from != null && _to != null) ? ' (${CameraApi.filterByDateRange(widget.files, _from, _to).length} files)' : ''}',
+                      '${context.l10n.applyRange}'
+                      '${_from != null && _to != null ? ' (${CameraApi.filterByDateRange(widget.files, _from, _to).length} ${context.l10n.files})' : ''}',
                       style: const TextStyle(color: OlympusPalette.onCoral),
                     ),
                   ),
@@ -218,9 +219,11 @@ class _DateTile extends StatelessWidget {
           children: [
             Text(label, style: const TextStyle(fontSize: 15)),
             Text(
-              '$count files',
+              "$count ${context.l10n.files}",
               style: const TextStyle(
-                fontSize: 13, color: OlympusPalette.mutedText),
+                fontSize: 13,
+                color: OlympusPalette.mutedText,
+              ),
             ),
           ],
         ),

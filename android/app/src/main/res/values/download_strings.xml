@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="native_downloading_title">Camera WiFi Manager — downloading</string>
+    <string name="native_complete_title">Camera WiFi Manager — download complete</string>
+    <string name="native_files_downloaded">Files downloaded: %1$s</string>
+    <string name="native_download_failures">Downloaded: %1$s; failed: %2$s</string>
+    <string name="native_starting">Starting download…</string>
+    <string name="native_progress_channel">Camera downloads</string>
+    <string name="native_progress_description">Photo and video download progress</string>
+    <string name="native_complete_channel">Download completed</string>
+    <string name="native_complete_description">Alerts when camera downloads finish</string>
+    <string name="native_update_ready">Camera WiFi Manager update ready</string>
+    <string name="native_update_install">Tap to install the downloaded update</string>
+    <string name="native_update_failed">Camera WiFi Manager update failed</string>
+    <string name="native_update_retry">Open the app and retry when internet is available</string>
+    <string name="native_update_channel">Application updates</string>
+    <string name="native_update_description">Alerts when an application update is ready</string>
+    <string name="native_updating">Downloading application update</string>
+</resources>

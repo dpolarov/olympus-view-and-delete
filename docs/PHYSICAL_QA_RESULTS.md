@@ -1,3 +1,95 @@
+# Physical QA results ? Camera WiFi Manager
+
+## Session 2026-11-30 ? physical device available (in progress)
+
+- Tester: Codex through USB ADB, with owner feedback.
+- Source: `prepare/google-play`, initial HEAD `758ee8dfdae4501b2e2f8cfb339b16988a262fdd`; isolated worktree `C:/tmp/olympus_google_play`. Original dirty master checkout was preserved.
+- Device: Lenovo TB132FU, Android 14 / API 34, 165 GiB available initially.
+- Installed version before testing: 1.3.14+23, first installation 2026-08-16; no uninstall or data clear.
+- Existing permanent signing certificate SHA-256: `0d4e347b38ed19a5152f165facc3ba479e29d8c3a61c38d810f938357ace2d25`. Verified on installed APK and locally built APK before `adb install -r`.
+- Baseline APK SHA-256: `e86cfdcf839f224bd31269a538b47524dfdb4da4861a8d7ec11cce178762f580` (`758ee8d`, GitHub flavor, release 1.3.14+23).
+- Artifacts and sanitized machine-readable probe results: `C:/tmp/olympus-physical-qa/`. Probe APKs use a separate Dart target but the existing package and certificate, preserving app data; restore the normal application APK after probes.
+- No signing key generated or replaced. No photo deleted. No release/tag/merge performed.
+
+### CI checked
+
+For initial HEAD, all three latest PR checks completed successfully:
+
+- [Flutter CI 46497736240](https://github.com/dpolarov/olympus-view-and-delete/actions/runs/46497736240): success.
+- [Google Play compliance 46497736316](https://github.com/dpolarov/olympus-view-and-delete/actions/runs/46497736316): job success, but two HIGH findings still present in its report.
+- [Pages 46497736270](https://github.com/dpolarov/olympus-view-and-delete/actions/runs/46497736270): success.
+
+The compliance scanner searches source for `privacyPolicy|privacy-policy`; its wrapper's generated Markdown evidence was outside the scanner's source scope. The real About URL is now a named `privacyPolicyUrl` constant used by the app. The runtime-permission rule actually checks for a rationale function, not merely checkSelfPermission. A localized explanation and camera-permission retry UI are being added; do not treat a green job alone as policy approval. The deployed public policy still identifies Olympus View; this branch's policy already names Camera WiFi Manager and has not been published.
+
+Local initial checks: analyze clean, 133 tests passed. After JPEG/migration regression tests: analyze clean, 139 tests passed. A first APK build failed because a concurrent Flutter test rewrote GeneratedPluginRegistrant during compilation; sequential rebuild succeeded. Future Flutter test/build commands are serialized.
+
+### Reproduced defects and actual camera evidence
+
+**QA-01 / P1 ? fresh OM-1 ORF previews rejected (owner report reproduced).**
+
+The read-only signed hardware probe connected using the migrated saved camera password without QR or password entry. Camera identifies itself as OM-1; 12,299 files returned (gallery's RAW-filtered view showed 6,139). Camera firmware was not returned by get_caminfo; not verified.
+
+For the newest two ORF files:
+
+| Endpoint | HTTP | Received / Content-Length | Decode | Old validator |
+| --- | --- | --- | --- | --- |
+| thumbnail #1 | 200 | 7,523 / 7,523 | 160 x 120 | accepted |
+| screennail #1 | 200 | 1,267,200 / 1,267,200 | 3200 x 2400 | rejected |
+| resize #1 | 520 | 52 / 52 | error body | rejected |
+| thumbnail #2 | 200 | 7,356 / 7,356 | 160 x 120 | accepted |
+| screennail #2 | 200 | 1,165,312 / 1,165,312 | 3200 x 2400 | rejected |
+| resize #2 | 520 | 52 / 52 | error body | rejected |
+
+Evidence: sanitized `om1-probe-result.json`, observation at 20:20 UTC. No image content or credentials included. JPEG EOI was only searched within 66 bytes of EOF. Replacement parses segment boundaries, skips embedded EXIF thumbnails, handles entropy stuffing/restart markers and progressive scans, and permits camera padding after the real main-image EOI. Unit regressions pass; physical retest is pending.
+
+**QA-02 / P0 risk ? restored native queue lacked camera identity.**
+
+Source-confirmed; no wrong-camera file was downloaded during testing. The implementation now binds each item to a camera-network identity, validates before enqueue/resume and before each file, uses the verified Network for HTTP, and refuses unidentified legacy queues. Android redacts SSID/BSSID from getNetworkCapabilities: confirmed on this device. Identity confirmation therefore uses the exact SSID of the successful Android connection request associated with its bound Network; it never assumes the latest history entry or a shared camera IP proves identity. Physical same/different-camera retests pending.
+
+**QA-03 / P1 risks ? partial files and cancellation/re-enqueue.**
+
+Added reconciliation limited to this package's own IS_PENDING MediaStore entries in DCIM/OlympusView after process restart. Publication and cancellation are serialized. Cancelling removes the active deduplication key so an immediate re-enqueue is retained. Legacy background saves use a unique destination rather than replacing an existing real photo. Physical cancel/force-stop retests pending.
+
+**QA-04 / P2 ? nine ARB files did not mean nine localized interfaces.**
+
+The installed app visibly mixed Russian and English (Saved cameras, retry, date filter, previews). Moving live UI/queue/native notification strings into the nine catalogs. Complete screen-by-screen retest remains pending; do not mark L01 PASS from ARB coverage alone.
+
+### Verified milestones through 21:00 UTC
+
+Implementation commits pushed to PR #42: `5fa2fb2dc9299c9fe3ab0da07c49e0ef60e87c96`, then `ab1d482209b6` (merged permission correction). No release, tag or merge.
+
+- Fresh ORF screennails physically retested after the JPEG fix: both complete, decoded at 3200 x 2400; resize endpoint still returns camera HTTP 520 and is no longer needed for these successful screennails.
+- Real JPG downloaded: 8,949,005 bytes; JPEG decoder verifies 5184 x 3888. SHA-256 `99d2f07cf8a4041c9225b3b5908c1225860f4dcb26e3d7a29a02fe9368437798` matches an independent repeat read of the original camera file.
+- Real ORF downloaded: 19,402,238 bytes. SHA-256 `1b81ea381a337ef9a4efaf2b55273cf588b87ef1148313cc07d7ef06a0c6e499` matches an independent repeat read. No original photo was modified.
+- Two MOV files downloaded at exactly 671,065,088 and 446,794,752 bytes. The larger one probes as 3840 x 2160 H.264, duration 26.5265 seconds, and a complete FFmpeg video decode exited 0. A QT chapter-reference warning was emitted; no video decoding errors occurred. No individual video over 1 GiB exists in the enumerated OM-1 library, so that threshold remains untested.
+- Cancelling an active 671 MB MOV after 300 ms stopped the worker and removed waiting work; no partial QA file remained. Previously completed JPG/ORF copies remained intact.
+- Force-stop created a hidden pending fragment (4,729,029 bytes). Initial reconciliation did not remove it. Adding include-pending to the MediaStore query fixed the reproduced problem; after cold restart the fragment disappeared and all completed copies remained.
+- Same-camera restore: pending=2, resumed=2, done=2, failed=0. Repeated after explicit re-download of already completed files using unique request IDs; again restored=2, done=2, failed=0. PSS observed around 145?153 MiB while transferring hundreds of MiB. Transfers also continued with the screen off; a timed 3?5 minute screen-off scenario is still pending.
+- Credential device test: created an explicitly disposable fixture, replaced password and PIN, loaded exactly one updated entry and removed only that fixture. Saved real camera count stayed 2. Self-inspection inside the permanently signed QA target returned: legacy history key removed=true; vault contains only ciphertext=true; test secret absent from private preferences=true. Only booleans were exported, never XML, credentials or ciphertext. This supersedes the earlier run-as blocker for this specific self-inspection; the release package remains non-debuggable.
+- A 200% text widget test reproduced 10-pixel vertical overflow in demo cards in all nine locales. Card height now scales with text; all nine checks pass.
+- Current local analyze is clean and 154 Flutter tests pass. Android notification XML is generated from ARB and checked in CI.
+
+**Bulk queue is not yet a PASS.** Native stress used overlapping enqueues of 10, 20 and 5 repeated JPG jobs; total correctly stayed 20. First run: 6 completed, 1 failed, 13 recoverable. Android's system log records Wi-Fi Settings and a new connection to the same camera at the interruption; the app correctly refused to assume a new Network handle proved the old identity. Explicit reconnect resumed all 13 pending files with 0 further failures. Second 20-file run also paused (2 completed, 1 failed, 17 recoverable); the exact cause of that second handover is not established. Do not claim a stable 20-file success from deduplication alone. Owner asked to continue through the normal application and let it connect to Wi-Fi; automated probe launches were stopped at that point.
+
+**Merged-permission defect:** `aapt dump permissions` on the actual 5fa2fb2 Play APK exposed unrestricted ACCESS_COARSE_LOCATION and WRITE_SETTINGS contributed by wifi_iot. ab1d482 limits coarse location through API 32, removes WRITE_SETTINGS and strengthens both existing Android/Play workflow checks. A rebuilt merged APK must be checked before P02 passes. This was not visible from the app's primary manifest alone.
+
+CI for 5fa2fb2: [quality and build run](https://github.com/dpolarov/olympus-view-and-delete/actions/runs/46511039769), [compliance](https://github.com/dpolarov/olympus-view-and-delete/actions/runs/46511039883), [Pages](https://github.com/dpolarov/olympus-view-and-delete/actions/runs/46511039773). Quality and Pages passed; Android/desktop builds were still running when last checked. Compliance code findings are now only the two MEDIUM reminders (no iOS Runner in this Android submission, and the 12-tester account rule); both former HIGH code findings disappeared. Generic future regulatory-deadline listings in that tool's output are not project-specific code findings. Manual account/listing attestations remain open.
+
+TG-6: owner confirmed unavailable. Owner then re-enabled OM-1 and explicitly requested OM-1 first. Firmware still not verified. Release suitability is not established.
+
+### Matrix status (in progress)
+
+- S01: PASS for in-place certificate-compatible update, retained saved cameras and functional migrated OM-1 password (real reconnection, no re-entry). TG-6 reconnection still pending.
+- S02: earlier run-as attempt BLOCKED (subsequent safe self-inspection is recorded above): `adb shell run-as com.flynew.photomanager id` returns `package not debuggable`. No data access workaround or debuggable replacement of the user's app used. Failed-write/retry/PIN migration are covered by unit tests, not claimed as physical Keystore inspection.
+- A04: OM-1 saved reconnection observed; full both-camera restart scenario pending.
+- All remaining handoff cases: NOT RUN or awaiting retest. Final per-case matrix and totals will be recorded after device runs.
+
+Verdict: **IN PROGRESS ? physical QA is not complete.**
+
+---
+
+## Historical report from the previous session (terminal unavailable)
+
 # Physical QA results — Camera WiFi Manager
 
 Date: 2026-11-30 (Europe/Bratislava).

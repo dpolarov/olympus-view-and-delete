@@ -116,7 +116,7 @@ Future<String> saveStreamToDevice(String filename, Stream<List<int>> stream,
     } on PlatformException catch (error) {
       if (error.code != 'storage_permission_required') rethrow;
       if (!(await Permission.storage.request()).isGranted) rethrow;
-      return save();
+      return await save();
     }
   } finally {
     await staging.delete(recursive: true);

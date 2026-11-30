@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../constants.dart';
-import '../services/preview_download_queue.dart';
 import '../services/background_download_service.dart';
+import '../services/preview_download_queue.dart';
 import '../theme/olympus_theme.dart';
 
 /// Compact file-count progress indicator shared by preview and the home screen.

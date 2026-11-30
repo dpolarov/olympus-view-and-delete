@@ -48,6 +48,36 @@ class ThumbnailManager {
 
   bool get _networkPaused => _networkPauseCount > 0;
 
+  // Bounded, in-memory diagnostics also available in signed release builds.
+  // Never record credentials, image names, full URLs or response bodies.
+  final List<String> _events = [];
+  int _httpRequests = 0;
+  int _httpAccepted = 0;
+  int _memoryHits = 0;
+  int _diskHits = 0;
+  int _diskErrors = 0;
+  int _dropped = 0;
+
+  void recordDiagnostic(String event) {
+    _events.add('${DateTime.now().toIso8601String()} $event');
+    if (_events.length > 60) _events.removeAt(0);
+  }
+
+  Map<String, String> get diagnostics => {
+    'Pause count': '$_networkPauseCount',
+    'Active requests': '$_active',
+    'Queued requests': '${_queue.length}',
+    'Waiting for disk': '${_queue.where((r) => !r.diskChecked).length}',
+    'Visible range': '$_visibleStart..$_visibleEnd',
+    'HTTP attempts': '$_httpRequests',
+    'HTTP JPEG accepted': '$_httpAccepted',
+    'Memory cache hits': '$_memoryHits',
+    'Disk cache hits': '$_diskHits',
+    'Disk cache errors': '$_diskErrors',
+    'Dropped offscreen': '$_dropped',
+    for (var i = 0; i < _events.length; i++) 'Event ${i + 1}': _events[i],
+  };
+
   /// Update the currently visible item range so the queue can prioritize.
   void updateVisibleRange(int start, int end) {
     _visibleStart = start;
@@ -60,15 +90,17 @@ class ThumbnailManager {
   /// handling can overlap. Active requests may finish; if one fails while the
   /// network is paused, it is queued for retry instead of being reported as a
   /// permanent broken image.
-  void pauseNetwork() {
+  void pauseNetwork({String reason = 'unspecified'}) {
     _networkPauseCount++;
+    recordDiagnostic('pause $reason count=$_networkPauseCount');
   }
 
   /// Release one network pause. Queued work resumes only after every owner that
   /// paused thumbnail traffic has released its pause.
-  void resumeNetwork() {
+  void resumeNetwork({String reason = 'unspecified'}) {
     if (_networkPauseCount == 0) return;
     _networkPauseCount--;
+    recordDiagnostic('resume $reason count=$_networkPauseCount');
     if (_networkPaused) return;
     _processQueue();
   }
@@ -106,6 +138,7 @@ class ThumbnailManager {
   Future<Uint8List?> load(String url, int index, {String imagePath = ''}) {
     final cached = _cache.remove(url);
     if (cached != null) {
+      _memoryHits++;
       // Re-insert to move to MRU end.
       _cache[url] = cached;
       return Future.value(cached);
@@ -172,6 +205,8 @@ class ThumbnailManager {
     try {
       cached = await ImageDiskCache.instance.get(request.imagePath, 'thumb');
     } catch (e) {
+      _diskErrors++;
+      recordDiagnostic('disk read error ${e.runtimeType}');
       AppLogger.debug(
         'thumb disk cache read failed: $e',
         name: 'thumbnail_manager',
@@ -185,6 +220,7 @@ class ThumbnailManager {
     if (request.generation != _generation) return;
 
     if (cached != null && isCompleteCameraJpeg(cached)) {
+      _diskHits++;
       _putInMemCache(request.url, cached);
       if (!request.completer.isCompleted) request.completer.complete(cached);
       _queue.removeWhere((r) => identical(r, request));
@@ -208,6 +244,7 @@ class ThumbnailManager {
     // Drop requests that are very far from visible range.
     _queue.removeWhere((req) {
       if (_distToVisible(req.index) > 60) {
+        _dropped++;
         if (!req.completer.isCompleted) req.completer.complete(null);
         if (_inflight[req.url] == req.completer) {
           _inflight.remove(req.url);
@@ -240,8 +277,12 @@ class ThumbnailManager {
 
   Future<Uint8List?> _fetchValidBytes(String url) async {
     final fetchUrl = _effectiveFetchUrl(url);
+    final endpoint = Uri.parse(fetchUrl).path;
     for (var attempt = 1; attempt <= _maxAttempts; attempt++) {
       try {
+        _httpRequests++;
+        final timer = Stopwatch()..start();
+        recordDiagnostic('GET $endpoint attempt=$attempt');
         final resp = await _client.get(
           Uri.parse(fetchUrl),
           headers: {
@@ -251,14 +292,18 @@ class ThumbnailManager {
           },
         ).timeout(kCameraRequestTimeout);
 
+        recordDiagnostic('HTTP $endpoint status=${resp.statusCode} bytes=${resp.bodyBytes.length} expected=${resp.contentLength} ms=${timer.elapsedMilliseconds}');
         if (resp.statusCode == 200 && resp.bodyBytes.isNotEmpty) {
           final bytes = Uint8List.fromList(resp.bodyBytes);
           if (isCompleteCameraJpeg(
             bytes,
             expectedLength: resp.contentLength,
           )) {
+            _httpAccepted++;
+            recordDiagnostic('JPEG accepted $endpoint');
             return bytes;
           }
+          recordDiagnostic('JPEG rejected $endpoint');
           AppLogger.debug(
             'incomplete thumbnail response for $fetchUrl '
             '(${bytes.lengthInBytes} bytes, attempt $attempt)',
@@ -271,6 +316,7 @@ class ThumbnailManager {
           );
         }
       } catch (e) {
+        recordDiagnostic('GET $endpoint error=${e.runtimeType}');
         AppLogger.debug(
           'thumbnail fetch failed for $fetchUrl (attempt $attempt): $e',
           name: 'thumbnail_manager',
@@ -306,6 +352,8 @@ class ThumbnailManager {
             // disk instead of relying on a best-effort fire-and-forget write.
             await ImageDiskCache.instance.put(req.imagePath, 'thumb', bytes);
           } catch (e) {
+            _diskErrors++;
+            recordDiagnostic('disk write error ${e.runtimeType}');
             AppLogger.debug(
               'thumb disk cache put failed: $e',
               name: 'thumbnail_manager',
@@ -338,6 +386,7 @@ class ThumbnailManager {
   /// negative when they complete.
   void clear() {
     _generation++;
+    recordDiagnostic('gallery clear generation=$_generation');
     _cache.clear();
     _cacheBytes = 0;
     for (final req in _queue) {

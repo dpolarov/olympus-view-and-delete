@@ -117,6 +117,20 @@ void main() {
     expect(manager.memCacheBytes, 0);
   });
 
+  test('diagnostics distinguish paused queue and successful HTTP without filenames', () async {
+    final (client, _) = _countingJpegClient();
+    final isolated = ThumbnailManager.forTesting(client: client);
+    isolated.pauseNetwork(reason: 'test');
+    final result = isolated.load('http://192.168.0.10/get_thumbnail.cgi?DIR=/DCIM/PRIVATE.JPG', 0);
+    expect(isolated.diagnostics['Pause count'], '1');
+    expect(isolated.diagnostics['Queued requests'], '1');
+    expect(isolated.diagnostics['HTTP attempts'], '0');
+    isolated.resumeNetwork(reason: 'test');
+    expect(await result, isNotNull);
+    expect(isolated.diagnostics['HTTP JPEG accepted'], '1');
+    expect(isolated.diagnostics.values.join(' '), isNot(contains('PRIVATE.JPG')));
+  });
+
   group('disk-check vs queue race', () {
     const url = 'http://192.168.0.10/get_thumbnail.cgi?DIR=/DCIM/A.JPG';
     const imagePath = '/DCIM/A.JPG|100|0|0';

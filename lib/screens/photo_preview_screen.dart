@@ -82,7 +82,7 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
     _files = List.of(widget.files);
     _currentIndex = widget.initialIndex.clamp(0, _files.length - 1);
     _pageController = PageController(initialPage: _currentIndex);
-    ThumbnailManager.instance.pauseNetwork();
+    ThumbnailManager.instance.pauseNetwork(reason: 'full preview');
     unawaited(_refreshDownloadedHistory());
     _loadAround(_currentIndex);
   }
@@ -94,7 +94,7 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
       _onNativeDownloadsChanged,
     );
     _cameraQueue.dispose();
-    ThumbnailManager.instance.resumeNetwork();
+    ThumbnailManager.instance.resumeNetwork(reason: 'full preview');
     _pageController.dispose();
     if (_ownsClient) _client.close();
     if (_ownsApi) _api.dispose();
@@ -326,6 +326,7 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
   ) async {
     for (var attempt = 1; attempt <= _maxPreviewAttempts; attempt++) {
       try {
+        ThumbnailManager.instance.recordDiagnostic('preview GET $source attempt=$attempt');
         final resp = await _client
             .get(
               Uri.parse(url),
@@ -337,11 +338,14 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
             )
             .timeout(kPreviewLoadTimeout);
 
+        ThumbnailManager.instance.recordDiagnostic('preview HTTP $source status=${resp.statusCode} bytes=${resp.bodyBytes.length} expected=${resp.contentLength}');
         if (resp.statusCode == 200 && resp.bodyBytes.isNotEmpty) {
           final bytes = Uint8List.fromList(resp.bodyBytes);
           if (isCompleteCameraJpeg(bytes, expectedLength: resp.contentLength)) {
+            ThumbnailManager.instance.recordDiagnostic('preview JPEG accepted $source');
             return bytes;
           }
+          ThumbnailManager.instance.recordDiagnostic('preview JPEG rejected $source');
           AppLogger.debug(
             'incomplete $source preview for ${file.fullPath} '
             '(${bytes.lengthInBytes} bytes, attempt $attempt)',
@@ -355,6 +359,7 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
           );
         }
       } catch (e) {
+        ThumbnailManager.instance.recordDiagnostic('preview GET $source error=${e.runtimeType}');
         AppLogger.debug(
           '$source preview fetch failed for ${file.fullPath} '
           '(attempt $attempt): $e',

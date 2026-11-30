@@ -9,6 +9,7 @@ import 'background_download_service.dart';
 import 'camera_api.dart';
 import 'connection_history.dart';
 import 'download_history.dart';
+import 'thumbnail_manager.dart';
 
 class DebugSection {
   const DebugSection(this.title, this.values);
@@ -132,6 +133,7 @@ class DebugInfoService {
         'External update supported now':
             AppUpdateService.supportsExternalUpdates ? 'yes' : 'no',
       }),
+      DebugSection('Thumbnail diagnostics', ThumbnailManager.instance.diagnostics),
       DebugSection('Permissions', _permissions(native['permissions'])),
       DebugSection('Process', <String, String>{
         'PID': _string(native['processId']),

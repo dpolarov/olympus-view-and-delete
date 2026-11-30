@@ -572,6 +572,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       _batchFlushTimer?.cancel();
       _batchFlushTimer = null;
       _pendingBatch.clear();
+      ThumbnailManager.instance.recordDiagnostic('camera list completed files=${files.length}');
+      if (files.isNotEmpty) CameraWifiConnection.galleryReachable();
 
       setState(() {
         _allFiles = files;

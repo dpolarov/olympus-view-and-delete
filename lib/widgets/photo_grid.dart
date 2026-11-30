@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../constants.dart';
 import '../services/camera_api.dart';
+import '../services/file_type_filter.dart';
 import '../services/thumbnail_manager.dart';
 import '../theme/olympus_theme.dart';
 
@@ -183,9 +184,12 @@ class _GridItem extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   _CameraThumbnail(
-                    url: file.resizeImgUrl(1024),
+                    url: isRawCameraFile(file.filename)
+                        ? file.screennailUrl
+                        : file.resizeImgUrl(1024),
                     fallbackUrl: file.thumbnailUrl,
                     index: index,
+                    // RAW uses screennail: OM-1 returns HTTP 520 for RAW resize.
                     // Large grid tiles use a camera-supported 1024 px preview
                     // instead of stretching the tiny 160x120 thumbnail.
                     // Version the cache identity so older low-resolution or
@@ -296,7 +300,9 @@ class _ListItem extends StatelessWidget {
               height: 72,
               child: _CameraThumbnail(
                 url: file.thumbnailUrl,
-                fallbackUrl: file.resizeImgUrl(1024),
+                fallbackUrl: isRawCameraFile(file.filename)
+                    ? file.screennailUrl
+                    : file.resizeImgUrl(1024),
                 index: index,
                 imagePath: file.downloadHistoryKey,
                 fit: BoxFit.cover,

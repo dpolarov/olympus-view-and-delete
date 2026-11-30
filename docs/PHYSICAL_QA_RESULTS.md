@@ -199,3 +199,14 @@ These are static observations, not reproduced device defects:
 4. Record phone/API, camera firmware, test-card confirmation, APK and certificate hashes.
 5. Execute PHYSICAL_QA_HANDOFF.md using disposable test captures; obtain explicit permission before deletion tests. Repeat affected tests after every fix.
 6. Replace BLOCKED rows only with observed results and sanitized evidence. Keep this session's CI history distinct from later physical results.
+
+## 2026-11-30 — owner physical retest: gallery regression
+
+Evidence: owner-provided in-app diagnostic report, local time 23:59 CET; no direct ADB execution by this session. Lenovo TB132FU, Android 14/API 34, app 1.3.14+23, github release, base commit fabcf0a, Flutter 3.47.5, build UTC 22:51:33. Installed update retained first-install timestamp and 160 download-history entries. Owner reports QR connection and gallery loading work; the report shows camera IP 192.168.0.10, device IP 192.168.0.5, one saved OM-1. SSID is redacted by Android. Firmware not verified.
+
+- PASS (observed scenario): new gallery images load; 96 thumbnail HTTP attempts, 96 JPEG accepted, 40 memory-cache hits, zero disk errors and zero dropped-offscreen requests. Recent screennail responses HTTP 200 with matching body/content lengths.
+- PASS (observed requests): four full-screen screennail requests HTTP 200, valid JPEG, lengths match; owner reports previews load.
+- At report capture active=0, queued=0, waiting for disk=0, pause count=1. Last pause event is full preview, not lifecycle. Returning from preview and confirming pause release remains unverified.
+- Root cause not isolated: RAW grid switched from resize to screennail and transient inactive focus pause changed in the same commit. Earlier OM-1 probe demonstrated resize HTTP 520. No claim that either change alone fixes the regression.
+- CI for fabcf0a: [Flutter CI](https://github.com/dpolarov/olympus-view-and-delete/actions/runs/46531109454), [compliance](https://github.com/dpolarov/olympus-view-and-delete/actions/runs/46531109391), [Pages](https://github.com/dpolarov/olympus-view-and-delete/actions/runs/46531109355): all success. This is not a full release sign-off.
+- Pending: gallery after closing preview, reconnect after camera/app restart, disk-cache hits on repeat visits, TG-6 compatibility, remaining queue and other physical tests. Do not clear existing data or delete photos without permission.

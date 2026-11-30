@@ -211,7 +211,7 @@ class BackgroundDownloadService : Service() {
 
         return builder
             .setSmallIcon(R.drawable.ic_download_notification)
-            .setContentTitle("Olympus View — downloading")
+            .setContentTitle("Camera WiFi Manager — downloading")
             .setContentText("$done / $total · $filename")
             .setOnlyAlertOnce(true)
             .setOngoing(true)
@@ -245,7 +245,7 @@ class BackgroundDownloadService : Service() {
 
         val notification = builder
             .setSmallIcon(R.drawable.ic_download_notification)
-            .setContentTitle("Olympus View — download complete")
+            .setContentTitle("Camera WiFi Manager — download complete")
             .setContentText(text)
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)

@@ -125,9 +125,8 @@ class PreviewDownloadQueue extends ChangeNotifier {
   static Future<void> _saveCameraFile(CameraFile file) async {
     final api = CameraApi();
     try {
-      final bytes = await api.downloadFile(file);
       final directory = await file_saver.getSaveDirectory();
-      await file_saver.saveFileToDevice(file.filename, bytes, directory);
+      await api.downloadAndSave(file, directory);
     } finally {
       api.dispose();
     }

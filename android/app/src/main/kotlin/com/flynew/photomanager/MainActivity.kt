@@ -27,6 +27,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
 import java.io.FileOutputStream
+import java.io.InputStream
 import java.util.TimeZone
 
 class MainActivity : FlutterActivity() {
@@ -49,21 +50,28 @@ class MainActivity : FlutterActivity() {
     private fun registerMediaStoreChannel(flutterEngine: FlutterEngine) {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, MEDIA_CHANNEL)
             .setMethodCallHandler { call, result ->
-                if (call.method != "saveCameraFile") {
+                if (call.method != "saveCameraFile" && call.method != "saveCameraFileFromPath") {
                     result.notImplemented()
                     return@setMethodCallHandler
                 }
 
                 val filename = call.argument<String>("filename")
                 val bytes = call.argument<ByteArray>("bytes")
-                if (filename.isNullOrBlank() || bytes == null) {
+                val path = call.argument<String>("path")
+                if (filename.isNullOrBlank() || (bytes == null && path == null)) {
                     result.error("invalid_arguments", "filename and bytes are required", null)
                     return@setMethodCallHandler
                 }
 
                 Thread {
                     try {
-                        val savedLocation = saveCameraFile(filename, bytes)
+                        val savedLocation = if (call.method == "saveCameraFileFromPath") {
+                            val source = File(requireNotNull(path)).canonicalFile
+                            require(source.path.startsWith(cacheDir.canonicalPath + File.separator))
+                            source.inputStream().use { saveCameraStream(filename, it) }
+                        } else {
+                            requireNotNull(bytes).inputStream().use { saveCameraStream(filename, it) }
+                        }
                         runOnUiThread { result.success(savedLocation) }
                     } catch (_: StoragePermissionRequiredException) {
                         runOnUiThread {
@@ -378,15 +386,15 @@ class MainActivity : FlutterActivity() {
         startActivity(intent)
     }
 
-    private fun saveCameraFile(filename: String, bytes: ByteArray): String {
+    private fun saveCameraStream(filename: String, input: InputStream): String {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            saveWithMediaStore(filename, bytes)
+            saveWithMediaStore(filename, input)
         } else {
-            saveLegacy(filename, bytes)
+            saveLegacy(filename, input)
         }
     }
 
-    private fun saveWithMediaStore(filename: String, bytes: ByteArray): String {
+    private fun saveWithMediaStore(filename: String, input: InputStream): String {
         val mimeType = mimeTypeFor(filename)
         val collection = when {
             isGalleryImage(filename) ->
@@ -411,7 +419,7 @@ class MainActivity : FlutterActivity() {
 
         try {
             contentResolver.openOutputStream(uri, "w")?.use { output ->
-                output.write(bytes)
+                input.copyTo(output)
                 output.flush()
             } ?: error("MediaStore could not open the destination file")
 
@@ -426,7 +434,7 @@ class MainActivity : FlutterActivity() {
     }
 
     @Suppress("DEPRECATION")
-    private fun saveLegacy(filename: String, bytes: ByteArray): String {
+    private fun saveLegacy(filename: String, input: InputStream): String {
         if (
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
             checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) !=
@@ -445,7 +453,7 @@ class MainActivity : FlutterActivity() {
 
         val file = File(directory, filename)
         FileOutputStream(file).use { output ->
-            output.write(bytes)
+            input.copyTo(output)
             output.flush()
         }
         MediaScannerConnection.scanFile(

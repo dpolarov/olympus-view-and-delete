@@ -25,3 +25,12 @@ Future<String> getSaveDirectory() async {
 Future<void> ensureDirectory(String path) async {
   // No-op on web.
 }
+
+Future<String> saveStreamToDevice(String filename, Stream<List<int>> stream,
+    String? dirPath, {int? expectedSize}) async {
+  final bytes = await stream.expand((chunk) => chunk).toList();
+  if (bytes.isEmpty || (expectedSize != null && bytes.length != expectedSize)) {
+    throw StateError('Incomplete camera download');
+  }
+  return saveFileToDevice(filename, bytes, dirPath);
+}

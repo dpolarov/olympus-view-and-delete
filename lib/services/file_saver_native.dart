@@ -72,3 +72,53 @@ Future<void> ensureDirectory(String path) async {
     await dir.create(recursive: true);
   }
 }
+
+Future<String> saveStreamToDevice(String filename, Stream<List<int>> stream,
+    String? dirPath, {int? expectedSize}) async {
+  final safe = sanitizeFilename(filename);
+  final dir = Platform.isAndroid
+      ? await getTemporaryDirectory()
+      : Directory(dirPath ?? await getSaveDirectory());
+  await dir.create(recursive: true);
+  final staging = await dir.createTemp('.camera-transfer-');
+  final temporary = File('${staging.path}/$safe');
+  try {
+    final sink = temporary.openWrite();
+    var count = 0;
+    try {
+      await for (final chunk in stream) {
+        count += chunk.length;
+        sink.add(chunk);
+        await sink.flush();
+      }
+    } finally {
+      await sink.close();
+    }
+    if (count == 0 || (expectedSize != null && count != expectedSize)) {
+      throw const FileSystemException('Incomplete camera download');
+    }
+    if (!Platform.isAndroid) {
+      return (await temporary.rename('${dir.path}/$safe')).path;
+    }
+    Future<String> save() async {
+      final result = await _mediaStoreChannel.invokeMethod<String>(
+        'saveCameraFileFromPath',
+        {'filename': safe, 'path': temporary.path},
+      );
+      if (result == null || result.isEmpty) {
+        throw const FileSystemException('Android did not save file');
+      }
+      return result;
+    }
+
+    try {
+      return await save();
+    } on PlatformException catch (error) {
+      if (error.code != 'storage_permission_required') rethrow;
+      if (!(await Permission.storage.request()).isGranted) rethrow;
+      return save();
+    }
+  } finally {
+    await staging.delete(recursive: true);
+  }
+}

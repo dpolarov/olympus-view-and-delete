@@ -214,8 +214,17 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
     _imageCache.removeWhere((k, _) => !keep.contains(k));
   }
 
-  void _downloadCurrent() {
+  Future<void> _downloadCurrent() async {
     final file = _files[_currentIndex];
+    if (await BackgroundDownloadService.isRunning()) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Wait for the background download to finish.'),
+        ));
+      }
+      return;
+    }
+    if (!mounted) return;
     if (!_downloadQueue.enqueue(file)) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
@@ -247,6 +256,15 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
       ),
     );
     if (confirmed != true || !mounted) return;
+    if (_downloadQueue.isBusy || await BackgroundDownloadService.isRunning()) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Finish downloads before deleting camera files.'),
+        ));
+      }
+      return;
+    }
+    if (!mounted) return;
 
     setState(() => _busy = true);
     try {

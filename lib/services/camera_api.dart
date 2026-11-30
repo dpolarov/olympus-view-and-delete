@@ -1,8 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:http/http.dart' as http;
 import 'app_logger.dart';
 import 'file_saver.dart' as file_saver;
-import 'filename_sanitizer.dart';
 import 'service_config.dart';
 
 export 'filename_sanitizer.dart' show sanitizeFilename;
@@ -325,6 +326,22 @@ class CameraApi {
     return resp.bodyBytes;
   }
 
+  Future<String> downloadAndSave(CameraFile file, String directory) async {
+    final request = http.Request('GET', Uri.parse(file.downloadUrl))
+      ..headers.addAll(_headers);
+    final response = await _client.send(request).timeout(downloadTimeout);
+    if (response.statusCode != 200) {
+      await response.stream.listen(null).cancel();
+      throw StateError('HTTP ${response.statusCode}');
+    }
+    return file_saver.saveStreamToDevice(
+      file.filename,
+      response.stream.timeout(downloadTimeout),
+      directory,
+      expectedSize: file.size > 0 ? file.size : response.contentLength,
+    );
+  }
+
   /// Download multiple files with progress callback
   /// Returns (success, failed, savedPaths)
   Future<({int success, int failed, List<String> savedPaths})> downloadFiles(
@@ -337,12 +354,9 @@ class CameraApi {
     int failed = 0;
     final savedPaths = <String>[];
     for (int i = 0; i < files.length; i++) {
-      onProgress?.call(i + 1, files.length, files[i].filename);
+      onProgress?.call(i, files.length, files[i].filename);
       try {
-        final bytes = await downloadFile(files[i]);
-        final safeName = sanitizeFilename(files[i].filename);
-        final savedPath =
-            await file_saver.saveFileToDevice(safeName, bytes, saveDirPath);
+        final savedPath = await downloadAndSave(files[i], saveDirPath);
         savedPaths.add(savedPath);
         if (onFileSaved != null) {
           try {
@@ -362,6 +376,7 @@ class CameraApi {
             name: 'camera_api', error: e, stackTrace: st);
         failed++;
       }
+      onProgress?.call(i + 1, files.length, files[i].filename);
     }
     return (success: success, failed: failed, savedPaths: savedPaths);
   }

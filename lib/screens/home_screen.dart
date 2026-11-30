@@ -1018,6 +1018,13 @@ class _HomeScreenState extends State<HomeScreen>
 
     if (!confirmed || !mounted) return;
 
+    if (PreviewDownloadQueue.instance.isBusy ||
+        await BackgroundDownloadService.isRunning()) {
+      if (mounted) _showSnack('Wait for the current download to finish.');
+      return;
+    }
+    if (!mounted) return;
+
     if (BackgroundDownloadService.isSupported) {
       final background = await showDialog<bool>(
         context: context,
@@ -1134,6 +1141,13 @@ class _HomeScreenState extends State<HomeScreen>
     );
 
     if (!confirmed || !mounted) return;
+
+    if (PreviewDownloadQueue.instance.isBusy ||
+        await BackgroundDownloadService.isRunning()) {
+      if (mounted) _showSnack('Finish downloads before deleting camera files.');
+      return;
+    }
+    if (!mounted) return;
 
     final result = await showDialog<({int success, int failed})>(
       context: context,

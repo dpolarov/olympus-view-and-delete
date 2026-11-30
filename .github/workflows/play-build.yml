@@ -129,10 +129,13 @@ jobs:
           grep -Fq "versionName='${version%%+*}'" <<<"$badging"
           grep -Fq "versionCode='${version##*+}'" <<<"$badging"
           permissions="$("$aapt" dump permissions "$apk")"
-          if grep -Eq 'android.permission.(REQUEST_INSTALL_PACKAGES|MANAGE_EXTERNAL_STORAGE|ACCESS_BACKGROUND_LOCATION|READ_MEDIA_IMAGES|READ_MEDIA_VIDEO)' <<<"$permissions"; then
+          if grep -Eq 'android.permission.(REQUEST_INSTALL_PACKAGES|MANAGE_EXTERNAL_STORAGE|ACCESS_BACKGROUND_LOCATION|READ_MEDIA_IMAGES|READ_MEDIA_VIDEO|WRITE_SETTINGS)' <<<"$permissions"; then
             echo "ERROR: unexpected restricted permission in Play APK" >&2
             exit 1
           fi
+          grep -Fq "name='android.permission.ACCESS_FINE_LOCATION' maxSdkVersion='32'" <<<"$permissions"
+          grep -Fq "name='android.permission.ACCESS_COARSE_LOCATION' maxSdkVersion='32'" <<<"$permissions"
+          grep -Fq "name='android.permission.WRITE_EXTERNAL_STORAGE' maxSdkVersion='28'" <<<"$permissions"
       - name: Build Play app bundle
         run: >-
           flutter build appbundle --flavor play --release

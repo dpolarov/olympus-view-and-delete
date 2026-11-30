@@ -1,5 +1,13 @@
 # Android release signing
 
+**Current signing instructions:** [GOOGLE_PLAY.md](GOOGLE_PLAY.md). Since v1.3.6 the production app-signing key and the separate Play upload key are permanent. Preserve both existing keys; do not generate replacements or switch to debug signing. For Play App Signing, provide the existing production app-signing key through Play Console's secure enrollment flow to preserve the same Android package identity across GitHub and Play. Use the separate upload key to sign the AAB.
+
+The following document is retained solely as historical reference for releases up to v1.3.5. Its debug-key setup instructions are obsolete and must not be used for new releases.
+
+---
+
+# Android release signing
+
 The GitHub release workflow signs Android APK/AAB files with the same certificate that was used by the previously published Olympus View APKs.
 
 ## Existing signing identity

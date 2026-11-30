@@ -113,3 +113,6 @@
 
 ### Lenovo Android 14: inaccessible system save dialog
 Owner screenshot: ACTION_WIFI_ADD_NETWORKS bottom sheet actions hidden below tablet taskbar. Try rotating / changing system navigation, cancel with Back if inaccessible. QR credentials must remain in the vault. On return, use Copy password and open Wi-Fi; manually select camera SSID, paste password, save and return, then Network saved — connect. This is explicit user-confirmed manual saving, not programmatic proof of a system profile. Test valid camera response and new previews; never open gallery on failed HTTP probe. Do not copy secrets into logs. Status NOT RUN for fallback.
+
+### QR regression correction — restore direct local connection
+The mandatory ACTION_WIFI_ADD_NETWORKS gate and clipboard workaround introduced on 30 November are superseded. Default QR flow saves credentials in the vault, connects via wifi_iot with withInternet=false as in stable 1.3.14, verifies camera response, then opens gallery. System profile saving is optional via a separate button, and cancellation must not block a later normal connection. Test fresh QR, saved reconnect, uncached JPG/ORF, shade/settings resume, and reject wrong-camera download restoration. Permanent system Wi-Fi profile is not guaranteed by local-only connection. NOT RUN on hardware.

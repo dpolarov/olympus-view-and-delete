@@ -32,8 +32,6 @@ class _QrScanScreenState extends State<QrScanScreen> {
   String _status = '';
   bool _busy = false;
   bool _scannerFailed = false;
-  bool _manualSystemSave = false;
-  WifiCredentials? _pendingSystemSave;
 
   bool get _isMobile => Platform.isAndroid || Platform.isIOS;
 
@@ -88,6 +86,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
   }
 
   Future<void> _handleBarcode(BarcodeCapture capture) async {
+    if (_busy) return;
     for (final barcode in capture.barcodes) {
       final raw = barcode.rawValue;
       if (raw == null) continue;
@@ -98,7 +97,6 @@ class _QrScanScreenState extends State<QrScanScreen> {
       }
       _ssid.text = credentials.ssid;
       _password.text = credentials.password;
-      await _scanner?.stop();
       await _connect(credentials);
       return;
     }
@@ -116,12 +114,10 @@ class _QrScanScreenState extends State<QrScanScreen> {
     );
   }
 
-  Future<void> _connect(WifiCredentials credentials, {bool manuallySaved = false}) async {
+  Future<void> _connect(WifiCredentials credentials) async {
     if (_busy) return;
     setState(() {
       _busy = true;
-      _manualSystemSave = false;
-      _pendingSystemSave = credentials;
       _status = context.l10n.connectingTo(credentials.ssid);
     });
 
@@ -143,19 +139,8 @@ class _QrScanScreenState extends State<QrScanScreen> {
       if (!mounted) return;
 
       if (Platform.isAndroid) {
-        if (!manuallySaved && !await CameraWifiConnection.saveSystemNetwork(
-          credentials.ssid, credentials.password, credentials.security,
-        )) {
-          if (mounted) {
-            setState(() {
-              _busy = false;
-              _manualSystemSave = true;
-              _status = _wifiSaveLabels.$1;
-            });
-          }
-          return;
-        }
-        if (!mounted) return;
+        // Local camera connection must not depend on Android's optional
+        // persistent-network confirmation dialog.
         await _ensureAndroidWifiPermission();
         final connected = await WiFiForIoTPlugin.connect(
           credentials.ssid,
@@ -197,36 +182,43 @@ class _QrScanScreenState extends State<QrScanScreen> {
           _busy = false;
           _status = context.l10n.connectionFailed;
         });
-        // Keep the scanner stopped and the QR credentials intact for retry.
-        if (Platform.isAndroid) {
-          setState(() => _manualSystemSave = true);
-        }
+        // Keep the scanned credentials available for an explicit retry.
       }
     }
   }
 
-  // The Android Settings confirmation sheet is outside Flutter's control.
-  // Provide an explicit, user-driven fallback for inaccessible OEM dialogs.
-  (String, String, String) get _wifiSaveLabels =>
-      switch (Localizations.localeOf(context).languageCode) {
-        'ru' => ('Не видно кнопки сохранения? Поверните экран или сохраните сеть в настройках Wi-Fi. Пароль уже сохранён в приложении.', 'Копировать пароль и открыть Wi-Fi', 'Сеть сохранена — подключиться'),
-        'uk' => ('Не видно кнопки збереження? Поверніть екран або збережіть мережу в налаштуваннях Wi-Fi.', 'Копіювати пароль і відкрити Wi-Fi', 'Мережу збережено — підключитися'),
-        'de' => ('Speichern nicht sichtbar? Drehen Sie das Display oder speichern Sie das WLAN in den Einstellungen.', 'Passwort kopieren und WLAN öffnen', 'Netz gespeichert – verbinden'),
-        'fr' => ('Bouton invisible ? Tournez l’écran ou enregistrez le réseau dans les paramètres Wi-Fi.', 'Copier le mot de passe et ouvrir le Wi-Fi', 'Réseau enregistré — connecter'),
-        'pl' => ('Nie widać przycisku? Obróć ekran lub zapisz sieć w ustawieniach Wi-Fi.', 'Kopiuj hasło i otwórz Wi-Fi', 'Sieć zapisana — połącz'),
-        'cs' => ('Tlačítko není vidět? Otočte displej nebo uložte síť v nastavení Wi-Fi.', 'Kopírovat heslo a otevřít Wi-Fi', 'Síť uložena — připojit'),
-        'sk' => ('Tlačidlo nevidno? Otočte displej alebo uložte sieť v nastaveniach Wi-Fi.', 'Kopírovať heslo a otvoriť Wi-Fi', 'Sieť uložená — pripojiť'),
-        'ja' => ('保存ボタンが見えない場合は画面を回転するか、Wi-Fi 設定で保存してください。', 'パスワードをコピーして Wi-Fi 設定を開く', '保存済み — 接続'),
-        _ => ('Save button hidden? Rotate the screen or save the network in Wi-Fi settings.', 'Copy password and open Wi-Fi', 'Network saved — connect'),
-      };
+  String get _saveSystemLabel => switch (Localizations.localeOf(context).languageCode) {
+    'ru' => 'Сохранить сеть в Android (необязательно)',
+    'uk' => 'Зберегти мережу в Android (необов’язково)',
+    'de' => 'WLAN in Android speichern (optional)',
+    'fr' => 'Enregistrer le réseau dans Android (facultatif)',
+    'pl' => 'Zapisz sieć w Androidzie (opcjonalnie)',
+    'cs' => 'Uložit síť v Androidu (volitelné)',
+    'sk' => 'Uložiť sieť v Androide (voliteľné)',
+    'ja' => 'Android にネットワークを保存（任意）',
+    _ => 'Save network in Android (optional)',
+  };
 
-  Future<void> _openManualWifiSave() async {
-    final credentials = _pendingSystemSave;
-    if (credentials == null) return;
+  Future<void> _saveSystemProfile() async {
+    final ssid = _ssid.text.trim();
+    if (ssid.isEmpty || _busy) return;
+    final password = _password.text;
+    final matching = _history.where((item) =>
+        item.ssid == ssid && item.password == password);
+    final security = matching.isNotEmpty
+        ? matching.first.security
+        : password.isEmpty ? 'NONE' : 'WPA';
+    setState(() => _busy = true);
     try {
-      await CameraWifiConnection.copyPasswordAndOpenSettings(credentials.password);
+      await _scanner?.stop();
+      final saved = await CameraWifiConnection.saveSystemNetwork(
+        ssid, password, security,
+      );
+      if (mounted) setState(() => _status = saved ? context.l10n.done : '');
     } catch (_) {
       if (mounted) setState(() => _status = context.l10n.connectionFailed);
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -291,7 +283,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
                 leading: const Icon(Icons.wifi),
                 title: Text(item.ssid),
                 subtitle: Text(item.lastConnectedStr),
-                onTap: _busy ? null : () {
+                onTap: () {
                   _ssid.text = item.ssid;
                   _password.text = item.password;
                   unawaited(
@@ -309,14 +301,8 @@ class _QrScanScreenState extends State<QrScanScreen> {
                 trailing: IconButton(
                   tooltip: '${context.l10n.deleteTooltip} ${item.ssid}',
                   icon: const Icon(Icons.delete_outline),
-                  onPressed: _busy ? null : () async {
+                  onPressed: () async {
                     await ConnectionHistory.delete(item.ssid);
-                    if (_pendingSystemSave?.ssid == item.ssid) {
-                      setState(() {
-                        _pendingSystemSave = null;
-                        _manualSystemSave = false;
-                      });
-                    }
                     await _loadHistory();
                   },
                 ),
@@ -341,23 +327,11 @@ class _QrScanScreenState extends State<QrScanScreen> {
               _isMobile ? context.l10n.connect : context.l10n.showInstructions,
             ),
           ),
-          if (_manualSystemSave && !_busy && Platform.isAndroid) ...[
-            const SizedBox(height: 12),
-            Text(_wifiSaveLabels.$1),
+          if (Platform.isAndroid)
             OutlinedButton(
-              onPressed: _openManualWifiSave,
-              child: Text(_wifiSaveLabels.$2),
+              onPressed: _busy ? null : _saveSystemProfile,
+              child: Text(_saveSystemLabel),
             ),
-            FilledButton.tonal(
-              onPressed: () {
-                final credentials = _pendingSystemSave;
-                if (credentials != null) {
-                  unawaited(_connect(credentials, manuallySaved: true));
-                }
-              },
-              child: Text(_wifiSaveLabels.$3),
-            ),
-          ],
           if (_busy) ...[
             const SizedBox(height: 16),
             const Center(child: CircularProgressIndicator()),

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -101,8 +102,8 @@ class ConnectionHistory {
         .map((s) {
           try {
             return SavedConnection.fromJson(jsonDecode(s));
-          } catch (e) {
-            AppLogger.warning('skipping corrupt saved connection: $e',
+          } catch (_) {
+            AppLogger.warning('skipping corrupt saved connection',
                 name: 'connection_history');
             return null;
           }

@@ -162,7 +162,7 @@ jobs:
             build/app/outputs/flutter-apk/app-github-release.apk
             build/app/outputs/bundle/githubRelease/app-github-release.aab
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 14
 
   windows:
     name: Windows x64

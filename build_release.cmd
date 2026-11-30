@@ -50,14 +50,17 @@ if /I "!BUILD_MODE!"=="release" if /I not "!GIT_BRANCH!"=="master" (
   goto :failed
 )
 
-rem Require a committed source snapshot so APK metadata identifies the actual code.
+rem Require committed Android build inputs, not a completely clean worktree.
+rem Local reports, logs and generated desktop registrants do not affect the APK.
 if /I "!BUILD_MODE!"=="test" (
-  git diff --quiet HEAD -- || (
-    echo ERROR: Tracked source changes exist. Commit or preserve them before building.
+  git diff --quiet HEAD -- lib android assets fonts packages pubspec.yaml pubspec.lock l10n.yaml build_release.cmd scripts/verify_apk_dart_metadata.ps1 || (
+    echo ERROR: Android build inputs have local changes. Commit or stash them first.
+    git status --short -- lib android assets fonts packages pubspec.yaml pubspec.lock l10n.yaml build_release.cmd scripts/verify_apk_dart_metadata.ps1
     goto :failed
   )
-  for /f "delims=" %%A in ('git ls-files --others --exclude-standard') do (
-    echo ERROR: Untracked files exist. Commit or move them before building.
+  for /f "delims=" %%A in ('git ls-files --others --exclude-standard -- lib android assets fonts packages pubspec.yaml pubspec.lock l10n.yaml build_release.cmd scripts/verify_apk_dart_metadata.ps1') do (
+    echo ERROR: Untracked Android build input: %%A
+    echo Commit or move this source file before building.
     goto :failed
   )
 )

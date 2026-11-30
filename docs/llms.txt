@@ -1,8 +1,10 @@
-# Olympus View
+# Camera WiFi Manager
 
-> Olympus View is a free, source-available cross-platform WiFi file manager for Olympus and OM System cameras. It can browse, download, and delete photos directly on compatible cameras over the local camera WiFi network. Android supports QR-code connection and background downloads; Windows and Web builds are also available.
+Formerly known as Olympus View. Existing package identity and download folder are unchanged.
 
-Olympus View is an unofficial community project and is not affiliated with, endorsed by, or sponsored by OM Digital Solutions, Olympus Corporation, or OM System.
+> Camera WiFi Manager is a free, source-available cross-platform WiFi file manager for Olympus and OM System cameras. It can browse, download, and delete photos directly on compatible cameras over the local camera WiFi network. Android supports QR-code connection and background downloads; Windows and Web builds are also available.
+
+Camera WiFi Manager is an unofficial community project and is not affiliated with, endorsed by, or sponsored by OM Digital Solutions, Olympus Corporation, or OM System.
 
 Current published Android release: **v1.3.13 (build 22), released September 28, 2026**.
 Next release prepared in source (not yet published): **v1.3.14 (build 23), November 3, 2026**.

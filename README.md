@@ -1,4 +1,6 @@
-# Olympus View
+# Camera WiFi Manager
+
+Formerly known as Olympus View. Existing package identity and download folder are unchanged.
 
 Cross-platform app to manage photos on Olympus / OM System cameras via WiFi. Works on Android, Windows, macOS, and Web.
 
@@ -6,7 +8,7 @@ Cross-platform app to manage photos on Olympus / OM System cameras via WiFi. Wor
 
 ## Key Advantage
 
-Unlike the official **OI.Share** app, Olympus View can:
+Unlike the official **OI.Share** app, Camera WiFi Manager can:
 
 - **Delete files from the camera** — OI.Share cannot do this
 - **Select and download groups of files** by date in one tap
@@ -41,7 +43,7 @@ Unlike the official **OI.Share** app, Olympus View can:
 
 ### Download
 - Android: saves to `DCIM/OlympusView` — photos appear in gallery immediately
-- Android: optional **background download** continues while Olympus View is minimized or the screen is off
+- Android: optional **background download** continues while Camera WiFi Manager is minimized or the screen is off
 - Android: successfully transferred files keep a persistent green **downloaded** marker
 - Windows: saves to documents folder
 - macOS: saves to the sandboxed app documents folder (`~/Library/Containers/com.flynew.olympusTg6Manager/Data/Documents/OlympusView`)
@@ -161,7 +163,7 @@ sponsored by OM Digital Solutions, Olympus Corporation, or OM System.
 
 ---
 
-# Olympus View (Українська)
+# Camera WiFi Manager (Українська)
 
 Кросплатформний додаток для керування фотографіями на камерах Olympus / OM System через WiFi. Працює на Android, Windows, macOS та Web.
 
@@ -169,7 +171,7 @@ sponsored by OM Digital Solutions, Olympus Corporation, or OM System.
 
 ## Ключова перевага
 
-На відміну від офіційного додатку **OI.Share**, Olympus View вміє:
+На відміну від офіційного додатку **OI.Share**, Camera WiFi Manager вміє:
 
 - **Видаляти файли з камери** — OI.Share цього не підтримує
 - **Вибирати та завантажувати групи файлів** за датою одним натиском
@@ -284,7 +286,7 @@ flutter build web --release
 
 ---
 
-# Olympus View (Русский)
+# Camera WiFi Manager (Русский)
 
 Кроссплатформенное приложение для управления фотографиями на камерах Olympus / OM System через WiFi. Работает на Android, Windows, macOS и Web.
 
@@ -292,7 +294,7 @@ flutter build web --release
 
 ## Ключевое преимущество
 
-В отличие от официального приложения **OI.Share**, Olympus View умеет:
+В отличие от официального приложения **OI.Share**, Camera WiFi Manager умеет:
 
 - **Удалять файлы с камеры** — OI.Share этого не поддерживает
 - **Выбирать и скачивать группы файлов** по дате одним нажатием

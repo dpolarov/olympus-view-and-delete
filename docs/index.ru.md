@@ -1,13 +1,15 @@
-# Olympus View — файловый менеджер WiFi для камер Olympus и OM System
+# Camera WiFi Manager — файловый менеджер WiFi для камер Olympus и OM System
 
-> Olympus View позволяет просматривать, скачивать и удалять фотографии и видео на совместимых камерах Olympus и OM System через локальную WiFi-сеть камеры. Это неофициальная кроссплатформенная альтернатива OI.Share для Android, Windows, macOS и Web.
+Ранее приложение называлось Olympus View.
+
+> Camera WiFi Manager позволяет просматривать, скачивать и удалять фотографии и видео на совместимых камерах Olympus и OM System через локальную WiFi-сеть камеры. Это неофициальная кроссплатформенная альтернатива OI.Share для Android, Windows, macOS и Web.
 
 **Следующая Android-версия (подготовлена):** v1.3.14+23 — 3 ноября 2026  
 **Исходный код:** https://github.com/dpolarov/olympus-view-and-delete  
 **Последний релиз:** https://github.com/dpolarov/olympus-view-and-delete/releases/latest  
 **Android APK:** https://github.com/dpolarov/olympus-view-and-delete/releases/latest/download/OlympusView-Android.apk
 
-Olympus View не связан с OM Digital Solutions, Olympus Corporation или OM System и не является официальным приложением этих компаний.
+Camera WiFi Manager не связан с OM Digital Solutions, Olympus Corporation или OM System и не является официальным приложением этих компаний.
 
 ## Основные возможности
 
@@ -50,8 +52,8 @@ Olympus View не связан с OM Digital Solutions, Olympus Corporation ил
 ## Как пользоваться
 
 1. Включите WiFi на камере Olympus / OM System.
-2. На Android откройте Olympus View и отсканируйте QR-код с экрана камеры.
-3. На Windows/macOS/Web подключите компьютер к WiFi-сети камеры и откройте Olympus View.
+2. На Android откройте Camera WiFi Manager и отсканируйте QR-код с экрана камеры.
+3. На Windows/macOS/Web подключите компьютер к WiFi-сети камеры и откройте Camera WiFi Manager.
 4. Дождитесь загрузки списка файлов и миниатюр.
 5. Долгим нажатием на файл войдите в режим выбора.
 6. Используйте выбор по дате или кнопку **«Выделить скачанные»**.
@@ -74,7 +76,7 @@ https://github.com/dpolarov/olympus-view-and-delete/releases/latest/download/Oly
 
 ### macOS
 
-Последняя сборка macOS arm64. Распакуйте архив, перенесите Olympus View в Applications
+Последняя сборка macOS arm64. Распакуйте архив, перенесите Camera WiFi Manager в Applications
 и подключите компьютер к WiFi камеры перед запуском.
 
 https://github.com/dpolarov/olympus-view-and-delete/releases/latest/download/OlympusView-macOS.zip
@@ -89,9 +91,9 @@ https://github.com/dpolarov/olympus-view-and-delete/releases/latest/download/Oly
 
 Версии до v1.3.5 включительно были подписаны временным debug-сертификатом Android. Начиная с v1.3.6 используется постоянный production-сертификат.
 
-Android не позволяет APK с другой подписью заменить уже установленное приложение с тем же package name. Поэтому пользователям прямого APK на **v1.3.5 и старше нужно один раз удалить старый Olympus View и установить v1.3.6 заново**.
+Android не позволяет APK с другой подписью заменить уже установленное приложение с тем же package name. Поэтому пользователям прямого APK на **v1.3.5 и старше нужно один раз удалить старый Camera WiFi Manager и установить v1.3.6 заново**.
 
-Удаление приложения сбрасывает локальные настройки Olympus View и историю зелёных меток скачанных файлов. Оно **не удаляет** фотографии, уже сохранённые на телефоне, и не удаляет файлы на камере.
+Удаление приложения сбрасывает локальные настройки Camera WiFi Manager и историю зелёных меток скачанных файлов. Оно **не удаляет** фотографии, уже сохранённые на телефоне, и не удаляет файлы на камере.
 
 После установки v1.3.6 последующие прямые APK-релизы используют ту же постоянную production-подпись и обновляются штатно.
 
@@ -120,7 +122,7 @@ Android не позволяет APK с другой подписью замен�
 
 ## Конфиденциальность
 
-В Olympus View нет пользовательских аккаунтов, рекламы, собственного аналитического backend и облачного хранилища фотографий разработчика. Фотографии и данные подключения камеры обрабатываются локально. Для распознавания QR на Android используется Google ML Kit через Mobile Scanner; технические диагностические данные Google описаны в полной политике.
+В Camera WiFi Manager нет пользовательских аккаунтов, рекламы, собственного аналитического backend и облачного хранилища фотографий разработчика. Фотографии и данные подключения камеры обрабатываются локально. Для распознавания QR на Android используется Google ML Kit через Mobile Scanner; технические диагностические данные Google описаны в полной политике.
 
 Политика конфиденциальности:
 

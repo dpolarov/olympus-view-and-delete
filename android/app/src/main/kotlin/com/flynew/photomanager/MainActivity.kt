@@ -42,6 +42,7 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         registerMediaStoreChannel(flutterEngine)
+        CameraCredentialVault.register(this, flutterEngine)
         registerBackgroundDownloadChannel(flutterEngine)
         registerUpdateChannel(flutterEngine)
         registerDebugInfoChannel(flutterEngine)

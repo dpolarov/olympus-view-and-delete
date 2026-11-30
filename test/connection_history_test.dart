@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:olympus_tg6_manager/services/connection_history.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -20,8 +21,11 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() {
+    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
     SharedPreferences.setMockInitialValues({});
   });
+
+  tearDown(() => debugDefaultTargetPlatformOverride = null);
 
   test('empty history loads as empty list', () async {
     expect(await ConnectionHistory.load(), isEmpty);

@@ -20,6 +20,20 @@ CameraFile _file(String name) => CameraFile(
 );
 
 void main() {
+  test('connection probe requires HTTP 200 and camera model XML', () async {
+    for (final status in [403, 404, 520]) {
+      final api = _apiReturning((_) => http.Response('<model>OM-1</model>', status));
+      expect(await api.testConnection(), isFalse);
+      api.dispose();
+    }
+    final invalid = _apiReturning((_) => http.Response('<html>Login</html>', 200));
+    expect(await invalid.testConnection(), isFalse);
+    invalid.dispose();
+    final valid = _apiReturning((_) => http.Response('<caminfo><model>OM-1</model></caminfo>', 200));
+    expect(await valid.testConnection(), isTrue);
+    valid.dispose();
+  });
+
   test('listAllFiles retries a temporarily unavailable camera directory after wake', () async {
     var attempts = 0;
     final batches = <CameraFile>[];

@@ -122,21 +122,8 @@ class _QrScanScreenState extends State<QrScanScreen> {
     });
 
     try {
-      if (Platform.isAndroid) {
-        await _ensureAndroidWifiPermission();
-        final connected = await WiFiForIoTPlugin.connect(
-          credentials.ssid,
-          password: credentials.password,
-          security: _security(credentials.security),
-          joinOnce: false,
-          withInternet: false,
-        );
-        if (!connected) {
-          throw StateError('Could not connect to ${credentials.ssid}');
-        }
-        await CameraWifiConnection.bindConnected(credentials.ssid);
-      }
-
+      // Persist credentials independently of permissions, network availability
+      // and the subsequent camera probe. A failed connection must not lose QR data.
       await ConnectionHistory.save(
         SavedConnection(
           ssid: credentials.ssid,
@@ -147,6 +134,30 @@ class _QrScanScreenState extends State<QrScanScreen> {
           lastConnected: DateTime.now(),
         ),
       );
+      await _loadHistory();
+      if (!mounted) return;
+
+      if (Platform.isAndroid) {
+        if (!await CameraWifiConnection.saveSystemNetwork(
+          credentials.ssid, credentials.password, credentials.security,
+        )) {
+          throw StateError('System WiFi network was not saved');
+        }
+        if (!mounted) return;
+        await _ensureAndroidWifiPermission();
+        final connected = await WiFiForIoTPlugin.connect(
+          credentials.ssid,
+          password: credentials.password,
+          security: _security(credentials.security),
+          joinOnce: false,
+          withInternet: false,
+        );
+        if (!connected) {
+          throw StateError('Could not connect to camera WiFi');
+        }
+        await CameraWifiConnection.bindConnected(credentials.ssid);
+        await CameraWifiConnection.waitForCamera();
+      }
 
       if (!mounted) return;
       if (Platform.isAndroid) {

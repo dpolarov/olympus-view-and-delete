@@ -1,6 +1,7 @@
 package com.flynew.photomanager
 
 import android.Manifest
+import android.app.Activity
 import android.app.ActivityManager
 import android.content.ContentValues
 import android.content.Context
@@ -12,6 +13,7 @@ import android.media.MediaScannerConnection
 import android.media.RingtoneManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.net.wifi.WifiNetworkSuggestion
 import android.net.Uri
 import android.os.BatteryManager
 import android.os.Build
@@ -31,6 +33,53 @@ import java.io.InputStream
 import java.util.TimeZone
 
 class MainActivity : FlutterActivity() {
+    private var saveNetworkResult: MethodChannel.Result? = null
+    private val saveNetworkRequestCode = 4721
+
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != saveNetworkRequestCode) return
+        val result = saveNetworkResult ?: return
+        saveNetworkResult = null
+        val code = data?.getIntegerArrayListExtra(Settings.EXTRA_WIFI_NETWORK_RESULT_LIST)?.firstOrNull()
+        result.success(resultCode == Activity.RESULT_OK &&
+            (code == Settings.ADD_WIFI_RESULT_SUCCESS || code == Settings.ADD_WIFI_RESULT_ALREADY_EXISTS))
+    }
+
+    @Suppress("DEPRECATION")
+    private fun saveCameraNetwork(ssid: String, password: String, security: String, result: MethodChannel.Result) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            // The newer system profile API is unavailable; the existing
+            // connection plugin handles this platform.
+            result.success(true)
+            return
+        }
+        if (saveNetworkResult != null) {
+            result.error("wifi_save_busy", "WiFi save already pending", null)
+            return
+        }
+        try {
+            val builder = WifiNetworkSuggestion.Builder().setSsid(ssid)
+            when (security.uppercase()) {
+                "NONE", "NOPASS", "" -> Unit
+                "WPA", "WPA2" -> builder.setWpa2Passphrase(password)
+                "WPA3" -> builder.setWpa3Passphrase(password)
+                else -> {
+                    result.error("wifi_save_unsupported", "Unsupported system WiFi security type", null)
+                    return
+                }
+            }
+            val intent = Intent(Settings.ACTION_WIFI_ADD_NETWORKS)
+                .putParcelableArrayListExtra(Settings.EXTRA_WIFI_NETWORK_LIST, arrayListOf(builder.build()))
+            saveNetworkResult = result
+            startActivityForResult(intent, saveNetworkRequestCode)
+        } catch (_: Exception) {
+            saveNetworkResult = null
+            result.error("wifi_save_failed", "Unable to save system WiFi network", null)
+        }
+    }
+
     companion object {
         private const val MEDIA_CHANNEL = "com.flynew.photomanager/media_store"
         private const val BACKGROUND_CHANNEL = "com.flynew.photomanager/background_download"
@@ -101,6 +150,12 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, BACKGROUND_CHANNEL)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
+                    "saveCameraNetwork" -> saveCameraNetwork(
+                        call.argument<String>("ssid").orEmpty(),
+                        call.argument<String>("password").orEmpty(),
+                        call.argument<String>("security").orEmpty(),
+                        result,
+                    )
                     "openWifiSettings" -> {
                         startActivity(Intent(Settings.ACTION_WIFI_SETTINGS))
                         result.success(null)

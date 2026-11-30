@@ -126,10 +126,12 @@ class CameraApi {
   /// quickly when no camera is on the network.
   Future<bool> testConnection({Duration timeout = kCameraProbeTimeout}) async {
     try {
-      await _client
+      final response = await _client
           .get(Uri.parse('$_cameraBase/get_caminfo.cgi'), headers: _headers)
           .timeout(timeout);
-      return true;
+      return response.statusCode == 200 &&
+          RegExp(r'<model>\s*[^<\s][^<]*</model>', caseSensitive: false)
+              .hasMatch(response.body);
     } catch (e) {
       AppLogger.debug('testConnection failed: $e', name: 'camera_api');
       return false;

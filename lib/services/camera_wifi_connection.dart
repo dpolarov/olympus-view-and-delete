@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:wifi_iot/wifi_iot.dart';
 
+import 'camera_api.dart';
+
 /// Uses the camera network on Android devices with simultaneous Wi-Fi links.
 class CameraWifiConnection {
   static const _channel = MethodChannel(
@@ -32,6 +34,36 @@ class CameraWifiConnection {
         'confirmCameraNetwork',
         {'ssid': ssid},
       );
+    }
+  }
+
+  /// Save a system-managed profile before trying to reach the camera.
+  /// Android 11+ requires a user confirmation in Settings.
+  static Future<bool> saveSystemNetwork(
+    String ssid,
+    String password,
+    String security,
+  ) async {
+    if (!_android) return true;
+    return await _channel.invokeMethod<bool>('saveCameraNetwork', {
+      'ssid': ssid,
+      'password': password,
+      'security': security,
+    }) ?? false;
+  }
+
+  static Future<void> waitForCamera() async {
+    final api = CameraApi();
+    try {
+      for (var attempt = 0; attempt < 8; attempt++) {
+        if (await api.testConnection(timeout: const Duration(seconds: 2))) {
+          return;
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+      }
+      throw StateError('Camera did not respond with valid model information');
+    } finally {
+      api.dispose();
     }
   }
 

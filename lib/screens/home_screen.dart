@@ -425,6 +425,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           if (wifiOk && mounted) {
             setState(() => _statusMessage = context.l10n.wifiConnected);
             await CameraWifiConnection.bindConnected(last.ssid);
+            await CameraWifiConnection.waitForCamera();
             await ConnectionHistory.save(
               SavedConnection(
                 ssid: last.ssid,
@@ -715,6 +716,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         );
         if (connected) {
           await CameraWifiConnection.bindConnected(conn.ssid);
+          await CameraWifiConnection.waitForCamera();
           await ConnectionHistory.save(
             SavedConnection(
               ssid: conn.ssid,

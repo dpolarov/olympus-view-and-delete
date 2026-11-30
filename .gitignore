@@ -47,6 +47,7 @@ app.*.map.json
 
 # Gradle cache (should never be committed)
 /android/.gradle/
+/android/.kotlin/
 
 # Release signing — NEVER commit
 /android/key.properties

@@ -110,3 +110,6 @@
 - Отменить системное подтверждение: галерея не открывается, сохранённая запись приложения остаётся; системный профиль не считается сохранённым. Повторить и подтвердить.
 - Подключиться к OM-1 и TG-6: переход в галерею только после валидного HTTP 200 get_caminfo.cgi с model. Проверить новые JPG/ORF миниатюры, сворачивание, возврат из настроек Wi-Fi. Android 10 и ниже: прежний способ подключения, системное сохранение этим API недоступно.
 - Статус: NOT RUN. Не считать наличие списка файлов доказательством исправления миниатюр.
+
+### Lenovo Android 14: inaccessible system save dialog
+Owner screenshot: ACTION_WIFI_ADD_NETWORKS bottom sheet actions hidden below tablet taskbar. Try rotating / changing system navigation, cancel with Back if inaccessible. QR credentials must remain in the vault. On return, use Copy password and open Wi-Fi; manually select camera SSID, paste password, save and return, then Network saved — connect. This is explicit user-confirmed manual saving, not programmatic proof of a system profile. Test valid camera response and new previews; never open gallery on failed HTTP probe. Do not copy secrets into logs. Status NOT RUN for fallback.

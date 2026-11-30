@@ -14,6 +14,11 @@ class CameraWifiConnection {
 
   static void galleryReachable() => galleryConnectionRevision.value++;
 
+  static Future<void> copyPasswordAndOpenSettings(String password) =>
+      _channel.invokeMethod<void>('copyPasswordAndOpenSettings', {
+        'password': password,
+      });
+
   static Future<void> openWifiSettings() =>
       _channel.invokeMethod<void>('openWifiSettings');
 

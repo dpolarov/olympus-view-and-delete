@@ -3,6 +3,8 @@ package com.flynew.photomanager
 import android.Manifest
 import android.app.Activity
 import android.app.ActivityManager
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
@@ -18,6 +20,7 @@ import android.net.Uri
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Environment
+import android.os.PersistableBundle
 import android.os.PowerManager
 import android.os.Process
 import android.os.StatFs
@@ -156,6 +159,20 @@ class MainActivity : FlutterActivity() {
                         call.argument<String>("security").orEmpty(),
                         result,
                     )
+                    "copyPasswordAndOpenSettings" -> {
+                        try {
+                            // Only on explicit user action; suppress password preview.
+                            val clip = ClipData.newPlainText("Wi-Fi", call.argument<String>("password").orEmpty())
+                            clip.description.extras = PersistableBundle().apply {
+                                putBoolean("android.content.extra.IS_SENSITIVE", true)
+                            }
+                            getSystemService(ClipboardManager::class.java).setPrimaryClip(clip)
+                            startActivity(Intent(Settings.ACTION_WIFI_SETTINGS))
+                            result.success(null)
+                        } catch (_: Exception) {
+                            result.error("wifi_settings_failed", "Unable to open WiFi settings", null)
+                        }
+                    }
                     "openWifiSettings" -> {
                         startActivity(Intent(Settings.ACTION_WIFI_SETTINGS))
                         result.success(null)

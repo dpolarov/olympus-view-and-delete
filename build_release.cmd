@@ -50,19 +50,10 @@ if /I "!BUILD_MODE!"=="release" if /I not "!GIT_BRANCH!"=="master" (
   goto :failed
 )
 
-rem Require committed Android build inputs, not a completely clean worktree.
-rem Local reports, logs and generated desktop registrants do not affect the APK.
+rem Local QA builds may contain uncommitted changes and generated files.
+rem HEAD identifies the base commit, not necessarily every local modification.
 if /I "!BUILD_MODE!"=="test" (
-  git diff --quiet HEAD -- lib android assets fonts packages pubspec.yaml pubspec.lock l10n.yaml build_release.cmd scripts/verify_apk_dart_metadata.ps1 || (
-    echo ERROR: Android build inputs have local changes. Commit or stash them first.
-    git status --short -- lib android assets fonts packages pubspec.yaml pubspec.lock l10n.yaml build_release.cmd scripts/verify_apk_dart_metadata.ps1
-    goto :failed
-  )
-  for /f "delims=" %%A in ('git ls-files --others --exclude-standard -- lib android assets fonts packages pubspec.yaml pubspec.lock l10n.yaml build_release.cmd scripts/verify_apk_dart_metadata.ps1') do (
-    echo ERROR: Untracked Android build input: %%A
-    echo Commit or move this source file before building.
-    goto :failed
-  )
+  echo [test] Building current working tree. Local changes are allowed.
 )
 set "GIT_COMMIT="
 for /f "delims=" %%A in ('git rev-parse --short HEAD 2^>nul') do set "GIT_COMMIT=%%A"
@@ -253,7 +244,9 @@ if defined AAPT (
 echo.
 echo [7/7] Verifying signing certificate and copying APK...
 if /I "!BUILD_MODE!"=="test" (
-  powershell -NoProfile -Command "$ErrorActionPreference='Stop'; $roots=@($env:ANDROID_HOME,$env:ANDROID_SDK_ROOT,(Join-Path $env:LOCALAPPDATA 'Android\Sdk')) | Where-Object { $_ }; $signer=Get-Command apksigner.bat -ErrorAction SilentlyContinue; if ($signer) { $tool=$signer.Source } else { $tool=$roots | ForEach-Object { Get-ChildItem (Join-Path $_ 'build-tools\*\apksigner.bat') -ErrorAction SilentlyContinue } | Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName }; if (-not $tool) { throw 'apksigner not found' }; $cert=& $tool verify --print-certs $env:BUILT_APK; if ($LASTEXITCODE -ne 0) { throw 'APK signature verification failed' }; if (-not ($cert -match 'Signer #1 certificate SHA-256 digest: 0d4e347b38ed19a5152f165facc3ba479e29d8c3a61c38d810f938357ace2d25
+  powershell -NoProfile -Command "$ErrorActionPreference='Stop'; $roots=@($env:ANDROID_HOME,$env:ANDROID_SDK_ROOT,(Join-Path $env:LOCALAPPDATA 'Android\Sdk')) | Where-Object { $_ }; $signer=Get-Command apksigner.bat -ErrorAction SilentlyContinue; if ($signer) { $tool=$signer.Source } else { $tool=$roots | ForEach-Object { Get-ChildItem (Join-Path $_ 'build-tools\*\apksigner.bat') -ErrorAction SilentlyContinue } | Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName }; if (-not $tool) { throw 'apksigner not found' }; $cert=& $tool verify --print-certs $env:BUILT_APK; if ($LASTEXITCODE -ne 0) { throw 'APK signature verification failed' }; if ($cert -notcontains 'Signer #1 certificate SHA-256 digest: 0d4e347b38ed19a5152f165facc3ba479e29d8c3a61c38d810f938357ace2d25') { throw 'Unexpected production certificate; do not install' }; Write-Host '[verify] Production certificate matches physical QA'"
+  if errorlevel 1 goto :failed
+)
 copy /Y "%BUILT_APK%" "%RELEASE_APK%" >nul
 if errorlevel 1 goto :failed
 if /I "!BUILD_MODE!"=="test" (
@@ -284,36 +277,6 @@ goto :failed
 :failed
 echo.
 echo FAILED: Android build did not complete.
-set "EXIT_CODE=1"
-
-:done
-echo.
-pause
-exit /b %EXIT_CODE%
-)) { throw 'Unexpected production certificate; do not install' }; Write-Host '[verify] Production certificate matches physical QA'"
-  if errorlevel 1 goto :failed
-)
-copy /Y "%BUILT_APK%" "%RELEASE_APK%" >nul
-if errorlevel 1 goto :failed
-
-echo.
-echo ========================================
-echo  Android APK file
-echo ========================================
-echo Version: !BUILD_NAME! (build !BUILD_NUMBER!)
-echo Build UTC: !BUILD_TIME_UTC!
-echo Commit: !GIT_COMMIT!
-echo Flutter: !BUILD_FLUTTER_VERSION!
-echo APK: %RELEASE_APK%
-echo.
-echo NOTE: Google Play AAB is intentionally not built by this script.
-echo       It must use the separate Play upload key via the "Google Play AAB" workflow.
-set "EXIT_CODE=0"
-goto :done
-
-:failed
-echo.
-echo FAILED: Release build did not complete.
 set "EXIT_CODE=1"
 
 :done

@@ -48,6 +48,7 @@ app.*.map.json
 # Gradle cache (should never be committed)
 /android/.gradle/
 /android/.kotlin/
+/android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
 
 # Release signing — NEVER commit
 /android/key.properties

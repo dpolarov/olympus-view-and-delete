@@ -3,7 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'app_localizations.dart';
 
 class L10n {
-  static const all = [Locale('en'), Locale('ru'), Locale('uk')];
+  static const all = AppLocalizations.supportedLocales;
 }
 
 List<LocalizationsDelegate<dynamic>> get localizationsDelegates => const [

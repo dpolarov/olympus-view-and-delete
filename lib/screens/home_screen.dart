@@ -884,6 +884,18 @@ class _HomeScreenState extends State<HomeScreen>
 
   String _localeLabel(Locale? locale) {
     switch (locale?.languageCode) {
+      case 'de':
+        return 'Deutsch';
+      case 'fr':
+        return 'Français';
+      case 'pl':
+        return 'Polski';
+      case 'cs':
+        return 'Čeština';
+      case 'sk':
+        return 'Slovenčina';
+      case 'ja':
+        return '日本語';
       case 'en':
         return 'English';
       case 'ru':
@@ -1258,6 +1270,24 @@ class _HomeScreenState extends State<HomeScreen>
         return;
       case 'lang_system':
         unawaited(widget.localeController.setLocale(null));
+        return;
+      case 'lang_de':
+        unawaited(widget.localeController.setLocale(const Locale('de')));
+        return;
+      case 'lang_fr':
+        unawaited(widget.localeController.setLocale(const Locale('fr')));
+        return;
+      case 'lang_pl':
+        unawaited(widget.localeController.setLocale(const Locale('pl')));
+        return;
+      case 'lang_cs':
+        unawaited(widget.localeController.setLocale(const Locale('cs')));
+        return;
+      case 'lang_sk':
+        unawaited(widget.localeController.setLocale(const Locale('sk')));
+        return;
+      case 'lang_ja':
+        unawaited(widget.localeController.setLocale(const Locale('ja')));
         return;
       case 'lang_en':
         unawaited(widget.localeController.setLocale(const Locale('en')));

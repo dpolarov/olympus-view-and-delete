@@ -96,6 +96,7 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun registerBackgroundDownloadChannel(flutterEngine: FlutterEngine) {
+        BackgroundDownloadService.restore(this)
         val history = DownloadHistoryStore(this)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, BACKGROUND_CHANNEL)
             .setMethodCallHandler { call, result ->
@@ -107,6 +108,10 @@ class MainActivity : FlutterActivity() {
                     }
                     "isRunning" -> result.success(BackgroundDownloadService.isRunning)
                     "queueStatus" -> result.success(BackgroundDownloadService.status())
+                    "cancelQueue" -> {
+                        BackgroundDownloadService.cancelAll(this)
+                        result.success(null)
+                    }
                     "playCompletionSound" -> {
                         try {
                             val ringtoneUri = RingtoneManager.getDefaultUri(
@@ -144,7 +149,7 @@ class MainActivity : FlutterActivity() {
                         }
 
                         try {
-                            BackgroundDownloadService.enqueue(org.json.JSONArray(itemsJson)) {
+                            BackgroundDownloadService.enqueue(this, org.json.JSONArray(itemsJson)) {
                                 val serviceIntent = Intent(this, BackgroundDownloadService::class.java)
                                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                                     startForegroundService(serviceIntent)

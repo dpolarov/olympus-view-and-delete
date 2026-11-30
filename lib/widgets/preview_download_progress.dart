@@ -52,12 +52,13 @@ class _PreviewDownloadProgressState extends State<PreviewDownloadProgress> {
       listenable: downloads,
       builder: (context, _) {
         final nativeRunning = _native['running'] == true;
-        if (!downloads.isBusy && !nativeRunning) return const SizedBox.shrink();
+        final recoverable = _native['recoverable'] == true;
+        if (!downloads.isBusy && !nativeRunning && !recoverable) return const SizedBox.shrink();
 
         final language = Localizations.localeOf(context).languageCode;
-        final done = nativeRunning ? (_native['done'] as int? ?? 0) : downloads.finishedCount;
-        final total = nativeRunning ? (_native['total'] as int? ?? 0) : downloads.totalCount;
-        final remaining = nativeRunning ? total - done : downloads.queuedCount;
+        final done = (nativeRunning || recoverable) ? (_native['done'] as int? ?? 0) : downloads.finishedCount;
+        final total = (nativeRunning || recoverable) ? (_native['total'] as int? ?? 0) : downloads.totalCount;
+        final remaining = (nativeRunning || recoverable) ? total - done : downloads.queuedCount;
         final failed = nativeRunning ? (_native['failed'] as int? ?? 0) : downloads.failedCount;
         final title = switch (language) {
           'ru' => 'Загрузка: $done из $total · осталось $remaining',
@@ -108,6 +109,35 @@ class _PreviewDownloadProgressState extends State<PreviewDownloadProgress> {
                     ),
                 ],
               ),
+              if (nativeRunning || recoverable)
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    if (recoverable)
+                      TextButton(
+                        onPressed: () async {
+                          try {
+                            await BackgroundDownloadService.resumeQueue();
+                            await _poll();
+                          } catch (_) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Could not resume downloads')),
+                              );
+                            }
+                          }
+                        },
+                        child: const Text('Resume downloads'),
+                      ),
+                    TextButton(
+                      onPressed: () async {
+                        await BackgroundDownloadService.cancelQueue();
+                        await _poll();
+                      },
+                      child: const Text('Cancel downloads'),
+                    ),
+                  ],
+                ),
               const SizedBox(height: 6),
               LinearProgressIndicator(
                 value: total > 0 ? done / total : 0,

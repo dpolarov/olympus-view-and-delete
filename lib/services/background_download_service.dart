@@ -42,6 +42,10 @@ class BackgroundDownloadService {
     }
   }
 
+  static Future<void> cancelQueue() => _channel.invokeMethod<void>('cancelQueue');
+
+  static Future<void> resumeQueue() => enqueue([]);
+
   static Future<void> start(List<CameraFile> files) async {
     if (!isSupported) {
       throw UnsupportedError('Background downloads are Android-only');

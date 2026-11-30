@@ -7,6 +7,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.ContentValues
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.MediaScannerConnection
@@ -41,7 +42,11 @@ class BackgroundDownloadService : Service() {
             val history = DownloadHistoryStore(this)
             while (true) {
                 val item = synchronized(lock) {
-                    pending.pollFirst()?.also { activeFilename = it.getString("filename") }
+                    pending.pollFirst()?.also {
+                        activeItem = it
+                        activeFilename = it.getString("filename")
+                        persist(this)
+                    }
                 }
                 if (item == null) {
                     synchronized(lock) {
@@ -61,6 +66,7 @@ class BackgroundDownloadService : Service() {
                 updateProgress(done, total, filename)
                 var ok = false
                 try {
+                    check(!cancelActive)
                     downloadAndSave(item.getString("url"), filename, item.optLong("size", 0))
                     history.mark(key)
                     ok = true
@@ -71,6 +77,9 @@ class BackgroundDownloadService : Service() {
                         if (!ok) failed++
                         done++
                         keys.remove(key)
+                        activeItem = null
+                        cancelActive = false
+                        persist(this)
                     }
                 }
                 updateProgress(done, total, filename)
@@ -81,6 +90,10 @@ class BackgroundDownloadService : Service() {
 
     private fun downloadAndSave(url: String, filename: String, expected: Long) {
         val connection = URL(url).openConnection() as HttpURLConnection
+        synchronized(lock) {
+            check(!cancelActive)
+            activeConnection = connection
+        }
         try {
             connection.connectTimeout = 15_000
             connection.readTimeout = 120_000
@@ -99,6 +112,7 @@ class BackgroundDownloadService : Service() {
             }
         } finally {
             connection.disconnect()
+            synchronized(lock) { activeConnection = null }
         }
     }
 
@@ -132,11 +146,12 @@ class BackgroundDownloadService : Service() {
 
         try {
             contentResolver.openOutputStream(uri, "w")?.use { output ->
-                val count = input.copyTo(output, DEFAULT_BUFFER_SIZE)
+                val count = copyChecked(input, output)
                 check(count > 0 && (expected <= 0 || count == expected)) { "Incomplete download" }
                 output.flush()
             } ?: error("MediaStore could not open destination")
 
+            check(!cancelActive)
             values.clear()
             values.put(MediaStore.MediaColumns.IS_PENDING, 0)
             contentResolver.update(uri, values, null, null)
@@ -165,17 +180,36 @@ class BackgroundDownloadService : Service() {
         }
 
         val file = File(directory, filename)
-        FileOutputStream(file).use { output ->
-            val count = input.copyTo(output, DEFAULT_BUFFER_SIZE)
+        val temporary = File.createTempFile("camera-", ".part", directory)
+        try {
+        FileOutputStream(temporary).use { output ->
+            val count = copyChecked(input, output)
                 check(count > 0 && (expected <= 0 || count == expected)) { "Incomplete download" }
             output.flush()
         }
+        check(!cancelActive)
+        check(temporary.renameTo(file)) { "Unable to commit file" }
+        } finally { temporary.delete() }
         MediaScannerConnection.scanFile(
             this,
             arrayOf(file.absolutePath),
             arrayOf(mimeTypeFor(filename)),
             null,
         )
+    }
+
+    private fun copyChecked(input: InputStream, output: java.io.OutputStream): Long {
+        val buffer = ByteArray(64 * 1024)
+        var count = 0L
+        while (true) {
+            check(!cancelActive) { "Cancelled" }
+            val read = input.read(buffer)
+            if (read < 0) break
+            output.write(buffer, 0, read)
+            count += read
+        }
+        check(!cancelActive) { "Cancelled" }
+        return count
     }
 
     private fun updateProgress(done: Int, total: Int, filename: String) {
@@ -316,10 +350,52 @@ class BackgroundDownloadService : Service() {
         @Volatile private var failed = 0
         @Volatile private var activeFilename: String? = null
 
-        fun enqueue(items: JSONArray, launch: () -> Unit) = synchronized(lock) {
+        private var activeItem: JSONObject? = null
+        @Volatile private var cancelActive = false
+        private var activeConnection: HttpURLConnection? = null
+        private var restored = false
+
+        private fun persist(context: Context) {
+            val items = JSONArray()
+            if (!cancelActive) activeItem?.let { items.put(it) }
+            pending.forEach { items.put(it) }
+            check(context.getSharedPreferences("camera_download_queue", Context.MODE_PRIVATE)
+                .edit().putString("items", items.toString()).commit())
+        }
+
+        fun restore(context: Context) = synchronized(lock) {
+            if (!restored) {
+                val raw = context.getSharedPreferences("camera_download_queue", Context.MODE_PRIVATE)
+                    .getString("items", "[]") ?: "[]"
+                val items = JSONArray(raw)
+                val completed = DownloadHistoryStore(context).getKeys()
+                for (i in 0 until items.length()) {
+                    val item = items.getJSONObject(i)
+                    val key = item.getString("historyKey")
+                    if (!completed.contains(key) && keys.add(key)) pending.addLast(item)
+                }
+                total = pending.size
+                restored = true
+            }
+        }
+
+        fun cancelAll(context: Context) {
+            val connection = synchronized(lock) {
+                pending.forEach { keys.remove(it.getString("historyKey")) }
+                total -= pending.size
+                pending.clear()
+                cancelActive = activeItem != null
+                persist(context)
+                activeConnection
+            }
+            if (connection != null) Thread { connection.disconnect() }.start()
+        }
+
+        fun enqueue(context: Context, items: JSONArray, launch: () -> Unit) = synchronized(lock) {
+            restore(context)
             val incoming = (0 until items.length()).map { items.getJSONObject(it) }
             if (!isRunning) {
-                total = 0
+                total = pending.size
                 done = 0
                 failed = 0
             }
@@ -329,21 +405,20 @@ class BackgroundDownloadService : Service() {
                     total++
                 }
             }
+            persist(context)
             if (!isRunning && pending.isNotEmpty()) {
                 isRunning = true
                 try {
                     launch()
                 } catch (error: Exception) {
                     isRunning = false
-                    pending.clear()
-                    keys.clear()
                     throw error
                 }
             }
         }
 
         fun status(): Map<String, Any?> = synchronized(lock) {
-            mapOf("running" to isRunning, "total" to total, "done" to done,
+            mapOf("running" to isRunning, "recoverable" to (!isRunning && pending.isNotEmpty()), "total" to total, "done" to done,
                 "failed" to failed, "filename" to activeFilename)
         }
 

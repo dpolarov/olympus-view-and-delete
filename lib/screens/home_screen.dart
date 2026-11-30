@@ -30,6 +30,7 @@ import '../widgets/download_progress_dialog.dart';
 import '../widgets/photo_grid.dart';
 import '../widgets/preview_download_progress.dart';
 import 'debug_info_screen.dart';
+import 'demo_gallery_screen.dart';
 import 'photo_preview_screen.dart';
 import 'qr_scan_screen.dart';
 
@@ -221,9 +222,9 @@ class _HomeScreenState extends State<HomeScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(_localizedText(
-                  en: 'Olympus View ${release.version} is available.',
-                  ru: 'Доступна версия Olympus View ${release.version}.',
-                  uk: 'Доступна версія Olympus View ${release.version}.',
+                  en: 'Camera WiFi Manager ${release.version} is available.',
+                  ru: 'Доступна версия Camera WiFi Manager ${release.version}.',
+                  uk: 'Доступна версія Camera WiFi Manager ${release.version}.',
                 )),
                 if (release.releaseNotes.isNotEmpty) ...[
                   const SizedBox(height: 16),
@@ -280,9 +281,9 @@ class _HomeScreenState extends State<HomeScreen>
     if (!allowed) {
       _pendingUpdateAfterPermission = release;
       _showSnack(_localizedText(
-        en: 'Allow Olympus View to install updates, then return to the app.',
-        ru: 'Разрешите Olympus View устанавливать обновления и вернитесь в приложение.',
-        uk: 'Дозвольте Olympus View встановлювати оновлення та поверніться до застосунку.',
+        en: 'Allow Camera WiFi Manager to install updates, then return to the app.',
+        ru: 'Разрешите Camera WiFi Manager устанавливать обновления и вернитесь в приложение.',
+        uk: 'Дозвольте Camera WiFi Manager встановлювати оновлення та поверніться до застосунку.',
       ));
       await AppUpdateService.openInstallSettings();
       return;
@@ -290,9 +291,9 @@ class _HomeScreenState extends State<HomeScreen>
     final notifications = await Permission.notification.request();
     if (!notifications.isGranted && mounted) {
       _showSnack(_localizedText(
-        en: 'Notifications are off. Download progress and the Install button will remain visible in Olympus View.',
-        ru: 'Уведомления отключены. Прогресс и кнопка установки будут видны прямо в Olympus View.',
-        uk: 'Сповіщення вимкнені. Прогрес і кнопка встановлення будуть видимі прямо в Olympus View.',
+        en: 'Notifications are off. Download progress and the Install button will remain visible in Camera WiFi Manager.',
+        ru: 'Уведомления отключены. Прогресс и кнопка установки будут видны прямо в Camera WiFi Manager.',
+        uk: 'Сповіщення вимкнені. Прогрес і кнопка встановлення будуть видимі прямо в Camera WiFi Manager.',
       ));
     }
     await AppUpdateService.startUpdateDownload(release);
@@ -1171,9 +1172,9 @@ class _HomeScreenState extends State<HomeScreen>
         uk: 'Оновлення завантажено',
       );
       message = _localizedText(
-        en: 'Olympus View ${status.version} is ready to install.',
-        ru: 'Olympus View ${status.version} готов к установке.',
-        uk: 'Olympus View ${status.version} готовий до встановлення.',
+        en: 'Camera WiFi Manager ${status.version} is ready to install.',
+        ru: 'Camera WiFi Manager ${status.version} готов к установке.',
+        uk: 'Camera WiFi Manager ${status.version} готовий до встановлення.',
       );
       icon = Icons.system_update_alt;
     } else if (status.isFailed) {
@@ -1221,7 +1222,7 @@ class _HomeScreenState extends State<HomeScreen>
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Olympus View')),
+      appBar: AppBar(title: const Text('Camera WiFi Manager')),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),
@@ -1416,7 +1417,7 @@ class _HomeScreenState extends State<HomeScreen>
       PopupMenuItem(
         value: 'about',
         child: Text(_localizedText(
-          en: 'About Olympus View',
+          en: 'About Camera WiFi Manager',
           ru: 'О программе',
           uk: 'Про застосунок')),
       ),
@@ -1452,7 +1453,7 @@ class _HomeScreenState extends State<HomeScreen>
 
     if (_error != null && _allFiles.isEmpty) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Olympus View')),
+        appBar: AppBar(title: const Text('Camera WiFi Manager')),
         body: LayoutBuilder(
           builder: (context, constraints) => SingleChildScrollView(
             child: ConstrainedBox(
@@ -1515,6 +1516,20 @@ class _HomeScreenState extends State<HomeScreen>
                           side: BorderSide(color: Colors.grey[600]!),
                         ),
                       ),
+                    ),
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: () => Navigator.of(context).push<void>(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const DemoGalleryScreen(),
+                        ),
+                      ),
+                      icon: const Icon(Icons.photo_library_outlined),
+                      label: Text(_localizedText(
+                        en: 'Try demo mode',
+                        ru: 'Демонстрационный режим',
+                        uk: 'Демонстраційний режим',
+                      )),
                     ),
                     FutureBuilder<List<SavedConnection>>(
                       future: ConnectionHistory.load(),
@@ -1624,7 +1639,7 @@ class _HomeScreenState extends State<HomeScreen>
                   en: '${_selectedPaths.length} selected',
                   ru: 'Выбрано: ${_selectedPaths.length}',
                   uk: 'Вибрано: ${_selectedPaths.length}')
-              : (_cameraModel.isNotEmpty ? _cameraModel : 'Olympus View'),
+              : (_cameraModel.isNotEmpty ? _cameraModel : 'Camera WiFi Manager'),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),

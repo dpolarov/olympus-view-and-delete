@@ -34,7 +34,7 @@
 
     <!-- Cleartext HTTP allowed only for camera IP 192.168.0.10 via network_security_config -->
     <application
-        android:label="Olympus View"
+        android:label="Camera WiFi Manager"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"

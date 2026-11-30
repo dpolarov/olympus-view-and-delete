@@ -9,7 +9,7 @@ class AppLocalizationsUk extends AppLocalizations {
   AppLocalizationsUk([String locale = 'uk']) : super(locale);
 
   @override
-  String get appTitle => 'Менеджер камер Olympus';
+  String get appTitle => 'Camera WiFi Manager';
 
   @override
   String get checkingCamera => 'Перевірка камери...';

@@ -1,5 +1,5 @@
 {
-  "appTitle": "Olympus Camera Manager",
+  "appTitle": "Camera WiFi Manager",
   "checkingCamera": "Checking camera...",
   "connectingTo": "Connecting to {name}...",
   "wifiConnected": "WiFi connected, reaching camera...",

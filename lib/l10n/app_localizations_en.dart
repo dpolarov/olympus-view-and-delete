@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Olympus Camera Manager';
+  String get appTitle => 'Camera WiFi Manager';
 
   @override
   String get checkingCamera => 'Checking camera...';

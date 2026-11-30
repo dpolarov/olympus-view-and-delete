@@ -149,7 +149,7 @@ Review these in Play Console -> Policy and programs -> App content:
 
 Prepare before production review:
 
-- app name: `Olympus View`;
+- app name: `Camera WiFi Manager` (formerly Olympus View);
 - short description;
 - full description;
 - 512x512 Play Store icon;
@@ -180,6 +180,8 @@ version: 1.4.0+24
 Do not reuse a Play version code after it has been uploaded. Keep GitHub and Play on a shared monotonically increasing versionCode sequence; 24 is a candidate only if no higher code has been used. Synchronize all release records per AGENTS.md before tagging.
 
 ## 10. First Play Console upload
+
+The app is free, without advertising or subscriptions. The owner has a new personal Play developer account; plan closed testing before production access.
 
 The selected update model is store-managed updates for Play installs, and GitHub APK self-updates only for the GitHub flavor. No Play in-app update SDK is required. Do not enable external APK installation in the Play flavor.
 

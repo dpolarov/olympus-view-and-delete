@@ -1,5 +1,5 @@
 {
-  "appTitle": "Менеджер камер Olympus",
+  "appTitle": "Camera WiFi Manager",
   "checkingCamera": "Перевірка камери...",
   "connectingTo": "Підключення до {name}...",
   "wifiConnected": "WiFi підключено, з'єднання з камерою...",

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import 'camera_api.dart';
 
@@ -24,6 +25,22 @@ class BackgroundDownloadService {
 
   static bool get isSupported =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+  static Future<Map<String, dynamic>> status() async {
+    if (!isSupported) return {};
+    return await _channel.invokeMapMethod<String, dynamic>('queueStatus') ?? {};
+  }
+
+  static Future<void> enqueue(List<CameraFile> files) async {
+    if (!await isRunning()) await Permission.notification.request();
+    try {
+      await start(files);
+    } on PlatformException catch (error) {
+      if (error.code != 'storage_permission_required') rethrow;
+      if (!(await Permission.storage.request()).isGranted) rethrow;
+      await start(files);
+    }
+  }
 
   static Future<void> start(List<CameraFile> files) async {
     if (!isSupported) {

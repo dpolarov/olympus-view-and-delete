@@ -216,16 +216,21 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
 
   Future<void> _downloadCurrent() async {
     final file = _files[_currentIndex];
-    if (await BackgroundDownloadService.isRunning()) {
+    try {
+      if (widget.downloadQueue == null && BackgroundDownloadService.isSupported) {
+        await BackgroundDownloadService.enqueue([file]);
+      } else if (!_downloadQueue.enqueue(file)) {
+        return;
+      }
+    } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Wait for the background download to finish.'),
-        ));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.toString())),
+        );
       }
       return;
     }
     if (!mounted) return;
-    if (!_downloadQueue.enqueue(file)) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('Queued for download: ${file.filename}')),
@@ -570,7 +575,7 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
         ),
         bottomNavigationBar: SafeArea(
           top: false,
-          child: PreviewDownloadProgress(queue: _downloadQueue),
+          child: PreviewDownloadProgress(queue: widget.downloadQueue),
         ),
         body: PageView.builder(
           controller: _pageController,

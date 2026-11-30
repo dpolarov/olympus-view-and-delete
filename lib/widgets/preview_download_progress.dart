@@ -1,28 +1,64 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../constants.dart';
 import '../services/preview_download_queue.dart';
+import '../services/background_download_service.dart';
 import '../theme/olympus_theme.dart';
 
 /// Compact file-count progress indicator shared by preview and the home screen.
-class PreviewDownloadProgress extends StatelessWidget {
+class PreviewDownloadProgress extends StatefulWidget {
   const PreviewDownloadProgress({super.key, this.queue});
 
   final PreviewDownloadQueue? queue;
 
   @override
+  State<PreviewDownloadProgress> createState() => _PreviewDownloadProgressState();
+}
+
+class _PreviewDownloadProgressState extends State<PreviewDownloadProgress> {
+  Timer? _timer;
+  Map<String, dynamic> _native = {};
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.queue == null && BackgroundDownloadService.isSupported) {
+      unawaited(_poll());
+      _timer = Timer.periodic(const Duration(seconds: 1), (_) => unawaited(_poll()));
+    }
+  }
+
+  Future<void> _poll() async {
+    try {
+      final status = await BackgroundDownloadService.status();
+      if (mounted) setState(() => _native = status);
+    } catch (_) {
+      // Native channel is unavailable in some test embeddings.
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final downloads = queue ?? PreviewDownloadQueue.instance;
+    final downloads = widget.queue ?? PreviewDownloadQueue.instance;
     return ListenableBuilder(
       listenable: downloads,
       builder: (context, _) {
-        if (!downloads.isBusy) return const SizedBox.shrink();
+        final nativeRunning = _native['running'] == true;
+        if (!downloads.isBusy && !nativeRunning) return const SizedBox.shrink();
 
         final language = Localizations.localeOf(context).languageCode;
-        final done = downloads.finishedCount;
-        final total = downloads.totalCount;
-        final remaining = downloads.queuedCount;
-        final failed = downloads.failedCount;
+        final done = nativeRunning ? (_native['done'] as int? ?? 0) : downloads.finishedCount;
+        final total = nativeRunning ? (_native['total'] as int? ?? 0) : downloads.totalCount;
+        final remaining = nativeRunning ? total - done : downloads.queuedCount;
+        final failed = nativeRunning ? (_native['failed'] as int? ?? 0) : downloads.failedCount;
         final title = switch (language) {
           'ru' => 'Загрузка: $done из $total · осталось $remaining',
           'uk' => 'Завантаження: $done із $total · залишилось $remaining',
@@ -33,7 +69,7 @@ class PreviewDownloadProgress extends StatelessWidget {
           'uk' => 'Помилок: $failed',
           _ => 'Failed: $failed',
         };
-        final filename = downloads.activeFilename;
+        final filename = nativeRunning ? _native['filename'] as String? : downloads.activeFilename;
         final current = switch (language) {
           'ru' => 'Сейчас: $filename',
           'uk' => 'Зараз: $filename',
@@ -74,7 +110,7 @@ class PreviewDownloadProgress extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               LinearProgressIndicator(
-                value: downloads.progress,
+                value: total > 0 ? done / total : 0,
                 minHeight: 4,
                 backgroundColor: kBorderColor,
                 valueColor: const AlwaysStoppedAnimation<Color>(kPrimaryColor),

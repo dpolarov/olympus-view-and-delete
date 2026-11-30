@@ -15,6 +15,8 @@ import android.os.Environment
 import android.os.IBinder
 import android.provider.MediaStore
 import org.json.JSONArray
+import org.json.JSONObject
+import java.util.ArrayDeque
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
@@ -30,73 +32,54 @@ class BackgroundDownloadService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val queuePath = intent?.getStringExtra(EXTRA_QUEUE_PATH)
-        if (queuePath.isNullOrBlank()) {
+        if (!isRunning) {
             stopSelf(startId)
             return START_NOT_STICKY
         }
-
-        if (isRunning) return START_NOT_STICKY
-
-        val queueFile = File(queuePath)
-        val items = try {
-            JSONArray(queueFile.readText())
-        } catch (_: Exception) {
-            queueFile.delete()
-            stopSelf(startId)
-            return START_NOT_STICKY
-        }
-        if (items.length() == 0) {
-            queueFile.delete()
-            stopSelf(startId)
-            return START_NOT_STICKY
-        }
-
-        isRunning = true
-        startForeground(
-            PROGRESS_NOTIFICATION_ID,
-            buildProgressNotification(0, items.length(), "Starting download…"),
-        )
-
+        startForeground(PROGRESS_NOTIFICATION_ID, buildProgressNotification(0, total, "Starting download…"))
         Thread {
-            var success = 0
-            var failed = 0
             val history = DownloadHistoryStore(this)
-            try {
-                for (index in 0 until items.length()) {
-                    val item = items.getJSONObject(index)
-                    val filename = item.getString("filename")
-                    val url = item.getString("url")
-                    val historyKey = item.getString("historyKey")
-
-                    updateProgress(index, items.length(), filename)
-                    try {
-                        downloadAndSave(url, filename)
-                        history.mark(historyKey)
-                        success++
-                    } catch (_: Exception) {
-                        failed++
-                    }
-                    updateProgress(index + 1, items.length(), filename)
+            while (true) {
+                val item = synchronized(lock) {
+                    pending.pollFirst()?.also { activeFilename = it.getString("filename") }
                 }
-            } finally {
-                queueFile.delete()
-                isRunning = false
-                stopForegroundCompat()
-                showCompletionNotification(success, failed)
-                stopSelf(startId)
+                if (item == null) {
+                    synchronized(lock) {
+                        if (pending.isEmpty()) {
+                            stopForegroundCompat()
+                            showCompletionNotification(done - failed, failed)
+                            stopSelf(startId)
+                            isRunning = false
+                            activeFilename = null
+                            return@Thread
+                        }
+                    }
+                    continue
+                }
+                val filename = item.getString("filename")
+                val key = item.getString("historyKey")
+                updateProgress(done, total, filename)
+                var ok = false
+                try {
+                    downloadAndSave(item.getString("url"), filename, item.optLong("size", 0))
+                    history.mark(key)
+                    ok = true
+                } catch (_: Exception) {
+                    // Failure is recorded, and the next queued file still runs.
+                } finally {
+                    synchronized(lock) {
+                        if (!ok) failed++
+                        done++
+                        keys.remove(key)
+                    }
+                }
+                updateProgress(done, total, filename)
             }
         }.start()
-
-        return START_REDELIVER_INTENT
+        return START_NOT_STICKY
     }
 
-    override fun onDestroy() {
-        isRunning = false
-        super.onDestroy()
-    }
-
-    private fun downloadAndSave(url: String, filename: String) {
+    private fun downloadAndSave(url: String, filename: String, expected: Long) {
         val connection = URL(url).openConnection() as HttpURLConnection
         try {
             connection.connectTimeout = 15_000
@@ -112,22 +95,22 @@ class BackgroundDownloadService : Service() {
             }
 
             connection.inputStream.buffered().use { input ->
-                saveStream(filename, input)
+                saveStream(filename, input, expected)
             }
         } finally {
             connection.disconnect()
         }
     }
 
-    private fun saveStream(filename: String, input: InputStream) {
+    private fun saveStream(filename: String, input: InputStream, expected: Long) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            saveWithMediaStore(filename, input)
+            saveWithMediaStore(filename, input, expected)
         } else {
-            saveLegacy(filename, input)
+            saveLegacy(filename, input, expected)
         }
     }
 
-    private fun saveWithMediaStore(filename: String, input: InputStream) {
+    private fun saveWithMediaStore(filename: String, input: InputStream, expected: Long) {
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, filename)
             put(MediaStore.MediaColumns.MIME_TYPE, mimeTypeFor(filename))
@@ -149,7 +132,8 @@ class BackgroundDownloadService : Service() {
 
         try {
             contentResolver.openOutputStream(uri, "w")?.use { output ->
-                input.copyTo(output, DEFAULT_BUFFER_SIZE)
+                val count = input.copyTo(output, DEFAULT_BUFFER_SIZE)
+                check(count > 0 && (expected <= 0 || count == expected)) { "Incomplete download" }
                 output.flush()
             } ?: error("MediaStore could not open destination")
 
@@ -163,7 +147,7 @@ class BackgroundDownloadService : Service() {
     }
 
     @Suppress("DEPRECATION")
-    private fun saveLegacy(filename: String, input: InputStream) {
+    private fun saveLegacy(filename: String, input: InputStream, expected: Long) {
         if (
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
             checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) !=
@@ -182,7 +166,8 @@ class BackgroundDownloadService : Service() {
 
         val file = File(directory, filename)
         FileOutputStream(file).use { output ->
-            input.copyTo(output, DEFAULT_BUFFER_SIZE)
+            val count = input.copyTo(output, DEFAULT_BUFFER_SIZE)
+                check(count > 0 && (expected <= 0 || count == expected)) { "Incomplete download" }
             output.flush()
         }
         MediaScannerConnection.scanFile(
@@ -317,11 +302,50 @@ class BackgroundDownloadService : Service() {
         }
 
     companion object {
-        const val EXTRA_QUEUE_PATH = "queue_path"
+
         private const val CHANNEL_PROGRESS = "olympus_camera_downloads"
         private const val CHANNEL_COMPLETE = "olympus_camera_download_complete"
         private const val PROGRESS_NOTIFICATION_ID = 3101
         private const val COMPLETE_NOTIFICATION_ID = 3102
+
+        private val lock = Any()
+        private val pending = ArrayDeque<JSONObject>()
+        private val keys = mutableSetOf<String>()
+        @Volatile private var total = 0
+        @Volatile private var done = 0
+        @Volatile private var failed = 0
+        @Volatile private var activeFilename: String? = null
+
+        fun enqueue(items: JSONArray, launch: () -> Unit) = synchronized(lock) {
+            val incoming = (0 until items.length()).map { items.getJSONObject(it) }
+            if (!isRunning) {
+                total = 0
+                done = 0
+                failed = 0
+            }
+            for (item in incoming) {
+                if (keys.add(item.getString("historyKey"))) {
+                    pending.addLast(item)
+                    total++
+                }
+            }
+            if (!isRunning && pending.isNotEmpty()) {
+                isRunning = true
+                try {
+                    launch()
+                } catch (error: Exception) {
+                    isRunning = false
+                    pending.clear()
+                    keys.clear()
+                    throw error
+                }
+            }
+        }
+
+        fun status(): Map<String, Any?> = synchronized(lock) {
+            mapOf("running" to isRunning, "total" to total, "done" to done,
+                "failed" to failed, "filename" to activeFilename)
+        }
 
         @Volatile
         var isRunning: Boolean = false

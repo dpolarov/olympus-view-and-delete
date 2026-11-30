@@ -105,6 +105,7 @@ class MainActivity : FlutterActivity() {
                         result.success(null)
                     }
                     "isRunning" -> result.success(BackgroundDownloadService.isRunning)
+                    "queueStatus" -> result.success(BackgroundDownloadService.status())
                     "playCompletionSound" -> {
                         try {
                             val ringtoneUri = RingtoneManager.getDefaultUri(
@@ -121,14 +122,6 @@ class MainActivity : FlutterActivity() {
                         }
                     }
                     "start" -> {
-                        if (BackgroundDownloadService.isRunning) {
-                            result.error(
-                                "download_in_progress",
-                                "A background camera download is already running",
-                                null,
-                            )
-                            return@setMethodCallHandler
-                        }
                         if (
                             Build.VERSION.SDK_INT <= Build.VERSION_CODES.P &&
                             Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
@@ -149,17 +142,18 @@ class MainActivity : FlutterActivity() {
                             return@setMethodCallHandler
                         }
 
-                        val queueFile = File(cacheDir, "background_download_queue.json")
-                        queueFile.writeText(itemsJson)
-                        val serviceIntent = Intent(this, BackgroundDownloadService::class.java)
-                            .putExtra(
-                                BackgroundDownloadService.EXTRA_QUEUE_PATH,
-                                queueFile.absolutePath,
-                            )
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                            startForegroundService(serviceIntent)
-                        } else {
-                            startService(serviceIntent)
+                        try {
+                            BackgroundDownloadService.enqueue(org.json.JSONArray(itemsJson)) {
+                                val serviceIntent = Intent(this, BackgroundDownloadService::class.java)
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                    startForegroundService(serviceIntent)
+                                } else {
+                                    startService(serviceIntent)
+                                }
+                            }
+                        } catch (error: Exception) {
+                            result.error("download_start_failed", error.message, null)
+                            return@setMethodCallHandler
                         }
                         result.success(null)
                     }

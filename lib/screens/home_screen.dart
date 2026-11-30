@@ -17,7 +17,6 @@ import '../services/background_download_service.dart';
 import '../services/camera_api.dart';
 import '../services/connection_history.dart';
 import '../services/download_history.dart';
-import '../services/file_saver.dart' as file_saver;
 import '../services/file_type_filter.dart';
 import '../services/locale_controller.dart';
 import '../services/preview_download_queue.dart';
@@ -26,7 +25,6 @@ import '../theme/olympus_theme.dart';
 import '../version.dart';
 import '../widgets/date_filter_sheet.dart';
 import '../widgets/delete_progress_dialog.dart';
-import '../widgets/download_progress_dialog.dart';
 import '../widgets/photo_grid.dart';
 import '../widgets/preview_download_progress.dart';
 import 'debug_info_screen.dart';
@@ -1018,104 +1016,25 @@ class _HomeScreenState extends State<HomeScreen>
 
     if (!confirmed || !mounted) return;
 
-    if (PreviewDownloadQueue.instance.isBusy ||
-        await BackgroundDownloadService.isRunning()) {
-      if (mounted) _showSnack('Wait for the current download to finish.');
-      return;
-    }
-    if (!mounted) return;
-
-    if (BackgroundDownloadService.isSupported) {
-      final background = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          backgroundColor: kBackgroundColor,
-          title: Text(_localizedText(
-            en: 'Download mode',
-            ru: 'Режим скачивания',
-            uk: 'Режим завантаження',
-          )),
-          content: Text(_localizedText(
-            en: 'Background mode keeps downloading if you switch to another app or turn the screen off.',
-            ru: 'Фоновый режим продолжит скачивание, если открыть другое приложение или выключить экран.',
-            uk: 'Фоновий режим продовжить завантаження, якщо відкрити інший застосунок або вимкнути екран.',
-          )),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text(AppStrings.cancel),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(_localizedText(
-                en: 'On screen', ru: 'На экране', uk: 'На екрані')),
-            ),
-            FilledButton.icon(
-              onPressed: () => Navigator.pop(ctx, true),
-              icon: const Icon(Icons.downloading),
-              label: Text(_localizedText(
-                en: 'Background', ru: 'В фоне', uk: 'У фоні')),
-            ),
-          ],
-        ),
-      );
-      if (!mounted || background == null) return;
-      if (background) {
-        await Permission.notification.request();
-        try {
-          await BackgroundDownloadService.start(toDownload);
-        } on PlatformException catch (error) {
-          if (error.code == 'storage_permission_required') {
-            final storage = await Permission.storage.request();
-            if (!storage.isGranted) {
-              if (mounted) _showSnack('Storage permission is required.');
-              return;
-            }
-            await BackgroundDownloadService.start(toDownload);
-          } else {
-            if (mounted) {
-              _showSnack(error.message ?? 'Could not start background download.');
-            }
-            return;
-          }
-        }
+    try {
+      if (BackgroundDownloadService.isSupported) {
+        await BackgroundDownloadService.enqueue(toDownload);
         if (!mounted) return;
-        _exitSelectionMode();
-        _showSnack(_localizedText(
-          en: 'Background download started. Progress is shown in notifications.',
-          ru: 'Фоновое скачивание запущено. Прогресс виден в уведомлении.',
-          uk: 'Фонове завантаження запущено. Прогрес видно у сповіщенні.',
-        ));
         _startBackgroundDownloadMonitor();
-        return;
+      } else {
+        for (final file in toDownload) {
+          PreviewDownloadQueue.instance.enqueue(file);
+        }
       }
-    }
-
-    final saveDirPath = await file_saver.getSaveDirectory();
-    await file_saver.ensureDirectory(saveDirPath);
-    if (!mounted) return;
-
-    final result =
-        await showDialog<({int success, int failed, List<String> savedPaths})>(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => DownloadProgressDialog(
-        api: _api,
-        files: toDownload,
-        saveDirPath: saveDirPath,
-      ),
-    );
-
-    if (!mounted) return;
-    _exitSelectionMode();
-
-    if (result != null) {
-      await _refreshDownloadedHistory();
       if (!mounted) return;
-      _showSnack(
-        'Downloaded: ${result.success}, Failed: ${result.failed}'
-        '${kIsWeb ? '' : '\nSaved to: $saveDirPath'}',
-      );
+      _exitSelectionMode();
+      _showSnack(_localizedText(
+        en: 'Files added to download queue.',
+        ru: 'Файлы добавлены в очередь загрузок.',
+        uk: 'Файли додано до черги завантажень.',
+      ));
+    } catch (error) {
+      if (mounted) _showSnack(error.toString());
     }
   }
 

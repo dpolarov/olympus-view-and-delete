@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:wifi_iot/wifi_iot.dart';
 
 import '../services/app_logger.dart';
 import '../services/camera_api.dart';
@@ -33,6 +32,7 @@ class _CameraWifiLifecycleGuardState extends State<CameraWifiLifecycleGuard>
 
   bool _pausedForLifecycle = false;
   bool _checking = false;
+  bool _foreground = true;
   String? _cameraSsid;
   Future<void>? _captureFuture;
   Timer? _recheckTimer;
@@ -46,11 +46,13 @@ class _CameraWifiLifecycleGuardState extends State<CameraWifiLifecycleGuard>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    CameraWifiConnection.galleryConnectionRevision.addListener(_galleryReachable);
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    CameraWifiConnection.galleryConnectionRevision.removeListener(_galleryReachable);
     _recheckTimer?.cancel();
     if (_pausedForLifecycle) {
       ThumbnailManager.instance.resumeNetwork();
@@ -65,13 +67,23 @@ class _CameraWifiLifecycleGuardState extends State<CameraWifiLifecycleGuard>
       case AppLifecycleState.inactive:
       case AppLifecycleState.hidden:
       case AppLifecycleState.paused:
+        _foreground = false;
         _pauseForLifecycle();
         break;
       case AppLifecycleState.resumed:
+        _foreground = true;
         unawaited(_verifyAndResume());
         break;
       case AppLifecycleState.detached:
         break;
+    }
+  }
+
+  void _galleryReachable() {
+    if (_foreground && _pausedForLifecycle) {
+      AppLogger.debug('foreground camera probe released thumbnail pause',
+          name: 'camera_wifi_lifecycle');
+      _resumeThumbnailNetwork();
     }
   }
 
@@ -137,7 +149,8 @@ class _CameraWifiLifecycleGuardState extends State<CameraWifiLifecycleGuard>
       // before the asynchronous SSID capture above finishes. The most recently
       // used saved camera is a safe fallback for that race.
       await _loadSavedCameraSsid();
-      if (_cameraSsid == null) {
+      if (!_foreground || !_pausedForLifecycle) return;
+      if (_cameraSsid == null && CameraWifiConnection.expectedIdentity == null) {
         _resumeThumbnailNetwork();
         return;
       }
@@ -159,7 +172,6 @@ class _CameraWifiLifecycleGuardState extends State<CameraWifiLifecycleGuard>
       );
       final expected = CameraWifiConnection.expectedIdentity ?? _cameraSsid;
       if (current.isEmpty || expected == null || current != expected) {
-        await WiFiForIoTPlugin.forceWifiUsage(false);
         return false;
       }
 
@@ -170,9 +182,6 @@ class _CameraWifiLifecycleGuardState extends State<CameraWifiLifecycleGuard>
       final reachable = await _api.testConnection(
         timeout: const Duration(milliseconds: 1500),
       );
-      if (!reachable) {
-        await WiFiForIoTPlugin.forceWifiUsage(false);
-      }
       return reachable;
     } catch (e) {
       AppLogger.debug(
@@ -184,6 +193,7 @@ class _CameraWifiLifecycleGuardState extends State<CameraWifiLifecycleGuard>
   }
 
   void _startRecheckTimer() {
+    if (!_foreground || !_pausedForLifecycle) return;
     _recheckTimer?.cancel();
     _recheckTimer = Timer.periodic(const Duration(seconds: 2), (_) {
       unawaited(_retryCameraWifi());
@@ -205,7 +215,7 @@ class _CameraWifiLifecycleGuardState extends State<CameraWifiLifecycleGuard>
   void _resumeThumbnailNetwork() {
     _recheckTimer?.cancel();
     _recheckTimer = null;
-    if (!_pausedForLifecycle) return;
+    if (!_foreground || !_pausedForLifecycle) return;
     _pausedForLifecycle = false;
     ThumbnailManager.instance.resumeNetwork();
   }

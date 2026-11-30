@@ -504,6 +504,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         return;
       }
 
+      CameraWifiConnection.galleryReachable();
       if (mounted) {
         setState(() => _statusMessage = context.l10n.loadingCameraInfo);
       }
@@ -749,6 +750,89 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     } else {
       unawaited(_loadFiles());
     }
+  }
+
+  String _networkLabel(BuildContext context, bool forget) {
+    final labels = switch (Localizations.localeOf(context).languageCode) {
+      'ru' => ('Удалить сохранённую сеть камеры?', 'Системные настройки Wi-Fi'),
+      'uk' => ('Видалити збережену мережу камери?', 'Системні налаштування Wi-Fi'),
+      'de' => ('Gespeichertes Kamera-WLAN vergessen?', 'WLAN-Systemeinstellungen'),
+      'fr' => ('Oublier le réseau enregistré ?', 'Paramètres Wi-Fi du système'),
+      'pl' => ('Usunąć zapisaną sieć aparatu?', 'Ustawienia systemowe Wi-Fi'),
+      'cs' => ('Zapomenout uloženou síť fotoaparátu?', 'Systémové nastavení Wi-Fi'),
+      'sk' => ('Zabudnúť uloženú sieť fotoaparátu?', 'Systémové nastavenia Wi-Fi'),
+      'ja' => ('保存したカメラのネットワークを削除しますか？', 'システムの Wi-Fi 設定'),
+      _ => ('Forget saved camera network?', 'System Wi-Fi settings'),
+    };
+    return forget ? labels.$1 : labels.$2;
+  }
+
+  Future<void> _manageSavedNetworks() async {
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, refresh) => AlertDialog(
+          title: Text(context.l10n.savedCameras),
+          content: SizedBox(
+            width: 400,
+            child: FutureBuilder<List<SavedConnection>>(
+              future: ConnectionHistory.load(),
+              builder: (context, snapshot) => SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (snapshot.connectionState == ConnectionState.waiting)
+                      const LinearProgressIndicator(),
+                    for (final conn in snapshot.data ?? <SavedConnection>[])
+                      ListTile(
+                        title: Text(conn.ssid),
+                        subtitle: Text(conn.cameraName),
+                        trailing: IconButton(
+                          tooltip: context.l10n.delete,
+                          icon: const Icon(Icons.delete_outline),
+                          onPressed: () async {
+                            final confirmed = await showDialog<bool>(
+                              context: dialogContext,
+                              builder: (ctx) => AlertDialog(
+                                title: Text(_networkLabel(context, true)),
+                                content: Text(conn.ssid),
+                                actions: [
+                                  TextButton(onPressed: () => Navigator.pop(ctx, false),
+                                      child: Text(context.l10n.cancel)),
+                                  TextButton(onPressed: () => Navigator.pop(ctx, true),
+                                      child: Text(context.l10n.delete)),
+                                ],
+                              ),
+                            );
+                            if (confirmed != true || !dialogContext.mounted) return;
+                            try {
+                              await ConnectionHistory.delete(conn.ssid);
+                              if (dialogContext.mounted) refresh(() {});
+                            } catch (_) {
+                              if (mounted) _showSnack(this.context.l10n.connectionFailed);
+                            }
+                          },
+                        ),
+                      ),
+                    if (defaultTargetPlatform == TargetPlatform.android && !kIsWeb)
+                      OutlinedButton.icon(
+                        onPressed: CameraWifiConnection.openWifiSettings,
+                        icon: const Icon(Icons.settings),
+                        label: Text(_networkLabel(context, false)),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext),
+                child: Text(context.l10n.cancel)),
+          ],
+        ),
+      ),
+    );
+    if (mounted) setState(() {});
   }
 
   void _openDebugInfo() {
@@ -1171,6 +1255,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       case 'grid':
         setState(() => _gridView = !_gridView);
         return;
+      case 'saved_networks':
+        unawaited(_manageSavedNetworks());
+        return;
       case 'refresh':
         unawaited(_loadFiles());
         return;
@@ -1244,6 +1331,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         child: Text(_gridView ? context.l10n.listView : context.l10n.gridView),
       ),
       PopupMenuItem(value: 'refresh', child: Text(context.l10n.refreshGallery)),
+      PopupMenuItem(value: 'saved_networks', child: Text(context.l10n.savedCameras)),
       const PopupMenuDivider(),
       CheckedPopupMenuItem(
         value: 'filter_jpg',
@@ -1406,6 +1494,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       ),
                       icon: const Icon(Icons.photo_library_outlined),
                       label: Text(context.l10n.tryDemo),
+                    ),
+                    TextButton.icon(
+                      onPressed: _manageSavedNetworks,
+                      icon: const Icon(Icons.settings),
+                      label: Text(context.l10n.savedCameras),
                     ),
                     FutureBuilder<List<SavedConnection>>(
                       future: ConnectionHistory.load(),

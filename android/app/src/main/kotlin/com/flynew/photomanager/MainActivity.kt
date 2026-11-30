@@ -101,6 +101,10 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, BACKGROUND_CHANNEL)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
+                    "openWifiSettings" -> {
+                        startActivity(Intent(Settings.ACTION_WIFI_SETTINGS))
+                        result.success(null)
+                    }
                     "confirmCameraNetwork" -> {
                         try {
                             val identity = CameraDownloadIdentity.confirmConnected(this,

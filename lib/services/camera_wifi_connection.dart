@@ -8,6 +8,12 @@ class CameraWifiConnection {
     'com.flynew.photomanager/background_download',
   );
   static String? expectedIdentity;
+  static final galleryConnectionRevision = ValueNotifier<int>(0);
+
+  static void galleryReachable() => galleryConnectionRevision.value++;
+
+  static Future<void> openWifiSettings() =>
+      _channel.invokeMethod<void>('openWifiSettings');
 
   static bool get _android =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;

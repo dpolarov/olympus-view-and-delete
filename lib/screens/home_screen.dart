@@ -374,7 +374,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (!running) {
       _downloadPollTimer?.cancel();
       _downloadPollTimer = null;
-      if (mounted) {
+      final status = await BackgroundDownloadService.status();
+      if (mounted && status['recoverable'] != true) {
         _showSnack(context.l10n.backgroundDownloadFinished);
       }
     }

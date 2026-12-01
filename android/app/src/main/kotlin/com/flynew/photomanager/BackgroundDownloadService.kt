@@ -21,6 +21,7 @@ import java.util.ArrayDeque
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -53,6 +54,7 @@ class BackgroundDownloadService : Service() {
                     if (next != null && (identity == null ||
                         next.optString("cameraIdentity") != identity.fingerprint)) {
                         queueError = "camera_mismatch"
+                        activeFilename = null
                         stopForegroundCompat()
                         stopSelf(startId)
                         isRunning = false
@@ -81,34 +83,64 @@ class BackgroundDownloadService : Service() {
                 val key = item.getString("historyKey")
                 updateProgress(done, total, filename)
                 var ok = false
+                var published = false
+                var interrupted = false
                 try {
                     check(!cancelActive)
                     downloadAndSave(item.getString("url"), filename, item.optLong("size", 0),
                         requireNotNull(identity))
+                    published = true
                     history.mark(key, "${item.getString("cameraIdentity")}|${item.optString("requestId")}")
                     ok = true
-                } catch (_: Exception) {
-                    // Failure is recorded, and the next queued file still runs.
+                } catch (error: Exception) {
+                    // Retry only transport failures or loss of the confirmed link.
+                    // HTTP camera errors and local storage errors remain failures.
+                    val current = try {
+                        CameraDownloadIdentity.capture(this)
+                    } catch (_: Exception) { null }
+                    interrupted = !published && (error is CameraTransferInterrupted ||
+                        current == null || current != identity)
                 } finally {
                     synchronized(lock) {
-                        if (ok) historyRevision++
-                        if (!ok) failed++
-                        done++
-                        if (pending.none { it.getString("historyKey") == key }) keys.remove(key)
-                        activeItem = null
-                        cancelActive = false
-                        persist(this)
+                        if (interrupted && !cancelActive) {
+                            // Persist the original request ID and dedup key, at the
+                            // front of the queue, before reporting it recoverable.
+                            pending.addFirst(item)
+                            activeItem = null
+                            activeFilename = null
+                            queueError = "network_interrupted"
+                            persist(this)
+                            stopForegroundCompat()
+                            stopSelf(startId)
+                            isRunning = false
+                        } else {
+                            if (ok) historyRevision++
+                            if (!ok) failed++
+                            done++
+                            if (pending.none { it.getString("historyKey") == key }) keys.remove(key)
+                            activeItem = null
+                            cancelActive = false
+                            persist(this)
+                            interrupted = false
+                        }
                     }
                 }
+                if (interrupted) return@Thread
                 updateProgress(done, total, filename)
             }
         }.start()
         return START_NOT_STICKY
     }
 
+    private class CameraTransferInterrupted(cause: Throwable? = null) : IOException(cause)
+
     private fun downloadAndSave(url: String, filename: String, expected: Long,
         identity: CameraDownloadIdentity) {
-        val connection = identity.network.openConnection(URL(url)) as HttpURLConnection
+        val connection = try {
+            identity.network.openConnection(URL(url)) as HttpURLConnection
+        } catch (error: IOException) {
+            throw CameraTransferInterrupted(error)
+        }
         synchronized(lock) {
             check(!cancelActive)
             activeConnection = connection
@@ -120,13 +152,22 @@ class BackgroundDownloadService : Service() {
             connection.setRequestProperty("User-Agent", "OI.Share v2")
             connection.setRequestProperty("Host", "192.168.0.10")
             connection.setRequestProperty("Connection", "Keep-Alive")
-            connection.connect()
-
-            if (connection.responseCode !in 200..299) {
-                error("Camera returned HTTP ${connection.responseCode}")
+            val responseCode = try {
+                connection.connect()
+                connection.responseCode
+            } catch (error: IOException) {
+                throw CameraTransferInterrupted(error)
+            }
+            if (responseCode !in 200..299) {
+                error("Camera returned HTTP $responseCode")
             }
 
-            connection.inputStream.buffered().use { input ->
+            val stream = try {
+                connection.inputStream.buffered()
+            } catch (error: IOException) {
+                throw CameraTransferInterrupted(error)
+            }
+            stream.use { input ->
                 synchronized(lock) { activeInput = input }
                 saveStream(filename, input, expected)
             }
@@ -167,7 +208,7 @@ class BackgroundDownloadService : Service() {
         try {
             contentResolver.openOutputStream(uri, "w")?.use { output ->
                 val count = copyChecked(input, output)
-                check(count > 0 && (expected <= 0 || count == expected)) { "Incomplete download" }
+                if (count == 0L || (expected > 0 && count != expected)) throw CameraTransferInterrupted()
                 output.flush()
             } ?: error("MediaStore could not open destination")
 
@@ -207,7 +248,7 @@ class BackgroundDownloadService : Service() {
         try {
         FileOutputStream(temporary).use { output ->
             val count = copyChecked(input, output)
-                check(count > 0 && (expected <= 0 || count == expected)) { "Incomplete download" }
+                if (count == 0L || (expected > 0 && count != expected)) throw CameraTransferInterrupted()
             output.flush()
         }
         synchronized(lock) {
@@ -228,7 +269,11 @@ class BackgroundDownloadService : Service() {
         var count = 0L
         while (true) {
             check(!cancelActive) { "Cancelled" }
-            val read = input.read(buffer)
+            val read = try {
+                input.read(buffer)
+            } catch (error: IOException) {
+                throw CameraTransferInterrupted(error)
+            }
             if (read < 0) break
             output.write(buffer, 0, read)
             count += read

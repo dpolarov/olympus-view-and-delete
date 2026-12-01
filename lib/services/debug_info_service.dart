@@ -64,6 +64,7 @@ class DebugInfoService {
     final wifi = await _wifiInfo();
     final backgroundRunning = await _backgroundRunning();
     final downloadedCount = await _downloadedCount();
+    final queue = await _queueInfo();
     final savedCameras = await _savedCameras();
 
     final sections = <DebugSection>[
@@ -133,6 +134,7 @@ class DebugInfoService {
         'External update supported now':
             AppUpdateService.supportsExternalUpdates ? 'yes' : 'no',
       }),
+      DebugSection('Download queue', queue),
       DebugSection('Thumbnail diagnostics', ThumbnailManager.instance.diagnostics),
       DebugSection('Permissions', _permissions(native['permissions'])),
       DebugSection('Process', <String, String>{
@@ -192,6 +194,18 @@ class DebugInfoService {
       return await BackgroundDownloadService.isRunning() ? 'yes' : 'no';
     } catch (_) {
       return 'unknown';
+    }
+  }
+
+  static Future<Map<String, String>> _queueInfo() async {
+    try {
+      final status = await BackgroundDownloadService.status();
+      return {
+        for (final key in ['running', 'recoverable', 'total', 'done', 'failed', 'error'])
+          key: _string(status[key]),
+      };
+    } catch (_) {
+      return {'status': 'unavailable'};
     }
   }
 

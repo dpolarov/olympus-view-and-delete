@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -9,7 +10,7 @@ class AppLocalizationsUk extends AppLocalizations {
   AppLocalizationsUk([String locale = 'uk']) : super(locale);
 
   @override
-  String get appTitle => 'Менеджер камер Olympus';
+  String get appTitle => 'Camera WiFi Manager';
 
   @override
   String get checkingCamera => 'Перевірка камери...';
@@ -75,7 +76,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get connected => 'Підключено';
 
   @override
-  String get disconnected => 'Відключено';
+  String get disconnected => 'Немає звʼязку';
 
   @override
   String get loading => 'Завантаження...';
@@ -87,13 +88,13 @@ class AppLocalizationsUk extends AppLocalizations {
   String get savedCameras => 'Збережені камери';
 
   @override
-  String get selectAll => 'Вибрати всі';
+  String get selectAll => 'Вибрати все';
 
   @override
-  String get deselectAll => 'Зняти виділення';
+  String get deselectAll => 'Зняти вибір';
 
   @override
-  String get selectByDates => 'Вибрати всі за датами';
+  String get selectByDates => 'Вибрати за датами';
 
   @override
   String get showRaw => 'Показати RAW-файли';
@@ -146,4 +147,586 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get trademarkDisclaimer =>
       'Olympus і OM System — торговельні марки відповідних власників. Це неофіційний застосунок, не пов\'язаний з OM Digital Solutions.';
+
+  @override
+  String get rawOnly => 'Лише RAW';
+
+  @override
+  String get jpgOnly => 'Лише JPG';
+
+  @override
+  String get updateAvailable => 'Доступне оновлення';
+
+  @override
+  String updateVersionAvailable(String value) {
+    return 'Доступна версія Camera WiFi Manager $value.';
+  }
+
+  @override
+  String get whatsNew => 'Що нового';
+
+  @override
+  String get downloadUpdateBackground => 'Завантажити це оновлення у фоні?';
+
+  @override
+  String get later => 'Пізніше';
+
+  @override
+  String get update => 'Оновити';
+
+  @override
+  String get allowUpdateInstall =>
+      'Дозвольте Camera WiFi Manager встановлювати оновлення та поверніться до застосунку.';
+
+  @override
+  String get notificationsDisabled =>
+      'Сповіщення вимкнені. Прогрес і кнопка встановлення будуть видимі прямо в Camera WiFi Manager.';
+
+  @override
+  String get updateStarted =>
+      'Завантаження оновлення почалося. Автопідключення до камери призупинено до завершення.';
+
+  @override
+  String get installerUnavailable =>
+      'Не вдалося відкрити інсталятор. Натисніть «Встановити», щоб повторити.';
+
+  @override
+  String get backgroundDownloadFinished => 'Фонове завантаження завершено.';
+
+  @override
+  String get noDownloadedFiles =>
+      'У поточному списку немає завантажених файлів.';
+
+  @override
+  String get filesQueued => 'Файли додано до черги завантажень.';
+
+  @override
+  String get updateDownloaded => 'Оновлення завантажено';
+
+  @override
+  String updateReady(String value) {
+    return 'Camera WiFi Manager $value готовий до встановлення.';
+  }
+
+  @override
+  String get updateDownloadFailed => 'Помилка завантаження оновлення';
+
+  @override
+  String get apkDownloadFailed =>
+      'Не вдалося завантажити APK. Перевірте інтернет і повторіть.';
+
+  @override
+  String get updatePaused => 'Оновлення призупинено';
+
+  @override
+  String get waitingInternet =>
+      'Очікування інтернету. Не підключайтеся до Wi‑Fi камери, доки APK не завантажиться.';
+
+  @override
+  String get androidDownloadPaused =>
+      'Android призупинив завантаження та автоматично спробує знову.';
+
+  @override
+  String get downloadingUpdate => 'Завантаження оновлення';
+
+  @override
+  String get keepInternet =>
+      'Залиште підключення до інтернету. Автопідключення до камери тимчасово вимкнено.';
+
+  @override
+  String get preparingDownload => 'Підготовка завантаження…';
+
+  @override
+  String installVersion(String value) {
+    return 'Встановити $value';
+  }
+
+  @override
+  String get retry => 'Повторити';
+
+  @override
+  String get cancelUpdateConnect =>
+      'Скасувати оновлення і підключитися до камери';
+
+  @override
+  String get selectDownloaded => 'Вибрати завантажені';
+
+  @override
+  String get listView => 'Список';
+
+  @override
+  String get gridView => 'Сітка';
+
+  @override
+  String get refreshGallery => 'Оновити галерею';
+
+  @override
+  String get aboutApp => 'Про застосунок';
+
+  @override
+  String get tryDemo => 'Демонстраційний режим';
+
+  @override
+  String selectedCount(String value) {
+    return 'Вибрано: $value';
+  }
+
+  @override
+  String get cancelSelection => 'Скасувати вибір';
+
+  @override
+  String get downloadSelected => 'Завантажити вибрані';
+
+  @override
+  String get deleteSelected => 'Видалити вибрані';
+
+  @override
+  String get connectCamera => 'Підключитися до камери';
+
+  @override
+  String get moreActions => 'Інші дії';
+
+  @override
+  String get connecting => 'Підключення до камери…';
+
+  @override
+  String get downloadTooltip => 'Завантажити';
+
+  @override
+  String get deleteTooltip => 'Видалити';
+
+  @override
+  String get queuedForDownload => 'У черзі завантаження';
+
+  @override
+  String queuedFile(String value) {
+    return 'У черзі: $value';
+  }
+
+  @override
+  String get downloadRetry => 'Помилка завантаження. Натисніть для повтору.';
+
+  @override
+  String get failedPreview => 'Не вдалося завантажити перегляд';
+
+  @override
+  String get loadingPreview => 'Завантаження перегляду…';
+
+  @override
+  String get finishDownloads =>
+      'Дочекайтеся завантажень перед видаленням файлів камери.';
+
+  @override
+  String get deleteFailed => 'Помилка видалення';
+
+  @override
+  String deleteConfirmFile(String value) {
+    return 'Видалити $value? Це неможливо скасувати!';
+  }
+
+  @override
+  String downloadConfirmCount(String value, String size) {
+    return 'Завантажити файлів: $value ($size)?';
+  }
+
+  @override
+  String deleteConfirmCount(String value, String size) {
+    return 'Видалити файлів: $value ($size)? Це неможливо скасувати!';
+  }
+
+  @override
+  String deleteResults(String value, String failed) {
+    return 'Видалено: $value; помилок: $failed';
+  }
+
+  @override
+  String get connectionFailed =>
+      'Не вдалося підключитися. Перевірте Wi-Fi камери та дозволи.';
+
+  @override
+  String get unknownQr => 'Невідомий формат QR';
+
+  @override
+  String connectInstructions(String value) {
+    return 'Підключіться до $value у налаштуваннях Wi-Fi, поверніться й натисніть «Готово».';
+  }
+
+  @override
+  String get connect => 'Підключитися';
+
+  @override
+  String get showInstructions => 'Показати інструкцію підключення';
+
+  @override
+  String get done => 'Готово';
+
+  @override
+  String get password => 'Пароль';
+
+  @override
+  String get cameraPermissionExplanation =>
+      'Камера потрібна лише для сканування QR-коду. Можна вибрати збережену камеру або ввести дані Wi-Fi.';
+
+  @override
+  String get allowCamera => 'Дозволити камеру';
+
+  @override
+  String get permissionTitle => 'Доступ до Wi-Fi камери';
+
+  @override
+  String get nearbyExplanation =>
+      'Доступ до пристроїв поблизу потрібен для підключення до камери. На Android 12 і старіших для Wi-Fi потрібен дозвіл геолокації. Застосунок не визначає ваше місцезнаходження.';
+
+  @override
+  String get continueAction => 'Продовжити';
+
+  @override
+  String get privacyPolicy => 'Політика конфіденційності';
+
+  @override
+  String get appDescription => 'Wi-Fi менеджер файлів камер Olympus/OM System.';
+
+  @override
+  String changelogVersion(String value) {
+    return 'Зміни v$value';
+  }
+
+  @override
+  String get systemLanguage => 'Системна';
+
+  @override
+  String get demoMode => 'Деморежим';
+
+  @override
+  String get demoExplanation =>
+      'Лише імітація. Без камери, мережі та змін реальних файлів.';
+
+  @override
+  String get demoDownloadComplete => 'Імітацію завантаження завершено';
+
+  @override
+  String get demoDeleteConfirm => 'Видалити демофайли?';
+
+  @override
+  String queueProgress(String done, String total, String remaining) {
+    return 'Завантаження: $done із $total · залишилось $remaining';
+  }
+
+  @override
+  String queueFailed(String value) {
+    return 'Помилок: $value';
+  }
+
+  @override
+  String queueCurrent(String value) {
+    return 'Зараз: $value';
+  }
+
+  @override
+  String get resumeDownloads => 'Продовжити завантаження';
+
+  @override
+  String get cancelDownloads => 'Скасувати завантаження';
+
+  @override
+  String get resumeFailed => 'Не вдалося продовжити завантаження';
+
+  @override
+  String get originalCameraRequired =>
+      'Для продовження підключіть початкову камеру. Стару чергу без ідентифікатора потрібно скасувати й додати знову.';
+
+  @override
+  String get nativeDownloadingTitle => 'Camera WiFi Manager — завантаження';
+
+  @override
+  String get nativeCompleteTitle =>
+      'Camera WiFi Manager — завантаження завершено';
+
+  @override
+  String nativeFilesDownloaded(String value) {
+    return 'Завантажено файлів: $value';
+  }
+
+  @override
+  String nativeDownloadFailures(String value, String failed) {
+    return 'Завантажено: $value; помилок: $failed';
+  }
+
+  @override
+  String get nativeStarting => 'Початок завантаження…';
+
+  @override
+  String get nativeProgressChannel => 'Завантаження з камери';
+
+  @override
+  String get nativeProgressDescription => 'Перебіг завантаження фото та відео';
+
+  @override
+  String get nativeCompleteChannel => 'Завантаження завершено';
+
+  @override
+  String get nativeCompleteDescription =>
+      'Сповіщення про завершення завантажень з камери';
+
+  @override
+  String get aboutChangelog =>
+      '• Оновлений графітовий інтерфейс, компактне керування галереєю та деморежим без камери.\n• Єдина черга Android для перегляду й галереї, фоновий прогрес, скасування та сповіщення; перервані завдання можна відновити на початковій камері.\n• Шифрування збережених паролів камер на Android, захист видалення та перевірка цілісності завантажень.\n• Покращені JPG/RAW/відеопрев’ю, резервні запити й постійний кеш; повторне підключення до тієї самої камери зберігає позицію та фільтри.\n• Зрозумілі помилки підключення й читання списку, дев’ять мов та окрема Play-версія без зовнішніх оновлень.\n• Відома проблема: іноді для повторного підключення потрібна друга спроба.';
+
+  @override
+  String get debugInformation => 'Діагностика';
+
+  @override
+  String get refresh => 'Оновити';
+
+  @override
+  String get debugCopied => 'Звіт скопійовано до буфера обміну.';
+
+  @override
+  String get copyDebugReport => 'Копіювати повний звіт';
+
+  @override
+  String get diagnosticsFailed => 'Не вдалося зібрати діагностику.';
+
+  @override
+  String get diagnosticsTip =>
+      'Утримуйте чотири пальці на екрані близько 0,35 секунди, щоб відкрити діагностику.';
+
+  @override
+  String get staleProcess =>
+      'Процес запущено до оновлення APK. Перезапустіть застосунок.';
+
+  @override
+  String get versionMismatch =>
+      'Версія пакета Android не збігається з версією коду Dart.';
+
+  @override
+  String versionConsistent(String value, String build) {
+    return 'Версія узгоджена: $value (збірка $build).';
+  }
+
+  @override
+  String get aboutDiagnosticsHint =>
+      'Про застосунок. Утримуйте для діагностики.';
+
+  @override
+  String get browserWifiExplanation =>
+      'Браузер не може перемкнути Wi-Fi автоматично. Підключіться до камери в налаштуваннях системи та поверніться.';
+
+  @override
+  String get nativeUpdateReady => 'Оновлення Camera WiFi Manager готове';
+
+  @override
+  String get nativeUpdateInstall => 'Натисніть для встановлення оновлення';
+
+  @override
+  String get nativeUpdateFailed => 'Збій оновлення Camera WiFi Manager';
+
+  @override
+  String get nativeUpdateRetry =>
+      'Відкрийте застосунок і повторіть за наявності інтернету';
+
+  @override
+  String get nativeUpdateChannel => 'Оновлення застосунку';
+
+  @override
+  String get nativeUpdateDescription => 'Сповіщення про готовність оновлення';
+
+  @override
+  String get nativeUpdating => 'Завантаження оновлення застосунку';
+
+  @override
+  String get diagnosticApplication => 'Застосунок';
+
+  @override
+  String get diagnosticRuntimePackageVersion => 'Встановлена версія';
+
+  @override
+  String get diagnosticDartSourceConstants => 'Версія в коді Dart';
+
+  @override
+  String get diagnosticPackageName => 'Назва пакета';
+
+  @override
+  String get diagnosticFlavor => 'Варіант застосунку';
+
+  @override
+  String get diagnosticBuildType => 'Тип збірки';
+
+  @override
+  String get diagnosticExternalUpdaterEnabled => 'Зовнішні оновлення ввімкнено';
+
+  @override
+  String get diagnosticProcessStaleAfterInstall =>
+      'Процес застарів після встановлення';
+
+  @override
+  String get diagnosticProcessStarted => 'Запуск процесу';
+
+  @override
+  String get diagnosticPackageLastUpdated => 'Останнє оновлення';
+
+  @override
+  String get diagnosticPackageFirstInstalled => 'Перше встановлення';
+
+  @override
+  String get diagnosticInstaller => 'Інсталятор';
+
+  @override
+  String get diagnosticBuild => 'Збірка';
+
+  @override
+  String get diagnosticBuildTimeUTC => 'Час збірки UTC';
+
+  @override
+  String get diagnosticGitCommit => 'Коміт Git';
+
+  @override
+  String get diagnosticDeviceAndroid => 'Пристрій / Android';
+
+  @override
+  String get diagnosticManufacturer => 'Виробник';
+
+  @override
+  String get diagnosticBrand => 'Бренд';
+
+  @override
+  String get diagnosticModel => 'Модель';
+
+  @override
+  String get diagnosticDevice => 'Пристрій';
+
+  @override
+  String get diagnosticProduct => 'Продукт';
+
+  @override
+  String get diagnosticHardware => 'Обладнання';
+
+  @override
+  String get diagnosticAPILevel => 'Рівень API';
+
+  @override
+  String get diagnosticSecurityPatch => 'Оновлення безпеки';
+
+  @override
+  String get diagnosticBuildID => 'Ідентифікатор збірки';
+
+  @override
+  String get diagnostic64BitProcess => '64-бітний процес';
+
+  @override
+  String get diagnosticLocale => 'Мова системи';
+
+  @override
+  String get diagnosticTimeZone => 'Часовий пояс';
+
+  @override
+  String get diagnosticDisplayResources => 'Екран / ресурси';
+
+  @override
+  String get diagnosticPhysicalDisplay => 'Роздільність екрана';
+
+  @override
+  String get diagnosticDensity => 'Щільність пікселів';
+
+  @override
+  String get diagnosticMemoryAvailable => 'Вільна пам’ять';
+
+  @override
+  String get diagnosticMemoryTotal => 'Усього пам’яті';
+
+  @override
+  String get diagnosticLowMemoryFlag => 'Нестача пам’яті';
+
+  @override
+  String get diagnosticStorageAvailable => 'Вільне місце';
+
+  @override
+  String get diagnosticStorageTotal => 'Обсяг накопичувача';
+
+  @override
+  String get diagnosticBattery => 'Заряд батареї';
+
+  @override
+  String get diagnosticIgnoringBatteryOptimizations => 'Без обмежень батареї';
+
+  @override
+  String get diagnosticNetworkCamera => 'Мережа / камера';
+
+  @override
+  String get diagnosticWiFiSSID => 'SSID Wi-Fi';
+
+  @override
+  String get diagnosticDeviceWiFiIP => 'IP пристрою у Wi-Fi';
+
+  @override
+  String get diagnosticActiveTransports => 'Активні підключення';
+
+  @override
+  String get diagnosticNetworkValidated => 'Мережу перевірено';
+
+  @override
+  String get diagnosticNetworkMetered => 'Обмежений трафік';
+
+  @override
+  String get diagnosticCameraEndpoint => 'Адреса API камери';
+
+  @override
+  String get diagnosticCameraIP => 'IP камери';
+
+  @override
+  String get diagnosticSavedCameras => 'Збережені камери';
+
+  @override
+  String get diagnosticApplicationState => 'Стан застосунку';
+
+  @override
+  String get diagnosticBackgroundDownloadRunning =>
+      'Фонове завантаження працює';
+
+  @override
+  String get diagnosticDownloadedHistoryEntries =>
+      'Записів в історії завантажень';
+
+  @override
+  String get diagnosticExternalUpdateSupportedNow =>
+      'Зовнішнє оновлення доступне';
+
+  @override
+  String get diagnosticPermissions => 'Дозволи';
+
+  @override
+  String get diagnosticProcess => 'Процес';
+
+  @override
+  String get diagnosticDeviceUptime => 'Час роботи пристрою';
+
+  @override
+  String get diagnosticDebuggablePackage => 'Налагодження дозволено';
+
+  @override
+  String get diagnosticNativeLibraryDir => 'Каталог нативних бібліотек';
+
+  @override
+  String get diagnosticDeclaredPermissions => 'Заявлені дозволи';
+
+  @override
+  String get diagnosticUnknown => 'невідомо';
+
+  @override
+  String get diagnosticUnavailable => 'недоступно';
+
+  @override
+  String get diagnosticYes => 'так';
+
+  @override
+  String get diagnosticNo => 'ні';
+
+  @override
+  String get diagnosticGRANTED => 'ДОЗВОЛЕНО';
+
+  @override
+  String get diagnosticDenied => 'заборонено';
+
+  @override
+  String get diagnosticNone => 'немає';
 }

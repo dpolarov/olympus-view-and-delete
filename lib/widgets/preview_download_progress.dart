@@ -1,44 +1,89 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../constants.dart';
+import '../l10n/l10n.dart';
+import '../services/background_download_service.dart';
 import '../services/preview_download_queue.dart';
 import '../theme/olympus_theme.dart';
 
 /// Compact file-count progress indicator shared by preview and the home screen.
-class PreviewDownloadProgress extends StatelessWidget {
+class PreviewDownloadProgress extends StatefulWidget {
   const PreviewDownloadProgress({super.key, this.queue});
 
   final PreviewDownloadQueue? queue;
 
   @override
+  State<PreviewDownloadProgress> createState() =>
+      _PreviewDownloadProgressState();
+}
+
+class _PreviewDownloadProgressState extends State<PreviewDownloadProgress> {
+  Timer? _timer;
+  Map<String, dynamic> _native = {};
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.queue == null && BackgroundDownloadService.isSupported) {
+      unawaited(_poll());
+      _timer = Timer.periodic(
+        const Duration(seconds: 1),
+        (_) => unawaited(_poll()),
+      );
+    }
+  }
+
+  Future<void> _poll() async {
+    try {
+      final status = await BackgroundDownloadService.status();
+      if (mounted) setState(() => _native = status);
+    } catch (_) {
+      // Native channel is unavailable in some test embeddings.
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final downloads = queue ?? PreviewDownloadQueue.instance;
+    final downloads = widget.queue ?? PreviewDownloadQueue.instance;
     return ListenableBuilder(
       listenable: downloads,
       builder: (context, _) {
-        if (!downloads.isBusy) return const SizedBox.shrink();
+        final nativeRunning = _native['running'] == true;
+        final recoverable = _native['recoverable'] == true;
+        if (!downloads.isBusy && !nativeRunning && !recoverable) {
+          return const SizedBox.shrink();
+        }
 
-        final language = Localizations.localeOf(context).languageCode;
-        final done = downloads.finishedCount;
-        final total = downloads.totalCount;
-        final remaining = downloads.queuedCount;
-        final failed = downloads.failedCount;
-        final title = switch (language) {
-          'ru' => 'Загрузка: $done из $total · осталось $remaining',
-          'uk' => 'Завантаження: $done із $total · залишилось $remaining',
-          _ => 'Downloads: $done of $total · $remaining remaining',
-        };
-        final errorText = switch (language) {
-          'ru' => 'Ошибок: $failed',
-          'uk' => 'Помилок: $failed',
-          _ => 'Failed: $failed',
-        };
-        final filename = downloads.activeFilename;
-        final current = switch (language) {
-          'ru' => 'Сейчас: $filename',
-          'uk' => 'Зараз: $filename',
-          _ => 'Now: $filename',
-        };
+        final done = (nativeRunning || recoverable)
+            ? (_native['done'] as int? ?? 0)
+            : downloads.finishedCount;
+        final total = (nativeRunning || recoverable)
+            ? (_native['total'] as int? ?? 0)
+            : downloads.totalCount;
+        final remaining = (nativeRunning || recoverable)
+            ? total - done
+            : downloads.queuedCount;
+        final failed = nativeRunning
+            ? (_native['failed'] as int? ?? 0)
+            : downloads.failedCount;
+        final title = context.l10n.queueProgress(
+          done.toString(),
+          total.toString(),
+          remaining.toString(),
+        );
+        final errorText = context.l10n.queueFailed(failed.toString());
+        final filename = nativeRunning
+            ? _native['filename'] as String?
+            : downloads.activeFilename;
+        final current = context.l10n.queueCurrent(filename ?? '');
 
         return Container(
           decoration: const BoxDecoration(
@@ -62,7 +107,8 @@ class PreviewDownloadProgress extends StatelessWidget {
                       style: const TextStyle(
                         color: OlympusPalette.text,
                         fontSize: 12,
-                        fontWeight: FontWeight.w500),
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                   if (failed > 0)
@@ -72,9 +118,42 @@ class PreviewDownloadProgress extends StatelessWidget {
                     ),
                 ],
               ),
+              if (nativeRunning || recoverable)
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    if (recoverable)
+                      TextButton(
+                        onPressed: () async {
+                          try {
+                            await BackgroundDownloadService.resumeQueue();
+                            await _poll();
+                          } catch (error) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    context.l10n.originalCameraRequired,
+                                  ),
+                                ),
+                              );
+                            }
+                          }
+                        },
+                        child: Text(context.l10n.resumeDownloads),
+                      ),
+                    TextButton(
+                      onPressed: () async {
+                        await BackgroundDownloadService.cancelQueue();
+                        await _poll();
+                      },
+                      child: Text(context.l10n.cancelDownloads),
+                    ),
+                  ],
+                ),
               const SizedBox(height: 6),
               LinearProgressIndicator(
-                value: downloads.progress,
+                value: total > 0 ? done / total : 0,
                 minHeight: 4,
                 backgroundColor: kBorderColor,
                 valueColor: const AlwaysStoppedAnimation<Color>(kPrimaryColor),
@@ -86,7 +165,9 @@ class PreviewDownloadProgress extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: OlympusPalette.secondaryText, fontSize: 11),
+                    color: OlympusPalette.secondaryText,
+                    fontSize: 11,
+                  ),
                 ),
               ],
             ],

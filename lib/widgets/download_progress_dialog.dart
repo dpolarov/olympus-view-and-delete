@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../constants.dart';
+import '../l10n/l10n.dart';
 import '../services/app_logger.dart';
 import '../services/camera_api.dart';
 import '../services/download_history.dart';
@@ -40,8 +41,7 @@ class _DownloadProgressDialogState extends State<DownloadProgressDialog> {
       result = await widget.api.downloadFiles(
         widget.files,
         widget.saveDirPath,
-        onFileSaved: (file, _) =>
-            DownloadHistory.mark(file.downloadHistoryKey),
+        onFileSaved: (file, _) => DownloadHistory.mark(file.downloadHistoryKey),
         onProgress: (done, total, filename) {
           if (mounted) {
             setState(() {
@@ -53,8 +53,12 @@ class _DownloadProgressDialogState extends State<DownloadProgressDialog> {
         },
       );
     } catch (e, st) {
-      AppLogger.warning('batch download failed',
-          name: 'download_dialog', error: e, stackTrace: st);
+      AppLogger.warning(
+        'batch download failed',
+        name: 'download_dialog',
+        error: e,
+        stackTrace: st,
+      );
       // result stays null, dialog pops in finally. Caller shows a generic
       // snackbar when result is null.
     } finally {
@@ -85,9 +89,9 @@ class _DownloadProgressDialogState extends State<DownloadProgressDialog> {
             ),
           ),
           const SizedBox(height: 20),
-          const Text(
-            'Downloading...',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+          Text(
+            context.l10n.downloading,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 8),
           Text(

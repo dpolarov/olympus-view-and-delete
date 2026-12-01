@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
 import '../constants.dart';
 import '../services/camera_api.dart';
+import '../services/camera_wifi_connection.dart';
 import '../services/thumbnail_manager.dart';
 import '../theme/olympus_theme.dart';
 
@@ -183,9 +185,11 @@ class _GridItem extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   _CameraThumbnail(
-                    url: file.resizeImgUrl(1024),
+                    url: file.screennailUrl,
                     fallbackUrl: file.thumbnailUrl,
                     index: index,
+                    // OM-1 resize can fail for RAW and return oversized JPGs.
+                    // Screennail is the preferred large preview for all formats.
                     // Large grid tiles use a camera-supported 1024 px preview
                     // instead of stretching the tiny 160x120 thumbnail.
                     // Version the cache identity so older low-resolution or
@@ -296,7 +300,7 @@ class _ListItem extends StatelessWidget {
               height: 72,
               child: _CameraThumbnail(
                 url: file.thumbnailUrl,
-                fallbackUrl: file.resizeImgUrl(1024),
+                fallbackUrl: file.screennailUrl,
                 index: index,
                 imagePath: file.downloadHistoryKey,
                 fit: BoxFit.cover,
@@ -378,7 +382,25 @@ class _CameraThumbnailState extends State<_CameraThumbnail> {
   @override
   void initState() {
     super.initState();
-    _load();
+    CameraWifiConnection.galleryConnectionRevision.addListener(_onCameraReachable);
+    unawaited(_load());
+  }
+
+  @override
+  void dispose() {
+    CameraWifiConnection.galleryConnectionRevision.removeListener(_onCameraReachable);
+    _loadToken++;
+    super.dispose();
+  }
+
+  void _onCameraReachable() {
+    if (mounted && _error) {
+      setState(() {
+        _error = false;
+        _loading = true;
+      });
+      unawaited(_load());
+    }
   }
 
   @override
@@ -392,28 +414,27 @@ class _CameraThumbnailState extends State<_CameraThumbnail> {
         _error = false;
         _bytes = null;
       });
-      _load();
+      unawaited(_load());
     }
   }
 
   Future<void> _load() async {
     final token = ++_loadToken;
-    var bytes = await ThumbnailManager.instance
-        .load(widget.url, widget.index, imagePath: widget.imagePath);
+    final revision = CameraWifiConnection.galleryConnectionRevision.value;
+    bool needed() => mounted && token == _loadToken;
+    final bytes = await ThumbnailManager.instance.loadWithFallback(
+      widget.url,
+      widget.fallbackUrl,
+      widget.index,
+      imagePath: widget.imagePath,
+      isNeeded: needed,
+    );
 
-    // Some camera firmwares occasionally fail the preferred image endpoint for
-    // a single file. Fall back to the alternate endpoint instead of leaving a
-    // permanent broken tile. Do not write fallback bytes into the preferred
-    // disk-cache identity: a transient failure must not make a low-resolution
-    // fallback persist across future launches.
-    if (bytes == null && widget.fallbackUrl != widget.url) {
-      bytes = await ThumbnailManager.instance.load(
-        widget.fallbackUrl,
-        widget.index,
-      );
+    if (!needed()) return;
+    if (bytes == null && revision != CameraWifiConnection.galleryConnectionRevision.value) {
+      unawaited(_load());
+      return;
     }
-
-    if (!mounted || token != _loadToken) return;
     setState(() {
       _bytes = bytes;
       _loading = false;

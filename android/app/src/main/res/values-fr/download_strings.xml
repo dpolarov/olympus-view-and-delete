@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="native_downloading_title">Camera WiFi Manager — téléchargement</string>
+    <string name="native_complete_title">Camera WiFi Manager — téléchargement terminé</string>
+    <string name="native_files_downloaded">Fichiers téléchargés : %1$s</string>
+    <string name="native_download_failures">Téléchargés : %1$s ; échecs : %2$s</string>
+    <string name="native_starting">Démarrage du téléchargement…</string>
+    <string name="native_progress_channel">Téléchargements de l’appareil photo</string>
+    <string name="native_progress_description">Progression des téléchargements photo et vidéo</string>
+    <string name="native_complete_channel">Téléchargement terminé</string>
+    <string name="native_complete_description">Alertes de fin des téléchargements de l’appareil photo</string>
+    <string name="native_update_ready">Camera WiFi Manager : mise à jour prête</string>
+    <string name="native_update_install">Appuyez pour installer la mise à jour</string>
+    <string name="native_update_failed">Camera WiFi Manager : échec de mise à jour</string>
+    <string name="native_update_retry">Ouvrez l’application et réessayez avec une connexion Internet</string>
+    <string name="native_update_channel">Mises à jour de l’application</string>
+    <string name="native_update_description">Alertes de disponibilité des mises à jour</string>
+    <string name="native_updating">Téléchargement de la mise à jour</string>
+</resources>

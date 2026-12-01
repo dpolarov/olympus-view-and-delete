@@ -1,5 +1,5 @@
 {
-  "appTitle": "Olympus Camera Manager",
+  "appTitle": "Camera WiFi Manager",
   "checkingCamera": "Checking camera...",
   "connectingTo": "Connecting to {name}...",
   "wifiConnected": "WiFi connected, reaching camera...",
@@ -15,7 +15,7 @@
   "download": "DOWNLOAD",
   "delete": "DELETE",
   "cancel": "Cancel",
-  "selectFiles": "Select Files",
+  "selectFiles": "Select files",
   "selectAllDelete": "Select All & Delete",
   "noFilesFound": "No files found",
   "clearFilters": "Clear filters",
@@ -26,7 +26,7 @@
   "savedCameras": "Saved cameras",
   "selectAll": "Select all",
   "deselectAll": "Deselect all",
-  "selectByDates": "Select all by same dates",
+  "selectByDates": "Select by dates",
   "showRaw": "Show RAW files",
   "hideRaw": "Hide RAW files",
   "info": "Info",
@@ -43,5 +43,318 @@
   "downloading": "Downloading...",
   "deletingFiles": "Deleting files...",
   "files": "files",
-  "trademarkDisclaimer": "Olympus and OM System are trademarks of their respective owners. This is an unofficial app, not affiliated with or endorsed by OM Digital Solutions."
+  "trademarkDisclaimer": "Olympus and OM System are trademarks of their respective owners. This is an unofficial app, not affiliated with or endorsed by OM Digital Solutions.",
+  "rawOnly": "RAW only",
+  "jpgOnly": "JPG only",
+  "updateAvailable": "Update available",
+  "updateVersionAvailable": "Camera WiFi Manager {value} is available.",
+  "@updateVersionAvailable": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "whatsNew": "What's new",
+  "downloadUpdateBackground": "Download this update in the background?",
+  "later": "Later",
+  "update": "Update",
+  "allowUpdateInstall": "Allow Camera WiFi Manager to install updates, then return to the app.",
+  "notificationsDisabled": "Notifications are off. Download progress and the Install button will remain visible in Camera WiFi Manager.",
+  "updateStarted": "Update download started. Camera auto-connect is paused until it finishes.",
+  "installerUnavailable": "The installer could not be opened. Use the Install button to try again.",
+  "backgroundDownloadFinished": "Background download finished.",
+  "noDownloadedFiles": "No downloaded files in the current view.",
+  "filesQueued": "Files added to download queue.",
+  "updateDownloaded": "Update downloaded",
+  "updateReady": "Camera WiFi Manager {value} is ready to install.",
+  "@updateReady": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "updateDownloadFailed": "Update download failed",
+  "apkDownloadFailed": "The APK could not be downloaded. Check the internet connection and retry.",
+  "updatePaused": "Update paused",
+  "waitingInternet": "Waiting for internet. Do not connect to the camera Wi-Fi until the APK finishes downloading.",
+  "androidDownloadPaused": "Android paused the download and will retry automatically.",
+  "downloadingUpdate": "Downloading update",
+  "keepInternet": "Keep an internet connection. Camera auto-connect is temporarily disabled.",
+  "preparingDownload": "Preparing download…",
+  "installVersion": "Install {value}",
+  "@installVersion": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "retry": "Retry",
+  "cancelUpdateConnect": "Cancel update and connect to camera",
+  "selectDownloaded": "Select downloaded",
+  "listView": "List view",
+  "gridView": "Grid view",
+  "refreshGallery": "Refresh gallery",
+  "aboutApp": "About Camera WiFi Manager",
+  "tryDemo": "Try demo mode",
+  "selectedCount": "{value} selected",
+  "@selectedCount": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelSelection": "Cancel selection",
+  "downloadSelected": "Download selected",
+  "deleteSelected": "Delete selected",
+  "connectCamera": "Connect to camera",
+  "moreActions": "More actions",
+  "connecting": "Connecting to camera…",
+  "downloadTooltip": "Download",
+  "deleteTooltip": "Delete",
+  "queuedForDownload": "Queued for download",
+  "queuedFile": "Queued: {value}",
+  "@queuedFile": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadRetry": "Download failed. Tap to retry.",
+  "failedPreview": "Failed to load preview",
+  "loadingPreview": "Loading preview…",
+  "finishDownloads": "Finish downloads before deleting camera files.",
+  "deleteFailed": "Deletion failed",
+  "deleteConfirmFile": "Delete {value}? This cannot be undone!",
+  "@deleteConfirmFile": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadConfirmCount": "Download {value} file(s) ({size})?",
+  "@downloadConfirmCount": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteConfirmCount": "Delete {value} file(s) ({size})? This cannot be undone!",
+  "@deleteConfirmCount": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteResults": "Deleted: {value}; failed: {failed}",
+  "@deleteResults": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "failed": {
+        "type": "String"
+      }
+    }
+  },
+  "connectionFailed": "Connection failed. Check camera Wi-Fi and permissions.",
+  "unknownQr": "Unknown QR format",
+  "connectInstructions": "Connect to {value} in system Wi-Fi settings, then return and press Done.",
+  "@connectInstructions": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "connect": "Connect",
+  "showInstructions": "Show connection instructions",
+  "done": "Done",
+  "password": "Password",
+  "cameraPermissionExplanation": "Camera access is used only to scan the camera’s QR code. You can also use saved cameras or enter Wi-Fi details.",
+  "allowCamera": "Allow camera access",
+  "permissionTitle": "Camera Wi-Fi access",
+  "nearbyExplanation": "Nearby devices access connects directly to the camera. Android 12 and older use location permission for Wi-Fi. The app does not determine your physical location.",
+  "continueAction": "Continue",
+  "privacyPolicy": "Privacy Policy",
+  "appDescription": "Wi-Fi file manager for Olympus/OM System cameras.",
+  "changelogVersion": "Changelog v{value}",
+  "@changelogVersion": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "systemLanguage": "System",
+  "demoMode": "Demo mode",
+  "demoExplanation": "Simulation only. No camera, network or real file changes.",
+  "demoDownloadComplete": "Simulated download complete",
+  "demoDeleteConfirm": "Delete demo files?",
+  "queueProgress": "Downloads: {done} of {total} · {remaining} remaining",
+  "@queueProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "queueFailed": "Failed: {value}",
+  "@queueFailed": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "queueCurrent": "Now: {value}",
+  "@queueCurrent": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "resumeDownloads": "Resume downloads",
+  "cancelDownloads": "Cancel downloads",
+  "resumeFailed": "Could not resume downloads",
+  "originalCameraRequired": "Connect to the original camera to resume this queue. Unidentified older queues must be cancelled and added again.",
+  "nativeDownloadingTitle": "Camera WiFi Manager — downloading",
+  "nativeCompleteTitle": "Camera WiFi Manager — download complete",
+  "nativeFilesDownloaded": "Files downloaded: {value}",
+  "@nativeFilesDownloaded": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeDownloadFailures": "Downloaded: {value}; failed: {failed}",
+  "@nativeDownloadFailures": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "failed": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeStarting": "Starting download…",
+  "nativeProgressChannel": "Camera downloads",
+  "nativeProgressDescription": "Photo and video download progress",
+  "nativeCompleteChannel": "Download completed",
+  "nativeCompleteDescription": "Alerts when camera downloads finish",
+  "aboutChangelog": "• Refreshed graphite interface, compact gallery controls and offline demo mode.\n• One Android FIFO download queue for viewer and gallery, background progress, cancellation and completion notification; interrupted jobs can be resumed on the original camera.\n• Encrypted saved camera credentials on Android, safer file deletion and validated downloads.\n• Improved JPG/RAW/video previews, bounded fallback requests and persistent caching; same-camera reconnect retains gallery position and filters.\n• Clearer connection and file-list errors, nine interface languages and a separate Play build without external updates.\n• Known issue: reconnecting may occasionally require a second Retry.",
+  "debugInformation": "Debug information",
+  "refresh": "Refresh",
+  "debugCopied": "Debug report copied to clipboard.",
+  "copyDebugReport": "Copy full debug report",
+  "diagnosticsFailed": "Could not collect diagnostics.",
+  "diagnosticsTip": "Hold four fingers on the app for about 0.35 seconds to open this screen.",
+  "staleProcess": "The running process started before the installed APK was updated. Restart the app.",
+  "versionMismatch": "Android package version and Dart source version do not match.",
+  "versionConsistent": "Runtime version is consistent: {value} (build {build}).",
+  "@versionConsistent": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutDiagnosticsHint": "About. Hold for diagnostics.",
+  "browserWifiExplanation": "Browsers cannot switch Wi-Fi automatically. Connect to the camera in system settings, then return here.",
+  "nativeUpdateReady": "Camera WiFi Manager update ready",
+  "nativeUpdateInstall": "Tap to install the downloaded update",
+  "nativeUpdateFailed": "Camera WiFi Manager update failed",
+  "nativeUpdateRetry": "Open the app and retry when internet is available",
+  "nativeUpdateChannel": "Application updates",
+  "nativeUpdateDescription": "Alerts when an application update is ready",
+  "nativeUpdating": "Downloading application update",
+  "diagnosticApplication": "Application",
+  "diagnosticRuntimePackageVersion": "Runtime package version",
+  "diagnosticDartSourceConstants": "Dart source constants",
+  "diagnosticPackageName": "Package name",
+  "diagnosticFlavor": "Flavor",
+  "diagnosticBuildType": "Build type",
+  "diagnosticExternalUpdaterEnabled": "External updater enabled",
+  "diagnosticProcessStaleAfterInstall": "Process stale after install",
+  "diagnosticProcessStarted": "Process started",
+  "diagnosticPackageLastUpdated": "Package last updated",
+  "diagnosticPackageFirstInstalled": "Package first installed",
+  "diagnosticInstaller": "Installer",
+  "diagnosticBuild": "Build",
+  "diagnosticBuildTimeUTC": "Build time UTC",
+  "diagnosticGitCommit": "Git commit",
+  "diagnosticDeviceAndroid": "Device / Android",
+  "diagnosticManufacturer": "Manufacturer",
+  "diagnosticBrand": "Brand",
+  "diagnosticModel": "Model",
+  "diagnosticDevice": "Device",
+  "diagnosticProduct": "Product",
+  "diagnosticHardware": "Hardware",
+  "diagnosticAPILevel": "API level",
+  "diagnosticSecurityPatch": "Security patch",
+  "diagnosticBuildID": "Build ID",
+  "diagnostic64BitProcess": "64-bit process",
+  "diagnosticLocale": "Locale",
+  "diagnosticTimeZone": "Time zone",
+  "diagnosticDisplayResources": "Display / resources",
+  "diagnosticPhysicalDisplay": "Physical display",
+  "diagnosticDensity": "Density",
+  "diagnosticMemoryAvailable": "Memory available",
+  "diagnosticMemoryTotal": "Memory total",
+  "diagnosticLowMemoryFlag": "Low-memory flag",
+  "diagnosticStorageAvailable": "Storage available",
+  "diagnosticStorageTotal": "Storage total",
+  "diagnosticBattery": "Battery",
+  "diagnosticIgnoringBatteryOptimizations": "Ignoring battery optimizations",
+  "diagnosticNetworkCamera": "Network / camera",
+  "diagnosticWiFiSSID": "Wi-Fi SSID",
+  "diagnosticDeviceWiFiIP": "Device Wi-Fi IP",
+  "diagnosticActiveTransports": "Active transports",
+  "diagnosticNetworkValidated": "Network validated",
+  "diagnosticNetworkMetered": "Network metered",
+  "diagnosticCameraEndpoint": "Camera endpoint",
+  "diagnosticCameraIP": "Camera IP",
+  "diagnosticSavedCameras": "Saved cameras",
+  "diagnosticApplicationState": "Application state",
+  "diagnosticBackgroundDownloadRunning": "Background download running",
+  "diagnosticDownloadedHistoryEntries": "Downloaded-history entries",
+  "diagnosticExternalUpdateSupportedNow": "External update supported now",
+  "diagnosticPermissions": "Permissions",
+  "diagnosticProcess": "Process",
+  "diagnosticDeviceUptime": "Device uptime",
+  "diagnosticDebuggablePackage": "Debuggable package",
+  "diagnosticNativeLibraryDir": "Native library dir",
+  "diagnosticDeclaredPermissions": "Declared permissions",
+  "diagnosticUnknown": "unknown",
+  "diagnosticUnavailable": "unavailable",
+  "diagnosticYes": "yes",
+  "diagnosticNo": "no",
+  "diagnosticGRANTED": "GRANTED",
+  "diagnosticDenied": "denied",
+  "diagnosticNone": "none"
 }

@@ -8,6 +8,13 @@ set "RELEASES=%PROJECT%\releases"
 set "BUILT_APK=%PROJECT%\build\app\outputs\flutter-apk\app-github-release.apk"
 set "RELEASE_APK=%RELEASES%\OlympusView-Android.apk"
 set "KEY_PROPERTIES=%PROJECT%\android\key.properties"
+set "BUILD_MODE=release"
+if not "%~2"=="" goto :usage
+if /I "%~1"=="--test" (
+  set "BUILD_MODE=test"
+  set "RELEASES=%PROJECT%\releases\test"
+  set "RELEASE_APK=%PROJECT%\releases\test\CameraWiFiManager-Test.apk"
+) else if not "%~1"=="" goto :usage
 
 cd /d "%PROJECT%" || goto :failed
 
@@ -32,9 +39,10 @@ if not defined GIT_BRANCH (
   echo ERROR: Could not determine the current Git branch.
   goto :failed
 )
-if /I not "!GIT_BRANCH!"=="master" (
+if /I "!BUILD_MODE!"=="release" if /I not "!GIT_BRANCH!"=="master" (
   echo ERROR: build_release.cmd only creates publishable APKs from master.
   echo Current branch: !GIT_BRANCH!
+  echo For a local test build use: build_release.cmd --test
   echo.
   echo Switch to the current release source first:
   echo   git switch master
@@ -42,6 +50,11 @@ if /I not "!GIT_BRANCH!"=="master" (
   goto :failed
 )
 
+rem Local QA builds may contain uncommitted changes and generated files.
+rem HEAD identifies the base commit, not necessarily every local modification.
+if /I "!BUILD_MODE!"=="test" (
+  echo [test] Building current working tree. Local changes are allowed.
+)
 set "GIT_COMMIT="
 for /f "delims=" %%A in ('git rev-parse --short HEAD 2^>nul') do set "GIT_COMMIT=%%A"
 
@@ -77,10 +90,17 @@ goto :failed
 
 :version_ok
 if not exist "%RELEASES%" mkdir "%RELEASES%"
+if /I "!BUILD_MODE!"=="test" (
+  if exist "%RELEASE_APK%" del /Q "%RELEASE_APK%"
+  if exist "%RELEASE_APK%.commit" del /Q "%RELEASE_APK%.commit"
+  if exist "%RELEASE_APK%" goto :failed
+  if exist "%RELEASE_APK%.commit" goto :failed
+)
 
 echo ========================================
-echo  Olympus View - GitHub Android Release
+echo  Camera WiFi Manager - GitHub Android Build
 echo ========================================
+echo Build mode    : !BUILD_MODE!
 echo Source branch : !GIT_BRANCH!
 echo Source commit : !GIT_COMMIT!
 echo App version   : !BUILD_NAME! (build !BUILD_NUMBER!)
@@ -94,8 +114,8 @@ if not exist "%KEY_PROPERTIES%" (
   echo ERROR: Production signing configuration is missing:
   echo   %KEY_PROPERTIES%
   echo.
-  echo Generate the production app-signing key and Play upload key once with:
-  echo   powershell -ExecutionPolicy Bypass -File scripts\generate_android_signing_keys.ps1
+  echo Restore the existing permanent signing configuration and key.
+  echo Do NOT generate replacement keys for an existing installation.
   echo.
   echo Do NOT use %%USERPROFILE%%\.android\debug.keystore for release builds.
   goto :failed
@@ -104,7 +124,7 @@ if not exist "%KEY_PROPERTIES%" (
 findstr /I /C:"debug.keystore" "%KEY_PROPERTIES%" >nul
 if not errorlevel 1 (
   echo ERROR: android\key.properties points to a debug keystore.
-  echo Production releases from v1.3.6 onward must use olympus-app-signing.jks.
+  echo Production releases from v1.3.6 onward must use the existing permanent production signing key.
   goto :failed
 )
 
@@ -222,13 +242,22 @@ if defined AAPT (
 )
 
 echo.
-echo [7/7] Copying APK...
+echo [7/7] Verifying signing certificate and copying APK...
+if /I "!BUILD_MODE!"=="test" (
+  powershell -NoProfile -Command "$ErrorActionPreference='Stop'; $roots=@($env:ANDROID_HOME,$env:ANDROID_SDK_ROOT,(Join-Path $env:LOCALAPPDATA 'Android\Sdk')) | Where-Object { $_ }; $signer=Get-Command apksigner.bat -ErrorAction SilentlyContinue; if ($signer) { $tool=$signer.Source } else { $tool=$roots | ForEach-Object { Get-ChildItem (Join-Path $_ 'build-tools\*\apksigner.bat') -ErrorAction SilentlyContinue } | Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName }; if (-not $tool) { throw 'apksigner not found' }; $cert=& $tool verify --print-certs $env:BUILT_APK; if ($LASTEXITCODE -ne 0) { throw 'APK signature verification failed' }; if ($cert -notcontains 'Signer #1 certificate SHA-256 digest: 0d4e347b38ed19a5152f165facc3ba479e29d8c3a61c38d810f938357ace2d25') { throw 'Unexpected production certificate; do not install' }; Write-Host '[verify] Production certificate matches physical QA'"
+  if errorlevel 1 goto :failed
+)
 copy /Y "%BUILT_APK%" "%RELEASE_APK%" >nul
 if errorlevel 1 goto :failed
+if /I "!BUILD_MODE!"=="test" (
+  >"%RELEASE_APK%.commit" echo !GIT_COMMIT!
+  if errorlevel 1 goto :failed
+  echo TEST ONLY - not for publication.
+)
 
 echo.
 echo ========================================
-echo  Android release file
+echo  Android APK file
 echo ========================================
 echo Version: !BUILD_NAME! (build !BUILD_NUMBER!)
 echo Build UTC: !BUILD_TIME_UTC!
@@ -241,9 +270,13 @@ echo       It must use the separate Play upload key via the "Google Play AAB" wo
 set "EXIT_CODE=0"
 goto :done
 
+:usage
+echo Usage: build_release.cmd [--test]
+goto :failed
+
 :failed
 echo.
-echo FAILED: Release build did not complete.
+echo FAILED: Android build did not complete.
 set "EXIT_CODE=1"
 
 :done

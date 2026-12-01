@@ -9,6 +9,8 @@ const kBackgroundColor = OlympusPalette.card;
 const kBorderColor = OlympusPalette.border;
 const kButtonColor = OlympusPalette.raised;
 const kErrorColor = OlympusPalette.danger;
+const privacyPolicyUrl =
+    'https://dpolarov.github.io/olympus-view-and-delete/privacy.html';
 
 // Таймауты и лимиты UI.
 // Сервисные тюнинг-константы (кэш, сеть, история) — в services/service_config.dart.

@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="native_downloading_title">Camera WiFi Manager — sťahovanie</string>
+    <string name="native_complete_title">Camera WiFi Manager — sťahovanie dokončené</string>
+    <string name="native_files_downloaded">Stiahnuté súbory: %1$s</string>
+    <string name="native_download_failures">Stiahnuté: %1$s; chýb: %2$s</string>
+    <string name="native_starting">Začínanie sťahovania…</string>
+    <string name="native_progress_channel">Sťahovanie z fotoaparátu</string>
+    <string name="native_progress_description">Priebeh sťahovania fotografií a videí</string>
+    <string name="native_complete_channel">Sťahovanie dokončené</string>
+    <string name="native_complete_description">Oznámenia po dokončení sťahovania z fotoaparátu</string>
+    <string name="native_update_ready">Camera WiFi Manager: aktualizácia pripravená</string>
+    <string name="native_update_install">Ťuknutím nainštalujte aktualizáciu</string>
+    <string name="native_update_failed">Camera WiFi Manager: aktualizácia zlyhala</string>
+    <string name="native_update_retry">Otvorte aplikáciu a skúste to znova s internetom</string>
+    <string name="native_update_channel">Aktualizácie aplikácie</string>
+    <string name="native_update_description">Oznámenia o pripravenej aktualizácii</string>
+    <string name="native_updating">Sťahovanie aktualizácie aplikácie</string>
+</resources>

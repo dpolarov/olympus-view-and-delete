@@ -1,0 +1,23 @@
+name: Google Play compliance
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Run pinned compliance playbook
+        run: bash scripts/check_store_compliance.sh
+      - name: Upload audit report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: google-play-compliance
+          path: compliance-report.txt
+          if-no-files-found: warn
+          retention-days: 1

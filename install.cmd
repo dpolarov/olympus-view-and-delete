@@ -5,17 +5,29 @@ set "PROJECT=%~dp0"
 set "APK=%PROJECT%releases\OlympusView-Android.apk"
 set "ADB=adb"
 set "PACKAGE=com.flynew.photomanager"
+set "EXIT_CODE=1"
+set "INSTALL_MODE=release"
+if not "%~2"=="" goto :usage
+if /I "%~1"=="--test" (
+  set "INSTALL_MODE=test"
+  set "APK=%PROJECT%releases\test\CameraWiFiManager-Test.apk"
+) else if not "%~1"=="" goto :usage
 
 if not exist "%APK%" (
   echo ========================================
-  echo  Olympus View - Install APK to device
+  echo  Camera WiFi Manager - Install APK to device
   echo ========================================
   echo.
   echo ERROR: APK not found:
   echo   %APK%
   echo.
-  echo Run build_release.cmd first, or place the APK in releases.
+  echo Run build_release.cmd for a release or build_release.cmd --test for QA.
   goto :end
+)
+
+if /I "%INSTALL_MODE%"=="test" (
+  powershell -NoProfile -Command "$ErrorActionPreference='Stop'; Set-Location -LiteralPath $env:PROJECT; $actual=git rev-parse --short HEAD; if ($LASTEXITCODE -ne 0) { throw 'Git HEAD unavailable' }; $built=(Get-Content -LiteralPath ($env:APK+'.commit') -Raw).Trim(); if ($actual -ne $built) { throw 'Test APK is stale. Run build_release.cmd --test again.' }; Write-Host ('[verify] Test APK commit: '+$built)"
+  if errorlevel 1 goto :end
 )
 
 where adb >nul 2>nul
@@ -34,7 +46,7 @@ if errorlevel 1 (
 )
 
 echo ========================================
-echo  Olympus View - Install APK to device
+echo  Camera WiFi Manager - Install APK to device
 echo ========================================
 echo.
 echo APK:
@@ -49,11 +61,8 @@ if errorlevel 1 (
 )
 
 echo.
-echo Stopping any old Olympus View process...
-"%ADB%" shell am force-stop %PACKAGE% >nul 2>nul
-
-echo.
-echo Installing existing APK...
+echo Installing existing APK without clearing app data...
+echo Finish or cancel active downloads before installation.
 "%ADB%" install -r "%APK%"
 if errorlevel 1 (
   echo.
@@ -64,6 +73,9 @@ if errorlevel 1 (
 )
 
 echo.
+echo Stopping old process after successful installation...
+"%ADB%" shell am force-stop %PACKAGE% >nul 2>nul
+echo.
 echo Installed package version:
 "%ADB%" shell dumpsys package %PACKAGE% | findstr /C:"versionCode=" /C:"versionName="
 if errorlevel 1 (
@@ -71,11 +83,11 @@ if errorlevel 1 (
 )
 
 echo.
-echo Starting a fresh Olympus View process...
+echo Starting a fresh Camera WiFi Manager process...
 "%ADB%" shell monkey -p %PACKAGE% -c android.intent.category.LAUNCHER 1 >nul 2>nul
 if errorlevel 1 (
   echo WARNING: APK installed, but automatic launch failed.
-  echo          Start Olympus View manually on the device.
+  echo          Start Camera WiFi Manager manually on the device.
 ) else (
   timeout /t 1 /nobreak >nul
   echo Running process:
@@ -87,6 +99,12 @@ echo ========================================
 echo  Done! APK installed and restarted.
 echo ========================================
 
+set "EXIT_CODE=0"
+goto :end
+
+:usage
+echo Usage: install.cmd [--test]
+
 :end
 pause
-endlocal
+endlocal & exit /b %EXIT_CODE%

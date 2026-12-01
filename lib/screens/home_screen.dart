@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart'
     show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show PlatformException;
 import 'package:permission_handler/permission_handler.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:wifi_iot/wifi_iot.dart';
@@ -15,9 +14,9 @@ import '../services/app_logger.dart';
 import '../services/app_update_service.dart';
 import '../services/background_download_service.dart';
 import '../services/camera_api.dart';
+import '../services/camera_wifi_connection.dart';
 import '../services/connection_history.dart';
 import '../services/download_history.dart';
-import '../services/file_saver.dart' as file_saver;
 import '../services/file_type_filter.dart';
 import '../services/locale_controller.dart';
 import '../services/preview_download_queue.dart';
@@ -26,10 +25,11 @@ import '../theme/olympus_theme.dart';
 import '../version.dart';
 import '../widgets/date_filter_sheet.dart';
 import '../widgets/delete_progress_dialog.dart';
-import '../widgets/download_progress_dialog.dart';
+import '../widgets/permission_explanation.dart';
 import '../widgets/photo_grid.dart';
 import '../widgets/preview_download_progress.dart';
 import 'debug_info_screen.dart';
+import 'demo_gallery_screen.dart';
 import 'photo_preview_screen.dart';
 import 'qr_scan_screen.dart';
 
@@ -47,8 +47,7 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen>
-    with WidgetsBindingObserver {
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   final CameraApi _api = CameraApi();
 
   List<CameraFile> _allFiles = [];
@@ -57,7 +56,7 @@ class _HomeScreenState extends State<HomeScreen>
   bool _connected = false;
   String? _error;
   String _cameraModel = '';
-  String _statusMessage = AppStrings.checkingCamera;
+  String _statusMessage = '';
 
   bool _selectionMode = false;
   final Set<String> _selectedPaths = {};
@@ -75,6 +74,11 @@ class _HomeScreenState extends State<HomeScreen>
   int _totalBytes = 0;
   Set<String> _downloadedKeys = <String>{};
   Timer? _downloadPollTimer;
+  Timer? _cameraLinkTimer;
+  bool _checkingCameraLink = false;
+  String? _galleryIdentity;
+  bool _hasCompleteGallery = false;
+  bool _pausedForLostLink = false;
   AppReleaseInfo? _pendingUpdateAfterPermission;
   Timer? _appUpdatePollTimer;
   AppUpdateDownloadStatus? _appUpdateStatus;
@@ -85,6 +89,9 @@ class _HomeScreenState extends State<HomeScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     PreviewDownloadQueue.instance.addListener(_onPreviewDownloadsChanged);
+    BackgroundDownloadService.historyRevision.addListener(
+      _onNativeDownloadsChanged,
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(_startApp());
     });
@@ -94,7 +101,12 @@ class _HomeScreenState extends State<HomeScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     PreviewDownloadQueue.instance.removeListener(_onPreviewDownloadsChanged);
+    BackgroundDownloadService.historyRevision.removeListener(
+      _onNativeDownloadsChanged,
+    );
     _downloadPollTimer?.cancel();
+    _cameraLinkTimer?.cancel();
+    _releaseLostLinkPause();
     _appUpdatePollTimer?.cancel();
     _batchFlushTimer?.cancel();
     _api.dispose();
@@ -104,10 +116,52 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      _startCameraLinkMonitor();
+      unawaited(_checkCameraLink());
       unawaited(_refreshDownloadedHistory());
       unawaited(_resumePendingUpdate());
       unawaited(_resumeAppUpdateMonitor());
       unawaited(_resumeBackgroundMonitor());
+    } else if (state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.paused) {
+      _cameraLinkTimer?.cancel();
+      _cameraLinkTimer = null;
+    }
+  }
+
+  void _startCameraLinkMonitor() {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android ||
+        !usesPhysicalCameraEndpoint) {
+      return;
+    }
+    _cameraLinkTimer ??= Timer.periodic(const Duration(seconds: 2), (_) {
+      unawaited(_checkCameraLink());
+    });
+  }
+
+  Future<void> _checkCameraLink() async {
+    if (!mounted || !_connected || _loading || _checkingCameraLink ||
+        kIsWeb || defaultTargetPlatform != TargetPlatform.android ||
+        !usesPhysicalCameraEndpoint) {
+      return;
+    }
+    _checkingCameraLink = true;
+    final generation = _loadGeneration;
+    try {
+      final available = await CameraWifiConnection.isCameraLinkAvailable();
+      if (available == false && mounted && !_loading && generation == _loadGeneration) {
+        ThumbnailManager.instance.recordDiagnostic('camera link lost');
+        if (!_pausedForLostLink) {
+          _pausedForLostLink = true;
+          ThumbnailManager.instance.pauseNetwork(reason: 'lost camera link');
+        }
+        setState(() {
+          _connected = false;
+          _error = context.l10n.cannotConnect;
+        });
+      }
+    } finally {
+      _checkingCameraLink = false;
     }
   }
 
@@ -117,7 +171,9 @@ class _HomeScreenState extends State<HomeScreen>
     await _refreshDownloadedHistory();
 
     final existingUpdate = await AppUpdateService.getUpdateDownloadStatus();
-    if (existingUpdate.isActive || existingUpdate.isReady || existingUpdate.isFailed) {
+    if (existingUpdate.isActive ||
+        existingUpdate.isReady ||
+        existingUpdate.isFailed) {
       if (!mounted) return;
       setState(() => _appUpdateStatus = existingUpdate);
       if (existingUpdate.isActive) _startAppUpdateMonitor();
@@ -129,7 +185,9 @@ class _HomeScreenState extends State<HomeScreen>
 
     await _checkForAppUpdate();
     final startedUpdate = await AppUpdateService.getUpdateDownloadStatus();
-    if (startedUpdate.isActive || startedUpdate.isReady || startedUpdate.isFailed) {
+    if (startedUpdate.isActive ||
+        startedUpdate.isReady ||
+        startedUpdate.isFailed) {
       if (!mounted) return;
       setState(() => _appUpdateStatus = startedUpdate);
       if (startedUpdate.isActive) _startAppUpdateMonitor();
@@ -149,13 +207,19 @@ class _HomeScreenState extends State<HomeScreen>
     });
   }
 
+  void _onNativeDownloadsChanged() {
+    unawaited(_refreshDownloadedHistory());
+  }
+
   Future<void> _refreshDownloadedHistory() async {
     final keys = await DownloadHistory.load();
     if (!mounted) return;
-    setState(() => _downloadedKeys = {
-          ...keys,
-          ...PreviewDownloadQueue.instance.completedKeys,
-        });
+    setState(
+      () => _downloadedKeys = {
+        ...keys,
+        ...PreviewDownloadQueue.instance.completedKeys,
+      },
+    );
   }
 
   Future<void> _loadFileTypeFilter() async {
@@ -176,28 +240,11 @@ class _HomeScreenState extends State<HomeScreen>
   String _fileTypeFilterLabel(FileTypeFilter filter) {
     switch (filter) {
       case FileTypeFilter.raw:
-        return _localizedText(
-          en: 'RAW only', ru: 'Только RAW', uk: 'Лише RAW');
+        return context.l10n.rawOnly;
       case FileTypeFilter.jpg:
-        return _localizedText(
-          en: 'JPG only', ru: 'Только JPG', uk: 'Лише JPG');
+        return context.l10n.jpgOnly;
       case FileTypeFilter.both:
         return 'RAW + JPG';
-    }
-  }
-
-  String _localizedText({
-    required String en,
-    required String ru,
-    required String uk,
-  }) {
-    switch (Localizations.localeOf(context).languageCode) {
-      case 'ru':
-        return ru;
-      case 'uk':
-        return uk;
-      default:
-        return en;
     }
   }
 
@@ -208,11 +255,7 @@ class _HomeScreenState extends State<HomeScreen>
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: kBackgroundColor,
-        title: Text(_localizedText(
-          en: 'Update available',
-          ru: 'Доступно обновление',
-          uk: 'Доступне оновлення',
-        )),
+        title: Text(context.l10n.updateAvailable),
         content: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520, maxHeight: 420),
           child: SingleChildScrollView(
@@ -220,19 +263,15 @@ class _HomeScreenState extends State<HomeScreen>
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(_localizedText(
-                  en: 'Olympus View ${release.version} is available.',
-                  ru: 'Доступна версия Olympus View ${release.version}.',
-                  uk: 'Доступна версія Olympus View ${release.version}.',
-                )),
+                Text(
+                  context.l10n.updateVersionAvailable(
+                    release.version.toString(),
+                  ),
+                ),
                 if (release.releaseNotes.isNotEmpty) ...[
                   const SizedBox(height: 16),
                   Text(
-                    _localizedText(
-                      en: "What's new",
-                      ru: 'Что нового',
-                      uk: 'Що нового',
-                    ),
+                    context.l10n.whatsNew,
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 15,
@@ -246,11 +285,7 @@ class _HomeScreenState extends State<HomeScreen>
                 ],
                 const SizedBox(height: 16),
                 Text(
-                  _localizedText(
-                    en: 'Download this update in the background?',
-                    ru: 'Скачать это обновление в фоне?',
-                    uk: 'Завантажити це оновлення у фоні?',
-                  ),
+                  context.l10n.downloadUpdateBackground,
                   style: TextStyle(color: Colors.grey[400], fontSize: 13),
                 ),
               ],
@@ -260,13 +295,11 @@ class _HomeScreenState extends State<HomeScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text(_localizedText(
-              en: 'Later', ru: 'Позже', uk: 'Пізніше')),
+            child: Text(context.l10n.later),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(_localizedText(
-              en: 'Update', ru: 'Обновить', uk: 'Оновити')),
+            child: Text(context.l10n.update),
           ),
         ],
       ),
@@ -279,32 +312,21 @@ class _HomeScreenState extends State<HomeScreen>
     if (!mounted) return;
     if (!allowed) {
       _pendingUpdateAfterPermission = release;
-      _showSnack(_localizedText(
-        en: 'Allow Olympus View to install updates, then return to the app.',
-        ru: 'Разрешите Olympus View устанавливать обновления и вернитесь в приложение.',
-        uk: 'Дозвольте Olympus View встановлювати оновлення та поверніться до застосунку.',
-      ));
+      _showSnack(context.l10n.allowUpdateInstall);
       await AppUpdateService.openInstallSettings();
       return;
     }
     final notifications = await Permission.notification.request();
     if (!notifications.isGranted && mounted) {
-      _showSnack(_localizedText(
-        en: 'Notifications are off. Download progress and the Install button will remain visible in Olympus View.',
-        ru: 'Уведомления отключены. Прогресс и кнопка установки будут видны прямо в Olympus View.',
-        uk: 'Сповіщення вимкнені. Прогрес і кнопка встановлення будуть видимі прямо в Olympus View.',
-      ));
+      _showSnack(context.l10n.notificationsDisabled);
     }
     await AppUpdateService.startUpdateDownload(release);
     if (!mounted) return;
     _pendingUpdateAfterPermission = null;
     await _refreshAppUpdateStatus();
+    if (!mounted) return;
     _startAppUpdateMonitor();
-    _showSnack(_localizedText(
-      en: 'Update download started. Camera auto-connect is paused until it finishes.',
-      ru: 'Скачивание обновления началось. Автоподключение к камере приостановлено до завершения.',
-      uk: 'Завантаження оновлення почалося. Автопідключення до камери призупинено до завершення.',
-    ));
+    _showSnack(context.l10n.updateStarted);
   }
 
   Future<void> _resumePendingUpdate() async {
@@ -322,7 +344,9 @@ class _HomeScreenState extends State<HomeScreen>
     });
   }
 
-  Future<void> _refreshAppUpdateStatus({bool openInstallerWhenReady = false}) async {
+  Future<void> _refreshAppUpdateStatus({
+    bool openInstallerWhenReady = false,
+  }) async {
     final status = await AppUpdateService.getUpdateDownloadStatus();
     if (!mounted) return;
 
@@ -356,11 +380,7 @@ class _HomeScreenState extends State<HomeScreen>
     final opened = await AppUpdateService.installDownloadedUpdate();
     if (!opened && mounted) {
       _updateInstallIntentOpened = false;
-      _showSnack(_localizedText(
-        en: 'The installer could not be opened. Use the Install button to try again.',
-        ru: 'Не удалось открыть установщик. Нажмите кнопку «Установить», чтобы повторить.',
-        uk: 'Не вдалося відкрити інсталятор. Натисніть «Встановити», щоб повторити.',
-      ));
+      _showSnack(context.l10n.installerUnavailable);
     }
   }
 
@@ -403,12 +423,9 @@ class _HomeScreenState extends State<HomeScreen>
     if (!running) {
       _downloadPollTimer?.cancel();
       _downloadPollTimer = null;
-      if (mounted) {
-        _showSnack(_localizedText(
-          en: 'Background download finished.',
-          ru: 'Фоновое скачивание завершено.',
-          uk: 'Фонове завантаження завершено.',
-        ));
+      final status = await BackgroundDownloadService.status();
+      if (mounted && status['recoverable'] != true) {
+        _showSnack(context.l10n.backgroundDownloadFinished);
       }
     }
   }
@@ -420,11 +437,47 @@ class _HomeScreenState extends State<HomeScreen>
     }
   }
 
+  void _releaseLostLinkPause() {
+    if (!_pausedForLostLink) return;
+    _pausedForLostLink = false;
+    ThumbnailManager.instance.resumeNetwork(reason: 'lost camera link');
+  }
+
+  Future<String?> _verifiedGalleryIdentity() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return null;
+    try {
+      return await CameraWifiConnection.currentIdentity();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _finishConnection({required bool reuseGallery}) async {
+    final identity = await _verifiedGalleryIdentity();
+    if (!mounted) return;
+    if (reuseGallery && _hasCompleteGallery && identity != null &&
+        identity == _galleryIdentity) {
+      setState(() {
+        _connected = true;
+        _loading = false;
+        _error = null;
+      });
+      _startCameraLinkMonitor();
+      _releaseLostLinkPause();
+      ThumbnailManager.instance.recordDiagnostic('same camera reconnected; gallery retained');
+      CameraWifiConnection.galleryReachable();
+      return;
+    }
+    await _loadFiles(skipConnectionTest: true);
+  }
+
   Future<void> _initLoad() async {
+    final reuseGallery = !_connected && _hasCompleteGallery;
     setState(() {
       _loading = true;
+      _connected = false;
       _error = null;
-      _statusMessage = AppStrings.checkingCamera;
+      _statusMessage = context.l10n.checkingCamera;
     });
 
     final alreadyConnected = await _api.testConnection(
@@ -432,7 +485,7 @@ class _HomeScreenState extends State<HomeScreen>
     );
     if (!mounted) return;
     if (alreadyConnected) {
-      unawaited(_loadFiles(skipConnectionTest: true));
+      await _finishConnection(reuseGallery: reuseGallery);
       return;
     }
 
@@ -441,7 +494,7 @@ class _HomeScreenState extends State<HomeScreen>
       if (history.isNotEmpty) {
         final last = history.first;
         final name = last.cameraName.isNotEmpty ? last.cameraName : last.ssid;
-        setState(() => _statusMessage = '${AppStrings.connectingTo} $name...');
+        setState(() => _statusMessage = context.l10n.connectingTo(name));
         try {
           await _ensureAndroidWifiPermission();
           final wifiOk = await WiFiForIoTPlugin.connect(
@@ -450,33 +503,40 @@ class _HomeScreenState extends State<HomeScreen>
             security: last.security == 'NONE'
                 ? NetworkSecurity.NONE
                 : last.security == 'WEP'
-                    ? NetworkSecurity.WEP
-                    : NetworkSecurity.WPA,
+                ? NetworkSecurity.WEP
+                : NetworkSecurity.WPA,
             joinOnce: false,
             withInternet: false,
           );
           if (wifiOk && mounted) {
-            setState(() => _statusMessage = AppStrings.wifiConnected);
-            await WiFiForIoTPlugin.forceWifiUsage(true);
-            await ConnectionHistory.save(SavedConnection(
-              ssid: last.ssid,
-              password: last.password,
-              security: last.security,
-              cameraName: last.cameraName,
-              btName: last.btName,
-              btPasscode: last.btPasscode,
-              lastConnected: DateTime.now(),
-            ));
+            setState(() => _statusMessage = context.l10n.wifiConnected);
+            await CameraWifiConnection.bindConnected(last.ssid);
+            await CameraWifiConnection.waitForCamera();
+            await ConnectionHistory.save(
+              SavedConnection(
+                ssid: last.ssid,
+                password: last.password,
+                security: last.security,
+                cameraName: last.cameraName,
+                btName: last.btName,
+                btPasscode: last.btPasscode,
+                lastConnected: DateTime.now(),
+              ),
+            );
             if (mounted) {
-              unawaited(_loadFiles());
+              await _finishConnection(reuseGallery: reuseGallery);
               return;
             }
           } else if (mounted) {
-            setState(() => _statusMessage = AppStrings.wifiFailed);
+            setState(() => _statusMessage = context.l10n.wifiFailed);
           }
         } catch (e, st) {
-          AppLogger.warning('auto-connect attempt failed',
-              name: 'home_screen', error: e, stackTrace: st);
+          AppLogger.warning(
+            'auto-connect attempt failed',
+            name: 'home_screen',
+            error: e,
+            stackTrace: st,
+          );
         }
       }
     }
@@ -484,7 +544,7 @@ class _HomeScreenState extends State<HomeScreen>
     if (mounted) {
       setState(() {
         _loading = false;
-        _error = AppStrings.cannotConnect;
+        _error = context.l10n.cannotConnect;
       });
     }
   }
@@ -492,6 +552,8 @@ class _HomeScreenState extends State<HomeScreen>
   Future<void> _loadFiles({bool skipConnectionTest = false}) async {
     _loadGeneration++;
     final generation = _loadGeneration;
+    _hasCompleteGallery = false;
+    _galleryIdentity = null;
 
     setState(() {
       _loading = true;
@@ -508,14 +570,16 @@ class _HomeScreenState extends State<HomeScreen>
       bool ok = skipConnectionTest;
       if (!skipConnectionTest) {
         if (mounted) {
-          setState(() => _statusMessage = AppStrings.connectingTo);
+          setState(() => _statusMessage = context.l10n.connecting);
         }
         for (int attempt = 0; attempt < 3; attempt++) {
           ok = await _api.testConnection();
           if (ok || !mounted || generation != _loadGeneration) break;
           if (mounted) {
-            setState(() =>
-                _statusMessage = '${AppStrings.retrying} (${attempt + 1}/3)');
+            setState(
+              () => _statusMessage =
+                  '${context.l10n.retrying} (${attempt + 1}/3)',
+            );
           }
           if (attempt < 2) {
             await Future.delayed(const Duration(seconds: 1));
@@ -524,13 +588,16 @@ class _HomeScreenState extends State<HomeScreen>
       }
       if (!mounted || generation != _loadGeneration) return;
       setState(() => _connected = ok);
+      if (ok) _startCameraLinkMonitor();
       if (!ok) {
-        setState(() => _error = AppStrings.cannotConnect);
+        setState(() => _error = context.l10n.cannotConnect);
         return;
       }
 
+      _releaseLostLinkPause();
+      CameraWifiConnection.galleryReachable();
       if (mounted) {
-        setState(() => _statusMessage = AppStrings.loadingCameraInfo);
+        setState(() => _statusMessage = context.l10n.loadingCameraInfo);
       }
       try {
         final info = await _api.getCameraInfo();
@@ -541,47 +608,53 @@ class _HomeScreenState extends State<HomeScreen>
           if (history.isNotEmpty) {
             final latest = history.first;
             if (latest.cameraName != model) {
-              await ConnectionHistory.save(SavedConnection(
-                ssid: latest.ssid,
-                password: latest.password,
-                security: latest.security,
-                cameraName: model,
-                btName: latest.btName,
-                btPasscode: latest.btPasscode,
-                lastConnected: latest.lastConnected,
-              ));
+              await ConnectionHistory.save(
+                SavedConnection(
+                  ssid: latest.ssid,
+                  password: latest.password,
+                  security: latest.security,
+                  cameraName: model,
+                  btName: latest.btName,
+                  btPasscode: latest.btPasscode,
+                  lastConnected: latest.lastConnected,
+                ),
+              );
             }
           }
         }
       } catch (e) {
-        AppLogger.debug('getCameraInfo failed (non-fatal): $e',
-            name: 'home_screen');
+        AppLogger.debug(
+          'getCameraInfo failed (non-fatal): $e',
+          name: 'home_screen',
+        );
       }
 
       if (mounted) {
-        setState(() => _statusMessage = AppStrings.loadingFileList);
+        setState(() => _statusMessage = context.l10n.loadingFileList);
       }
       final files = await _api.listAllFiles(
         onBatch: (batch) {
           if (!mounted || generation != _loadGeneration) return;
           _pendingBatch.addAll(batch);
-          _batchFlushTimer ??=
-              Timer(const Duration(milliseconds: kBatchFlushMs), () {
-            _batchFlushTimer = null;
-            if (!mounted || generation != _loadGeneration) {
-              _pendingBatch.clear();
-              return;
-            }
-            final toApply = List<CameraFile>.from(_pendingBatch);
-            _pendingBatch.clear();
-            setState(() {
-              _allFiles.addAll(toApply);
-              for (final f in toApply) {
-                _totalBytes += f.size;
+          _batchFlushTimer ??= Timer(
+            const Duration(milliseconds: kBatchFlushMs),
+            () {
+              _batchFlushTimer = null;
+              if (!mounted || generation != _loadGeneration) {
+                _pendingBatch.clear();
+                return;
               }
-              _applyFilter();
-            });
-          });
+              final toApply = List<CameraFile>.from(_pendingBatch);
+              _pendingBatch.clear();
+              setState(() {
+                _allFiles.addAll(toApply);
+                for (final f in toApply) {
+                  _totalBytes += f.size;
+                }
+                _applyFilter();
+              });
+            },
+          );
         },
       );
 
@@ -589,15 +662,39 @@ class _HomeScreenState extends State<HomeScreen>
       _batchFlushTimer?.cancel();
       _batchFlushTimer = null;
       _pendingBatch.clear();
+      final identity = await _verifiedGalleryIdentity();
+      if (!mounted || generation != _loadGeneration) return;
+      _galleryIdentity = identity;
+      _hasCompleteGallery = true;
+      ThumbnailManager.instance.recordDiagnostic('camera list completed files=${files.length}');
+      if (files.isNotEmpty) CameraWifiConnection.galleryReachable();
 
       setState(() {
         _allFiles = files;
         _totalBytes = files.fold<int>(0, (s, f) => s + f.size);
         _applyFilter();
       });
+    } on CameraListException catch (error) {
+      if (!mounted || generation != _loadGeneration) return;
+      _batchFlushTimer?.cancel();
+      _batchFlushTimer = null;
+      _pendingBatch.clear();
+      ThumbnailManager.instance.recordDiagnostic('camera list failed: ${error.reason}');
+      final reachable = await _api.testConnection();
+      if (!mounted || generation != _loadGeneration) return;
+      setState(() {
+        _connected = reachable;
+        _allFiles = [];
+        _filteredFiles = [];
+        _totalBytes = 0;
+        _error = reachable ? context.fileListReadFailed : context.l10n.cannotConnect;
+      });
     } catch (e) {
       if (!mounted || generation != _loadGeneration) return;
-      setState(() => _error = e.toString());
+      setState(() {
+        _connected = false;
+        _error = context.l10n.connectionFailed;
+      });
     } finally {
       if (mounted && generation == _loadGeneration) {
         setState(() => _loading = false);
@@ -672,11 +769,7 @@ class _HomeScreenState extends State<HomeScreen>
     });
 
     if (downloadedPaths.isEmpty) {
-      _showSnack(_localizedText(
-        en: 'No downloaded files in the current view.',
-        ru: 'В текущем списке нет скачанных файлов.',
-        uk: 'У поточному списку немає завантажених файлів.',
-      ));
+      _showSnack(context.l10n.noDownloadedFiles);
     }
   }
 
@@ -705,6 +798,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   Future<void> _ensureAndroidWifiPermission() async {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    await explainPermission(context);
 
     final nearby = await Permission.nearbyWifiDevices.request();
     if (nearby.isGranted) return;
@@ -716,9 +810,11 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   Future<void> _connectFromSaved(SavedConnection conn) async {
+    final reuseGallery = !_connected && _hasCompleteGallery;
     if (_isMobilePlatform()) {
       setState(() {
         _loading = true;
+        _connected = false;
         _error = null;
       });
       try {
@@ -729,42 +825,132 @@ class _HomeScreenState extends State<HomeScreen>
           security: conn.security == 'NONE'
               ? NetworkSecurity.NONE
               : conn.security == 'WEP'
-                  ? NetworkSecurity.WEP
-                  : NetworkSecurity.WPA,
+              ? NetworkSecurity.WEP
+              : NetworkSecurity.WPA,
           joinOnce: false,
           withInternet: false,
         );
         if (connected) {
-          await WiFiForIoTPlugin.forceWifiUsage(true);
-          await ConnectionHistory.save(SavedConnection(
-            ssid: conn.ssid,
-            password: conn.password,
-            security: conn.security,
-            cameraName: conn.cameraName,
-            btName: conn.btName,
-            btPasscode: conn.btPasscode,
-            lastConnected: DateTime.now(),
-          ));
-          if (mounted) unawaited(_loadFiles());
+          await CameraWifiConnection.bindConnected(conn.ssid);
+          await CameraWifiConnection.waitForCamera();
+          await ConnectionHistory.save(
+            SavedConnection(
+              ssid: conn.ssid,
+              password: conn.password,
+              security: conn.security,
+              cameraName: conn.cameraName,
+              btName: conn.btName,
+              btPasscode: conn.btPasscode,
+              lastConnected: DateTime.now(),
+            ),
+          );
+          if (mounted) await _finishConnection(reuseGallery: reuseGallery);
         } else if (mounted) {
           setState(() {
             _loading = false;
-            _error = 'Failed to connect to ${conn.ssid}';
+            _error = context.l10n.connectionFailed;
           });
         }
       } catch (e, st) {
-        AppLogger.warning('connectFromSaved failed',
-            name: 'home_screen', error: e, stackTrace: st);
+        AppLogger.warning(
+          'connectFromSaved failed',
+          name: 'home_screen',
+          error: e,
+          stackTrace: st,
+        );
         if (mounted) {
           setState(() {
             _loading = false;
-            _error = 'Connection error: $e';
+            _error = context.l10n.connectionFailed;
           });
         }
       }
     } else {
       unawaited(_loadFiles());
     }
+  }
+
+  String _networkLabel(BuildContext context, bool forget) {
+    final labels = switch (Localizations.localeOf(context).languageCode) {
+      'ru' => ('Удалить сохранённую сеть камеры?', 'Системные настройки Wi-Fi'),
+      'uk' => ('Видалити збережену мережу камери?', 'Системні налаштування Wi-Fi'),
+      'de' => ('Gespeichertes Kamera-WLAN vergessen?', 'WLAN-Systemeinstellungen'),
+      'fr' => ('Oublier le réseau enregistré ?', 'Paramètres Wi-Fi du système'),
+      'pl' => ('Usunąć zapisaną sieć aparatu?', 'Ustawienia systemowe Wi-Fi'),
+      'cs' => ('Zapomenout uloženou síť fotoaparátu?', 'Systémové nastavení Wi-Fi'),
+      'sk' => ('Zabudnúť uloženú sieť fotoaparátu?', 'Systémové nastavenia Wi-Fi'),
+      'ja' => ('保存したカメラのネットワークを削除しますか？', 'システムの Wi-Fi 設定'),
+      _ => ('Forget saved camera network?', 'System Wi-Fi settings'),
+    };
+    return forget ? labels.$1 : labels.$2;
+  }
+
+  Future<void> _manageSavedNetworks() async {
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, refresh) => AlertDialog(
+          title: Text(context.l10n.savedCameras),
+          content: SizedBox(
+            width: 400,
+            child: FutureBuilder<List<SavedConnection>>(
+              future: ConnectionHistory.load(),
+              builder: (context, snapshot) => SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (snapshot.connectionState == ConnectionState.waiting)
+                      const LinearProgressIndicator(),
+                    for (final conn in snapshot.data ?? <SavedConnection>[])
+                      ListTile(
+                        title: Text(conn.ssid),
+                        subtitle: Text(conn.cameraName),
+                        trailing: IconButton(
+                          tooltip: context.l10n.delete,
+                          icon: const Icon(Icons.delete_outline),
+                          onPressed: () async {
+                            final confirmed = await showDialog<bool>(
+                              context: dialogContext,
+                              builder: (ctx) => AlertDialog(
+                                title: Text(_networkLabel(context, true)),
+                                content: Text(conn.ssid),
+                                actions: [
+                                  TextButton(onPressed: () => Navigator.pop(ctx, false),
+                                      child: Text(context.l10n.cancel)),
+                                  TextButton(onPressed: () => Navigator.pop(ctx, true),
+                                      child: Text(context.l10n.delete)),
+                                ],
+                              ),
+                            );
+                            if (confirmed != true || !dialogContext.mounted) return;
+                            try {
+                              await ConnectionHistory.delete(conn.ssid);
+                              if (dialogContext.mounted) refresh(() {});
+                            } catch (_) {
+                              if (mounted) _showSnack(this.context.l10n.connectionFailed);
+                            }
+                          },
+                        ),
+                      ),
+                    if (defaultTargetPlatform == TargetPlatform.android && !kIsWeb)
+                      OutlinedButton.icon(
+                        onPressed: CameraWifiConnection.openWifiSettings,
+                        icon: const Icon(Icons.settings),
+                        label: Text(_networkLabel(context, false)),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext),
+                child: Text(context.l10n.cancel)),
+          ],
+        ),
+      ),
+    );
+    if (mounted) setState(() {});
   }
 
   void _openDebugInfo() {
@@ -783,54 +969,27 @@ class _HomeScreenState extends State<HomeScreen>
   Future<void> _showAbout() async {
     final installedVersion = await AppUpdateService.getInstalledVersion();
     if (!mounted) return;
-    final disclaimer = AppLocalizations.of(context)?.trademarkDisclaimer ??
+    final disclaimer =
+        AppLocalizations.of(context)?.trademarkDisclaimer ??
         'Olympus and OM System are trademarks of their respective owners. '
             'This is an unofficial app, not affiliated with or endorsed by '
             'OM Digital Solutions.';
-    final changelog = _localizedText(
-      en: '• New graphite camera-shell UI with coral actions, no purple tones\n'
-          '• Compact toolbar, adaptive gallery and restyled dialogs\n'
-          '• Download requests in full-screen preview are queued in FIFO order\n'
-          '• Swiping or leaving preview no longer cancels queued downloads\n'
-          '• Repeated Download taps do not duplicate an in-progress file\n'
-          '• Overall progress shows completed/total, remaining and current file\n'
-          '• Queue progress and failures remain visible in the main gallery\n'
-          '• Failed downloads can be retried without stopping later files\n'
-          '• Android plays one default notification sound when the queue ends\n'
-          '• Progress is per completed file; force-closing the app stops the queue',
-      ru: '• Новый графитовый интерфейс с коралловыми кнопками, без фиолетового\n'
-          '• Компактная панель, адаптивная галерея и новые диалоги\n'
-          '• Загрузки из просмотра идут по очереди, в порядке нажатий\n'
-          '• Перелистывание и выход из просмотра не отменяют очередь\n'
-          '• Повторное нажатие Download не создаёт дубликат задания\n'
-          '• Общий прогресс: скачано/всего, осталось и текущий файл\n'
-          '• Прогресс и ошибки видны также в основной галерее\n'
-          '• Ошибочный файл можно повторить, остальные продолжат скачиваться\n'
-          '• Android подаёт один системный звук после завершения очереди\n'
-          '• Прогресс по файлам; принудительное закрытие прерывает очередь',
-      uk: '• Новий графітовий інтерфейс із кораловими кнопками, без фіолетового\n'
-          '• Компактна панель, адаптивна галерея й оновлені діалоги\n'
-          '• Завантаження з перегляду йдуть у черзі в порядку натискань\n'
-          '• Гортання та вихід із перегляду не скасовують чергу\n'
-          '• Повторне натискання Download не дублює завдання\n'
-          '• Загальний прогрес: завершено/всього, залишилось і поточний файл\n'
-          '• Прогрес і помилки видно також в основній галереї\n'
-          '• Невдалий файл можна повторити, решта завантажуються далі\n'
-          '• Android відтворює один системний звук після завершення черги\n'
-          '• Прогрес за файлами; примусове закриття перериває чергу',
-    );
+    final changelog = context.l10n.aboutChangelog;
     showAboutDialog(
       context: context,
       applicationName: appName,
       applicationVersion: installedVersion.display,
-      applicationIcon:
-          const Icon(Icons.camera_alt, size: 48, color: OlympusPalette.coral),
+      applicationIcon: const Icon(
+        Icons.camera_alt,
+        size: 48,
+        color: OlympusPalette.coral,
+      ),
       children: [
         const SizedBox(height: 8),
-        const Text('WiFi Camera Manager for Olympus/OM System cameras.'),
+        Text(context.l10n.appDescription),
         const SizedBox(height: 16),
         Text(
-          'Changelog v${installedVersion.versionName}:',
+          context.l10n.changelogVersion(installedVersion.versionName),
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
         ),
         const SizedBox(height: 8),
@@ -854,13 +1013,11 @@ class _HomeScreenState extends State<HomeScreen>
         const SizedBox(height: 8),
         TextButton.icon(
           onPressed: () => launchUrl(
-            Uri.parse(
-              'https://dpolarov.github.io/olympus-view-and-delete/privacy.html',
-            ),
+            Uri.parse(privacyPolicyUrl),
             mode: LaunchMode.externalApplication,
           ),
           icon: const Icon(Icons.privacy_tip_outlined, size: 18),
-          label: const Text('Privacy Policy'),
+          label: Text(context.l10n.privacyPolicy),
         ),
         const SizedBox(height: 8),
         TextButton.icon(
@@ -871,7 +1028,7 @@ class _HomeScreenState extends State<HomeScreen>
             });
           },
           icon: const Icon(Icons.bug_report_outlined, size: 18),
-          label: const Text('Debug information'),
+          label: Text(context.l10n.debugInformation),
         ),
         const SizedBox(height: 8),
         const Divider(height: 1),
@@ -886,6 +1043,18 @@ class _HomeScreenState extends State<HomeScreen>
 
   String _localeLabel(Locale? locale) {
     switch (locale?.languageCode) {
+      case 'de':
+        return 'Deutsch';
+      case 'fr':
+        return 'Français';
+      case 'pl':
+        return 'Polski';
+      case 'cs':
+        return 'Čeština';
+      case 'sk':
+        return 'Slovenčina';
+      case 'ja':
+        return '日本語';
       case 'en':
         return 'English';
       case 'ru':
@@ -893,7 +1062,7 @@ class _HomeScreenState extends State<HomeScreen>
       case 'uk':
         return 'Українська';
       default:
-        return 'System';
+        return context.l10n.systemLanguage;
     }
   }
 
@@ -981,7 +1150,7 @@ class _HomeScreenState extends State<HomeScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text(AppStrings.cancel),
+            child: Text(context.l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -1000,7 +1169,7 @@ class _HomeScreenState extends State<HomeScreen>
         .toList();
 
     if (toDownload.isEmpty) {
-      _showSnack(AppStrings.downloadFirst);
+      _showSnack(context.l10n.downloadFirst);
       return;
     }
 
@@ -1008,106 +1177,32 @@ class _HomeScreenState extends State<HomeScreen>
     final sizeStr = CameraFile.formatSize(totalSize);
 
     final confirmed = await _confirm(
-      title: AppStrings.downloadFiles,
-      message:
-          '${AppStrings.downloadFiles} ${toDownload.length} file(s) ($sizeStr)?',
-      confirmLabel: AppStrings.download,
+      title: context.l10n.downloadFiles,
+      message: context.l10n.downloadConfirmCount(
+        toDownload.length.toString(),
+        sizeStr,
+      ),
+      confirmLabel: context.l10n.download,
       confirmColor: kAccentColor,
     );
 
     if (!confirmed || !mounted) return;
 
-    if (BackgroundDownloadService.isSupported) {
-      final background = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          backgroundColor: kBackgroundColor,
-          title: Text(_localizedText(
-            en: 'Download mode',
-            ru: 'Режим скачивания',
-            uk: 'Режим завантаження',
-          )),
-          content: Text(_localizedText(
-            en: 'Background mode keeps downloading if you switch to another app or turn the screen off.',
-            ru: 'Фоновый режим продолжит скачивание, если открыть другое приложение или выключить экран.',
-            uk: 'Фоновий режим продовжить завантаження, якщо відкрити інший застосунок або вимкнути екран.',
-          )),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text(AppStrings.cancel),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(_localizedText(
-                en: 'On screen', ru: 'На экране', uk: 'На екрані')),
-            ),
-            FilledButton.icon(
-              onPressed: () => Navigator.pop(ctx, true),
-              icon: const Icon(Icons.downloading),
-              label: Text(_localizedText(
-                en: 'Background', ru: 'В фоне', uk: 'У фоні')),
-            ),
-          ],
-        ),
-      );
-      if (!mounted || background == null) return;
-      if (background) {
-        await Permission.notification.request();
-        try {
-          await BackgroundDownloadService.start(toDownload);
-        } on PlatformException catch (error) {
-          if (error.code == 'storage_permission_required') {
-            final storage = await Permission.storage.request();
-            if (!storage.isGranted) {
-              if (mounted) _showSnack('Storage permission is required.');
-              return;
-            }
-            await BackgroundDownloadService.start(toDownload);
-          } else {
-            if (mounted) {
-              _showSnack(error.message ?? 'Could not start background download.');
-            }
-            return;
-          }
-        }
+    try {
+      if (BackgroundDownloadService.isSupported) {
+        await BackgroundDownloadService.enqueue(toDownload);
         if (!mounted) return;
-        _exitSelectionMode();
-        _showSnack(_localizedText(
-          en: 'Background download started. Progress is shown in notifications.',
-          ru: 'Фоновое скачивание запущено. Прогресс виден в уведомлении.',
-          uk: 'Фонове завантаження запущено. Прогрес видно у сповіщенні.',
-        ));
         _startBackgroundDownloadMonitor();
-        return;
+      } else {
+        for (final file in toDownload) {
+          PreviewDownloadQueue.instance.enqueue(file);
+        }
       }
-    }
-
-    final saveDirPath = await file_saver.getSaveDirectory();
-    await file_saver.ensureDirectory(saveDirPath);
-    if (!mounted) return;
-
-    final result =
-        await showDialog<({int success, int failed, List<String> savedPaths})>(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => DownloadProgressDialog(
-        api: _api,
-        files: toDownload,
-        saveDirPath: saveDirPath,
-      ),
-    );
-
-    if (!mounted) return;
-    _exitSelectionMode();
-
-    if (result != null) {
-      await _refreshDownloadedHistory();
       if (!mounted) return;
-      _showSnack(
-        'Downloaded: ${result.success}, Failed: ${result.failed}'
-        '${kIsWeb ? '' : '\nSaved to: $saveDirPath'}',
-      );
+      _exitSelectionMode();
+      _showSnack(context.l10n.filesQueued);
+    } catch (error) {
+      if (mounted) _showSnack(context.downloadError(error));
     }
   }
 
@@ -1117,7 +1212,7 @@ class _HomeScreenState extends State<HomeScreen>
         .toList();
 
     if (toDelete.isEmpty) {
-      _showSnack(AppStrings.deleteFirst);
+      _showSnack(context.l10n.deleteFirst);
       return;
     }
 
@@ -1125,29 +1220,40 @@ class _HomeScreenState extends State<HomeScreen>
     final sizeStr = CameraFile.formatSize(totalSize);
 
     final confirmed = await _confirm(
-      title: AppStrings.deleteFiles,
-      message:
-          '${AppStrings.deleteFiles} ${toDelete.length} file(s) ($sizeStr)?\n\nThis cannot be undone!',
-      confirmLabel: AppStrings.delete,
+      title: context.l10n.deleteFiles,
+      message: context.l10n.deleteConfirmCount(
+        toDelete.length.toString(),
+        sizeStr,
+      ),
+      confirmLabel: context.l10n.delete,
       confirmColor: kErrorColor,
     );
 
     if (!confirmed || !mounted) return;
 
+    if (PreviewDownloadQueue.instance.isBusy ||
+        await BackgroundDownloadService.isRunning()) {
+      if (mounted) _showSnack(context.l10n.finishDownloads);
+      return;
+    }
+    if (!mounted) return;
+
     final result = await showDialog<({int success, int failed})>(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => DeleteProgressDialog(
-        api: _api,
-        files: toDelete,
-      ),
+      builder: (ctx) => DeleteProgressDialog(api: _api, files: toDelete),
     );
 
     if (!mounted) return;
     _exitSelectionMode();
 
     if (result != null) {
-      _showSnack('Deleted: ${result.success}, Failed: ${result.failed}');
+      _showSnack(
+        context.l10n.deleteResults(
+          result.success.toString(),
+          result.failed.toString(),
+        ),
+      );
       unawaited(_loadFiles());
     }
   }
@@ -1165,63 +1271,27 @@ class _HomeScreenState extends State<HomeScreen>
     String message;
     IconData icon;
     if (status.isReady) {
-      title = _localizedText(
-        en: 'Update downloaded',
-        ru: 'Обновление скачано',
-        uk: 'Оновлення завантажено',
-      );
-      message = _localizedText(
-        en: 'Olympus View ${status.version} is ready to install.',
-        ru: 'Olympus View ${status.version} готов к установке.',
-        uk: 'Olympus View ${status.version} готовий до встановлення.',
-      );
+      title = context.l10n.updateDownloaded;
+      message = context.l10n.updateReady(status.version.toString());
       icon = Icons.system_update_alt;
     } else if (status.isFailed) {
-      title = _localizedText(
-        en: 'Update download failed',
-        ru: 'Ошибка скачивания обновления',
-        uk: 'Помилка завантаження оновлення',
-      );
-      message = _localizedText(
-        en: 'The APK could not be downloaded. Check the internet connection and retry.',
-        ru: 'Не удалось скачать APK. Проверьте подключение к интернету и повторите.',
-        uk: 'Не вдалося завантажити APK. Перевірте інтернет і повторіть.',
-      );
+      title = context.l10n.updateDownloadFailed;
+      message = context.l10n.apkDownloadFailed;
       icon = Icons.error_outline;
     } else if (status.state == 'paused') {
-      title = _localizedText(
-        en: 'Update paused',
-        ru: 'Обновление приостановлено',
-        uk: 'Оновлення призупинено',
-      );
+      title = context.l10n.updatePaused;
       message = status.reason == 'waiting_for_network'
-          ? _localizedText(
-              en: 'Waiting for internet. Do not connect to the camera Wi-Fi until the APK finishes downloading.',
-              ru: 'Ожидание интернета. Не подключайтесь к Wi‑Fi камеры, пока APK не будет скачан.',
-              uk: 'Очікування інтернету. Не підключайтеся до Wi‑Fi камери, доки APK не завантажиться.',
-            )
-          : _localizedText(
-              en: 'Android paused the download and will retry automatically.',
-              ru: 'Android приостановил скачивание и автоматически попробует снова.',
-              uk: 'Android призупинив завантаження та автоматично спробує знову.',
-            );
+          ? context.l10n.waitingInternet
+          : context.l10n.androidDownloadPaused;
       icon = Icons.wifi_off;
     } else {
-      title = _localizedText(
-        en: 'Downloading update',
-        ru: 'Скачивание обновления',
-        uk: 'Завантаження оновлення',
-      );
-      message = _localizedText(
-        en: 'Keep an internet connection. Camera auto-connect is temporarily disabled.',
-        ru: 'Оставьте подключение к интернету. Автоподключение к камере временно отключено.',
-        uk: 'Залиште підключення до інтернету. Автопідключення до камери тимчасово вимкнено.',
-      );
+      title = context.l10n.downloadingUpdate;
+      message = context.l10n.keepInternet;
       icon = Icons.downloading;
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Olympus View')),
+      appBar: AppBar(title: const Text('Camera WiFi Manager')),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),
@@ -1235,7 +1305,10 @@ class _HomeScreenState extends State<HomeScreen>
                 Text(
                   title,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 Text(message, textAlign: TextAlign.center),
@@ -1246,11 +1319,7 @@ class _HomeScreenState extends State<HomeScreen>
                   Text(
                     status.totalBytes > 0
                         ? '${_formatUpdateBytes(status.downloadedBytes)} / ${_formatUpdateBytes(status.totalBytes)}${percent == null ? '' : '  ($percent%)'}'
-                        : _localizedText(
-                            en: 'Preparing download…',
-                            ru: 'Подготовка скачивания…',
-                            uk: 'Підготовка завантаження…',
-                          ),
+                        : context.l10n.preparingDownload,
                     style: TextStyle(color: Colors.grey[400]),
                   ),
                 ],
@@ -1262,28 +1331,21 @@ class _HomeScreenState extends State<HomeScreen>
                       unawaited(_openDownloadedUpdateInstaller());
                     },
                     icon: const Icon(Icons.install_mobile),
-                    label: Text(_localizedText(
-                      en: 'Install ${status.version}',
-                      ru: 'Установить ${status.version}',
-                      uk: 'Встановити ${status.version}',
-                    )),
+                    label: Text(
+                      context.l10n.installVersion(status.version.toString()),
+                    ),
                   ),
                 if (status.isFailed)
                   FilledButton.icon(
                     onPressed: _retryAppUpdate,
                     icon: const Icon(Icons.refresh),
-                    label: Text(_localizedText(
-                      en: 'Retry', ru: 'Повторить', uk: 'Повторити')),
+                    label: Text(context.l10n.retry),
                   ),
                 if (!status.isReady) ...[
                   const SizedBox(height: 12),
                   TextButton(
                     onPressed: _cancelAppUpdateAndConnect,
-                    child: Text(_localizedText(
-                      en: 'Cancel update and connect to camera',
-                      ru: 'Отменить обновление и подключиться к камере',
-                      uk: 'Скасувати оновлення і підключитися до камери',
-                    )),
+                    child: Text(context.l10n.cancelUpdateConnect),
                   ),
                 ],
               ],
@@ -1311,6 +1373,9 @@ class _HomeScreenState extends State<HomeScreen>
       case 'grid':
         setState(() => _gridView = !_gridView);
         return;
+      case 'saved_networks':
+        unawaited(_manageSavedNetworks());
+        return;
       case 'refresh':
         unawaited(_loadFiles());
         return;
@@ -1325,6 +1390,24 @@ class _HomeScreenState extends State<HomeScreen>
         return;
       case 'lang_system':
         unawaited(widget.localeController.setLocale(null));
+        return;
+      case 'lang_de':
+        unawaited(widget.localeController.setLocale(const Locale('de')));
+        return;
+      case 'lang_fr':
+        unawaited(widget.localeController.setLocale(const Locale('fr')));
+        return;
+      case 'lang_pl':
+        unawaited(widget.localeController.setLocale(const Locale('pl')));
+        return;
+      case 'lang_cs':
+        unawaited(widget.localeController.setLocale(const Locale('cs')));
+        return;
+      case 'lang_sk':
+        unawaited(widget.localeController.setLocale(const Locale('sk')));
+        return;
+      case 'lang_ja':
+        unawaited(widget.localeController.setLocale(const Locale('ja')));
         return;
       case 'lang_en':
         unawaited(widget.localeController.setLocale(const Locale('en')));
@@ -1344,47 +1427,29 @@ class _HomeScreenState extends State<HomeScreen>
   List<PopupMenuEntry<String>> _toolbarMenuItems() {
     if (_selectionMode) {
       return [
-        PopupMenuItem(
-          value: 'select_all',
-          child: Text(_localizedText(
-            en: 'Select all', ru: 'Выделить всё', uk: 'Вибрати все')),
-        ),
+        PopupMenuItem(value: 'select_all', child: Text(context.l10n.selectAll)),
         PopupMenuItem(
           value: 'deselect_all',
-          child: Text(_localizedText(
-            en: 'Deselect all', ru: 'Снять выделение', uk: 'Зняти вибір')),
+          child: Text(context.l10n.deselectAll),
         ),
         PopupMenuItem(
           value: 'select_downloaded',
-          child: Text(_localizedText(
-            en: 'Select downloaded',
-            ru: 'Выделить скачанные',
-            uk: 'Вибрати завантажені')),
+          child: Text(context.l10n.selectDownloaded),
         ),
         PopupMenuItem(
           value: 'select_dates',
-          child: Text(_localizedText(
-            en: 'Select by dates',
-            ru: 'Выделить по датам',
-            uk: 'Вибрати за датами')),
+          child: Text(context.l10n.selectByDates),
         ),
       ];
     }
 
-    final currentLocale = widget.localeController.value?.languageCode;
     return [
       PopupMenuItem(
         value: 'grid',
-        child: Text(_gridView
-            ? _localizedText(en: 'List view', ru: 'Список', uk: 'Список')
-            : _localizedText(en: 'Grid view', ru: 'Сетка', uk: 'Сітка')),
+        child: Text(_gridView ? context.l10n.listView : context.l10n.gridView),
       ),
-      PopupMenuItem(
-        value: 'refresh',
-        child: Text(_localizedText(
-          en: 'Refresh gallery', ru: 'Обновить галерею',
-          uk: 'Оновити галерею')),
-      ),
+      PopupMenuItem(value: 'refresh', child: Text(context.l10n.refreshGallery)),
+      PopupMenuItem(value: 'saved_networks', child: Text(context.l10n.savedCameras)),
       const PopupMenuDivider(),
       CheckedPopupMenuItem(
         value: 'filter_jpg',
@@ -1402,23 +1467,26 @@ class _HomeScreenState extends State<HomeScreen>
         child: Text(_fileTypeFilterLabel(FileTypeFilter.both)),
       ),
       const PopupMenuDivider(),
+      ..._languageMenuItems(),
+      const PopupMenuDivider(),
+      PopupMenuItem(value: 'about', child: Text(context.l10n.aboutApp)),
+    ];
+  }
+
+  List<PopupMenuEntry<String>> _languageMenuItems() {
+    final currentLocale = widget.localeController.value?.languageCode;
+    return [
       CheckedPopupMenuItem(
         value: 'lang_system',
         checked: currentLocale == null,
         child: Text(_localeLabel(null)),
       ),
-      ...L10n.all.map((locale) => CheckedPopupMenuItem<String>(
-        value: 'lang_${locale.languageCode}',
-        checked: currentLocale == locale.languageCode,
-        child: Text(_localeLabel(locale)),
-      )),
-      const PopupMenuDivider(),
-      PopupMenuItem(
-        value: 'about',
-        child: Text(_localizedText(
-          en: 'About Olympus View',
-          ru: 'О программе',
-          uk: 'Про застосунок')),
+      ...L10n.all.map(
+        (locale) => CheckedPopupMenuItem<String>(
+          value: 'lang_${locale.languageCode}',
+          checked: currentLocale == locale.languageCode,
+          child: Text(_localeLabel(locale)),
+        ),
       ),
     ];
   }
@@ -1441,7 +1509,7 @@ class _HomeScreenState extends State<HomeScreen>
               Text(
                 _statusMessage.isNotEmpty
                     ? _statusMessage
-                    : AppStrings.connectingTo,
+                    : context.l10n.connecting,
                 style: TextStyle(color: Colors.grey[500]),
               ),
             ],
@@ -1452,7 +1520,24 @@ class _HomeScreenState extends State<HomeScreen>
 
     if (_error != null && _allFiles.isEmpty) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Olympus View')),
+        appBar: AppBar(
+          title: const Text('Camera WiFi Manager'),
+          actions: [
+            PopupMenuButton<String>(
+              tooltip: context.l10n.moreActions,
+              onSelected: _onToolbarAction,
+              itemBuilder: (_) => [
+                ..._languageMenuItems(),
+                const PopupMenuDivider(),
+                PopupMenuItem(
+                  value: 'about',
+                  child: Text(context.l10n.aboutApp),
+                ),
+              ],
+            ),
+          ],
+        ),
+        bottomNavigationBar: const SafeArea(child: PreviewDownloadProgress()),
         body: LayoutBuilder(
           builder: (context, constraints) => SingleChildScrollView(
             child: ConstrainedBox(
@@ -1466,11 +1551,14 @@ class _HomeScreenState extends State<HomeScreen>
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    const Icon(Icons.photo_camera_outlined,
-                        size: 64, color: OlympusPalette.secondaryText),
+                    const Icon(
+                      Icons.photo_camera_outlined,
+                      size: 64,
+                      color: OlympusPalette.secondaryText,
+                    ),
                     const SizedBox(height: 16),
                     Text(
-                      _error!,
+                      _error ?? context.l10n.cannotConnect,
                       textAlign: TextAlign.center,
                       style: const TextStyle(fontSize: 16),
                     ),
@@ -1488,8 +1576,8 @@ class _HomeScreenState extends State<HomeScreen>
                           ),
                           label: Text(
                             _isMobilePlatform()
-                                ? AppStrings.scanQr
-                                : AppStrings.connectWifi,
+                                ? context.l10n.scanQr
+                                : context.l10n.connectWifi,
                             style: const TextStyle(
                               color: OlympusPalette.onCoral,
                               fontSize: 16,
@@ -1509,12 +1597,27 @@ class _HomeScreenState extends State<HomeScreen>
                       child: OutlinedButton.icon(
                         onPressed: _initLoad,
                         icon: const Icon(Icons.refresh),
-                        label: const Text(AppStrings.retryConnection),
+                        label: Text(context.l10n.retryConnection),
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           side: BorderSide(color: Colors.grey[600]!),
                         ),
                       ),
+                    ),
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: () => Navigator.of(context).push<void>(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const DemoGalleryScreen(),
+                        ),
+                      ),
+                      icon: const Icon(Icons.photo_library_outlined),
+                      label: Text(context.l10n.tryDemo),
+                    ),
+                    TextButton.icon(
+                      onPressed: _manageSavedNetworks,
+                      icon: const Icon(Icons.settings),
+                      label: Text(context.l10n.savedCameras),
                     ),
                     FutureBuilder<List<SavedConnection>>(
                       future: ConnectionHistory.load(),
@@ -1528,15 +1631,18 @@ class _HomeScreenState extends State<HomeScreen>
                             const SizedBox(height: 32),
                             const Divider(color: kBorderColor),
                             const SizedBox(height: 16),
-                            const Row(
+                            Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(Icons.history,
-                                    color: kPrimaryColor, size: 18),
-                                SizedBox(width: 8),
+                                const Icon(
+                                  Icons.history,
+                                  color: kPrimaryColor,
+                                  size: 18,
+                                ),
+                                const SizedBox(width: 8),
                                 Text(
-                                  AppStrings.savedCameras,
-                                  style: TextStyle(
+                                  context.l10n.savedCameras,
+                                  style: const TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -1544,55 +1650,62 @@ class _HomeScreenState extends State<HomeScreen>
                               ],
                             ),
                             const SizedBox(height: 12),
-                            ...connections.map((conn) => GestureDetector(
-                                  onTap: () => _connectFromSaved(conn),
-                                  child: Container(
-                                    width: double.infinity,
-                                    margin: const EdgeInsets.only(bottom: 8),
-                                    padding: const EdgeInsets.all(14),
-                                    decoration: BoxDecoration(
-                                      color: kBackgroundColor,
-                                      borderRadius: BorderRadius.circular(10),
-                                      border: Border.all(color: kBorderColor),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        const Icon(Icons.wifi,
-                                            color: kAccentColor, size: 22),
-                                        const SizedBox(width: 14),
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                conn.cameraName.isNotEmpty
-                                                    ? conn.cameraName
-                                                    : conn.ssid,
-                                                style: const TextStyle(
-                                                  fontSize: 15,
-                                                  fontWeight: FontWeight.w500,
-                                                ),
-                                              ),
-                                              const SizedBox(height: 2),
-                                              Text(
-                                                conn.cameraName.isNotEmpty
-                                                    ? '${conn.ssid} · ${conn.lastConnectedStr}'
-                                                    : conn.lastConnectedStr,
-                                                style: TextStyle(
-                                                  fontSize: 12,
-                                                  color: Colors.grey[500],
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        Icon(Icons.chevron_right,
-                                            color: Colors.grey[600]),
-                                      ],
-                                    ),
+                            ...connections.map(
+                              (conn) => GestureDetector(
+                                onTap: () => _connectFromSaved(conn),
+                                child: Container(
+                                  width: double.infinity,
+                                  margin: const EdgeInsets.only(bottom: 8),
+                                  padding: const EdgeInsets.all(14),
+                                  decoration: BoxDecoration(
+                                    color: kBackgroundColor,
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(color: kBorderColor),
                                   ),
-                                )),
+                                  child: Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.wifi,
+                                        color: kAccentColor,
+                                        size: 22,
+                                      ),
+                                      const SizedBox(width: 14),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              conn.cameraName.isNotEmpty
+                                                  ? conn.cameraName
+                                                  : conn.ssid,
+                                              style: const TextStyle(
+                                                fontSize: 15,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 2),
+                                            Text(
+                                              conn.cameraName.isNotEmpty
+                                                  ? '${conn.ssid} · ${conn.lastConnectedStr}'
+                                                  : conn.lastConnectedStr,
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color: Colors.grey[500],
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      Icon(
+                                        Icons.chevron_right,
+                                        color: Colors.grey[600],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
                           ],
                         );
                       },
@@ -1609,32 +1722,28 @@ class _HomeScreenState extends State<HomeScreen>
     final hasFilter =
         _filterDate != null || _filterFrom != null || _filterTo != null;
     final filterLabel = _filterDate != null
-        ? 'Date: $_filterDate'
+        ? "${context.l10n.filterByDate}: $_filterDate"
         : (_filterFrom != null && _filterTo != null)
-            ? '${_filterFrom!.toString().substring(0, 10)} — ${_filterTo!.toString().substring(0, 10)}'
-            : _filterFrom != null
-                ? 'From: ${_filterFrom!.toString().substring(0, 10)}'
-                : 'Filter by date';
+        ? '${_filterFrom!.toString().substring(0, 10)} — ${_filterTo!.toString().substring(0, 10)}'
+        : _filterFrom != null
+        ? "${context.l10n.from}: ${_filterFrom?.toString().substring(0, 10)}"
+        : context.l10n.filterByDate;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(
           _selectionMode
-              ? _localizedText(
-                  en: '${_selectedPaths.length} selected',
-                  ru: 'Выбрано: ${_selectedPaths.length}',
-                  uk: 'Вибрано: ${_selectedPaths.length}')
-              : (_cameraModel.isNotEmpty ? _cameraModel : 'Olympus View'),
+              ? context.l10n.selectedCount(_selectedPaths.length.toString())
+              : (_cameraModel.isNotEmpty
+                    ? _cameraModel
+                    : 'Camera WiFi Manager'),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
         leading: _selectionMode
             ? IconButton(
                 icon: const Icon(Icons.close),
-                tooltip: _localizedText(
-                  en: 'Cancel selection',
-                  ru: 'Отменить выделение',
-                  uk: 'Скасувати вибір'),
+                tooltip: context.l10n.cancelSelection,
                 onPressed: _exitSelectionMode,
               )
             : null,
@@ -1642,35 +1751,26 @@ class _HomeScreenState extends State<HomeScreen>
           if (_selectionMode) ...[
             IconButton(
               icon: const Icon(Icons.download_rounded),
-              tooltip: _localizedText(
-                en: 'Download selected',
-                ru: 'Скачать выбранные',
-                uk: 'Завантажити вибрані'),
+              tooltip: context.l10n.downloadSelected,
               onPressed: _handleDownload,
             ),
             IconButton(
-              icon: const Icon(Icons.delete_outline_rounded,
-                  color: OlympusPalette.danger),
-              tooltip: _localizedText(
-                en: 'Delete selected',
-                ru: 'Удалить выбранные',
-                uk: 'Видалити вибрані'),
+              icon: const Icon(
+                Icons.delete_outline_rounded,
+                color: OlympusPalette.danger,
+              ),
+              tooltip: context.l10n.deleteSelected,
               onPressed: _handleDelete,
             ),
           ] else
             IconButton(
               icon: const Icon(Icons.qr_code_scanner_rounded),
-              tooltip: _localizedText(
-                en: 'Connect to camera',
-                ru: 'Подключиться к камере',
-                uk: 'Підключитися до камери'),
+              tooltip: context.l10n.connectCamera,
               onPressed: kIsWeb ? null : _openQrScanner,
             ),
           PopupMenuButton<String>(
             icon: const Icon(Icons.more_vert_rounded),
-            tooltip: _localizedText(
-              en: 'More actions', ru: 'Другие действия',
-              uk: 'Інші дії'),
+            tooltip: context.l10n.moreActions,
             onSelected: _onToolbarAction,
             itemBuilder: (_) => _toolbarMenuItems(),
           ),
@@ -1705,31 +1805,36 @@ class _HomeScreenState extends State<HomeScreen>
                     const SizedBox(width: 10),
                     Text(
                       _connected
-                          ? _localizedText(
-                              en: 'Connected', ru: 'Подключено',
-                              uk: 'Підключено')
-                          : _localizedText(
-                              en: 'Disconnected', ru: 'Нет связи',
-                              uk: 'Немає звʼязку'),
+                          ? context.l10n.connected
+                          : context.l10n.disconnected,
                       style: const TextStyle(
                         color: OlympusPalette.secondaryText,
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
+                    if (!_connected) ...[
+                      const SizedBox(width: 8),
+                      TextButton(
+                        onPressed: _loading ? null : _initLoad,
+                        child: Text(context.l10n.retry),
+                      ),
+                    ],
                     if (_allFiles.isNotEmpty) ...[
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           _loading
                               ? '· ${_allFiles.length} …'
-                              : '· ${_filteredFiles.length} files · '
-                                  '${CameraFile.formatSize(_totalBytes)}',
+                              : '· ${_filteredFiles.length} ${context.l10n.files} · '
+                                    '${CameraFile.formatSize(_totalBytes)}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.end,
                           style: const TextStyle(
-                            color: OlympusPalette.mutedText, fontSize: 12),
+                            color: OlympusPalette.mutedText,
+                            fontSize: 12,
+                          ),
                         ),
                       ),
                     ] else
@@ -1750,8 +1855,10 @@ class _HomeScreenState extends State<HomeScreen>
                     Expanded(
                       child: OutlinedButton.icon(
                         icon: const Icon(Icons.calendar_month, size: 16),
-                        label: Text(filterLabel,
-                            style: const TextStyle(fontSize: 13)),
+                        label: Text(
+                          filterLabel,
+                          style: const TextStyle(fontSize: 13),
+                        ),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: hasFilter
                               ? OlympusPalette.coral
@@ -1790,12 +1897,14 @@ class _HomeScreenState extends State<HomeScreen>
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text('No files found',
-                            style: TextStyle(color: Colors.grey[500])),
+                        Text(
+                          context.l10n.noFilesFound,
+                          style: TextStyle(color: Colors.grey[500]),
+                        ),
                         if (hasFilter)
                           TextButton(
                             onPressed: _clearFilter,
-                            child: const Text('Clear filters'),
+                            child: Text(context.l10n.clearFilters),
                           ),
                       ],
                     ),
@@ -1841,8 +1950,7 @@ class _HomeScreenState extends State<HomeScreen>
                 decoration: const BoxDecoration(
                   color: OlympusPalette.surface,
                   border: Border(
-                    top: BorderSide(
-                      color: OlympusPalette.border, width: 0.6),
+                    top: BorderSide(color: OlympusPalette.border, width: 0.6),
                   ),
                 ),
                 child: Row(
@@ -1857,11 +1965,7 @@ class _HomeScreenState extends State<HomeScreen>
                         },
                         icon: const Icon(Icons.checklist_rounded, size: 19),
                         label: Text(
-                          _localizedText(
-                            en: 'Select files',
-                            ru: 'Выбрать файлы',
-                            uk: 'Вибрати файли',
-                          ),
+                          context.l10n.selectFiles,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -1876,11 +1980,7 @@ class _HomeScreenState extends State<HomeScreen>
                         },
                         icon: const Icon(Icons.select_all_rounded, size: 19),
                         label: Text(
-                          _localizedText(
-                            en: 'Select all',
-                            ru: 'Выбрать всё',
-                            uk: 'Вибрати все',
-                          ),
+                          context.l10n.selectAll,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),

@@ -117,6 +117,100 @@ void main() {
     expect(manager.memCacheBytes, 0);
   });
 
+  test('diagnostics distinguish paused queue and successful HTTP without filenames', () async {
+    final (client, _) = _countingJpegClient();
+    final isolated = ThumbnailManager.forTesting(client: client);
+    isolated.pauseNetwork(reason: 'test');
+    final result = isolated.load('http://192.168.0.10/get_thumbnail.cgi?DIR=/DCIM/PRIVATE.JPG', 0);
+    expect(isolated.diagnostics['Pause count'], '1');
+    expect(isolated.diagnostics['Queued requests'], '1');
+    expect(isolated.diagnostics['HTTP attempts'], '0');
+    isolated.resumeNetwork(reason: 'test');
+    expect(await result, isNotNull);
+    expect(isolated.diagnostics['HTTP JPEG accepted'], '1');
+    expect(isolated.diagnostics.values.join(' '), isNot(contains('PRIVATE.JPG')));
+  });
+
+  test('large preview HTTP failure releases the slot after one attempt', () async {
+    var calls = 0;
+    final client = MockClient((_) async {
+      calls++;
+      return http.Response('camera error', 520);
+    });
+    final isolated = ThumbnailManager.forTesting(client: client);
+    final result = await isolated.load(
+      'http://192.168.0.10/get_screennail.cgi?DIR=/DCIM/A.JPG', 0,
+    );
+    expect(result, isNull);
+    expect(calls, 1);
+    expect(isolated.diagnostics['Active requests'], '0');
+  });
+
+  test('live tile survives a stale visible range after reconnect', () async {
+    final (client, urls) = _countingJpegClient();
+    final isolated = ThumbnailManager.forTesting(client: client);
+    isolated.updateVisibleRange(1000, 1020);
+    const url = 'http://192.168.0.10/get_thumbnail.cgi?DIR=/DCIM/LIVE.JPG';
+    expect(await isolated.load(url, 0, isNeeded: () => true), isNotNull);
+    expect(urls, [url]);
+  });
+
+  test('disposed queued tile is skipped, a new consumer keeps shared work', () async {
+    final (client, urls) = _countingJpegClient();
+    final isolated = ThumbnailManager.forTesting(client: client);
+    isolated.pauseNetwork();
+    const dropped = 'http://192.168.0.10/get_thumbnail.cgi?DIR=/DCIM/DROP.JPG';
+    const shared = 'http://192.168.0.10/get_thumbnail.cgi?DIR=/DCIM/KEEP.JPG';
+    final abandoned = isolated.load(dropped, 0, isNeeded: () => false);
+    final old = isolated.load(shared, 1, isNeeded: () => false);
+    final current = isolated.load(shared, 2, isNeeded: () => true);
+    isolated.resumeNetwork();
+    expect(await abandoned, isNull);
+    expect(await old, isNotNull);
+    expect(await current, isNotNull);
+    expect(urls, [shared]);
+  });
+
+  group('JPG grid fallback', () {
+    const primary = 'http://192.168.0.10/get_screennail.cgi?DIR=/DCIM/A.JPG';
+    const fallback = 'http://192.168.0.10/get_thumbnail.cgi?DIR=/DCIM/A.JPG';
+
+    for (final status in [520, 200]) {
+      test('fallback after primary HTTP $status with invalid body', () async {
+        final urls = <String>[];
+        final manager = ThumbnailManager.forTesting(client: MockClient((req) async {
+          urls.add(req.url.toString());
+          return req.url.toString() == primary
+              ? http.Response('camera error', status)
+              : http.Response.bytes(_validJpeg(), 200);
+        }));
+        expect(await manager.loadWithFallback(primary, fallback, 0), equals(_validJpeg()));
+        expect(urls, [primary, fallback]);
+        expect(manager.diagnostics['Active requests'], '0');
+        expect(manager.diagnostics['Queued requests'], '0');
+      });
+    }
+
+    test('successful primary does not request fallback', () async {
+      final (client, urls) = _countingJpegClient();
+      final manager = ThumbnailManager.forTesting(client: client);
+      expect(await manager.loadWithFallback(primary, fallback, 0), isNotNull);
+      expect(urls, [primary]);
+    });
+
+    test('failure of both endpoints is bounded and frees queue slots', () async {
+      final urls = <String>[];
+      final manager = ThumbnailManager.forTesting(client: MockClient((req) async {
+        urls.add(req.url.toString());
+        return http.Response('error', 520);
+      }));
+      expect(await manager.loadWithFallback(primary, fallback, 0), isNull);
+      expect(urls, [primary, fallback, fallback, fallback]);
+      expect(manager.diagnostics['Active requests'], '0');
+      expect(manager.diagnostics['Queued requests'], '0');
+    });
+  });
+
   group('disk-check vs queue race', () {
     const url = 'http://192.168.0.10/get_thumbnail.cgi?DIR=/DCIM/A.JPG';
     const imagePath = '/DCIM/A.JPG|100|0|0';

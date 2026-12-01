@@ -7,39 +7,81 @@ import 'package:olympus_tg6_manager/services/camera_api.dart';
 
 CameraApi _apiReturning(
   FutureOr<http.Response> Function(http.Request request) handler,
-) =>
-    CameraApi(client: MockClient((req) async => handler(req)));
+) => CameraApi(client: MockClient((req) async => handler(req)));
 
 CameraFile _file(String name) => CameraFile(
-      directory: '/DCIM/100OLYMP',
-      filename: name,
-      size: 100,
-      attributes: 0,
-      dateRaw: 0,
-      timeRaw: 0,
-      date: DateTime(2024, 1, 1),
-    );
+  directory: '/DCIM/100OLYMP',
+  filename: name,
+  size: 100,
+  attributes: 0,
+  dateRaw: 0,
+  timeRaw: 0,
+  date: DateTime(2024, 1, 1),
+);
 
 void main() {
+  test('connection probe requires HTTP 200 and camera model XML', () async {
+    for (final status in [403, 404, 520]) {
+      final api = _apiReturning((_) => http.Response('<model>OM-1</model>', status));
+      expect(await api.testConnection(), isFalse);
+      api.dispose();
+    }
+    final invalid = _apiReturning((_) => http.Response('<html>Login</html>', 200));
+    expect(await invalid.testConnection(), isFalse);
+    invalid.dispose();
+    final valid = _apiReturning((_) => http.Response('<caminfo><model>OM-1</model></caminfo>', 200));
+    expect(await valid.testConnection(), isTrue);
+    valid.dispose();
+  });
+
+  test('listAllFiles retries a temporarily unavailable camera directory after wake', () async {
+    var attempts = 0;
+    final batches = <CameraFile>[];
+    final api = _apiReturning((request) {
+      if (request.url.path == '/switch_cammode.cgi') {
+        return http.Response('', 200);
+      }
+      attempts++;
+      return attempts == 1
+          ? http.Response('Camera busy', 520)
+          : http.Response(
+              'VER_100\n/DCIM/100OLYMP,QA.JPG,100,0,22735,29642',
+              200,
+            );
+    });
+    final files = await api.listAllFiles(onBatch: batches.addAll);
+    expect(attempts, 2);
+    expect(files.single.filename, 'QA.JPG');
+    expect(batches, hasLength(1));
+    api.dispose();
+  });
   group('CameraApi.listImages — network errors', () {
-    test('404 yields an empty list (treated as empty directory)', () async {
-      final api = _apiReturning((_) => http.Response('', 404));
-      expect(await api.listImages('/DCIM'), isEmpty);
+    test('non-200 responses are not empty directories', () async {
+      for (final status in [404, 403, 520]) {
+        final api = _apiReturning((_) => http.Response('', status));
+        await expectLater(api.listImages('/DCIM'), throwsA(isA<CameraListException>()));
+        api.dispose();
+      }
     });
 
-    test('request exception is swallowed and yields empty list', () async {
+    test('transport failures propagate as list errors', () async {
       final api = _apiReturning((_) => throw const SocketExceptionLike());
-      expect(await api.listImages('/DCIM'), isEmpty);
+      await expectLater(api.listImages('/DCIM'), throwsA(isA<CameraListException>()));
+      api.dispose();
     });
 
-    test('timeout yields empty list', () async {
-      final api = CameraApi(
-        client: MockClient((_) async {
-          await Future<void>.delayed(const Duration(seconds: 30));
-          return http.Response('', 200);
-        }),
-      );
+    test('invalid HTTP 200 response is not an empty directory', () async {
+      for (final body in ['', '<html>Camera error</html>']) {
+        final api = _apiReturning((_) => http.Response(body, 200));
+        await expectLater(api.listImages('/DCIM'), throwsA(isA<CameraListException>()));
+        api.dispose();
+      }
+    });
+
+    test('valid header-only response represents an empty directory', () async {
+      final api = _apiReturning((_) => http.Response('VER_100', 200));
       expect(await api.listImages('/DCIM'), isEmpty);
+      api.dispose();
     });
   });
 
@@ -99,9 +141,11 @@ void main() {
         }
         return http.Response('OK', 200);
       });
-      final result = await api.deleteFiles(
-        [_file('P1.JPG'), _file('P2.JPG'), _file('P3.JPG')],
-      );
+      final result = await api.deleteFiles([
+        _file('P1.JPG'),
+        _file('P2.JPG'),
+        _file('P3.JPG'),
+      ]);
       expect(result.success, 2);
       expect(result.failed, 1);
     });

@@ -19,7 +19,11 @@ Do not use the old debug certificate for either role. Do not commit either priva
 
 Google recommends keeping the upload key separate from the app-signing key. The upload key can be reset through Play if it is lost or compromised; the app-signing identity is the durable identity users' Android devices trust for updates.
 
-## 1. Generate both permanent keys locally
+## 1. Preserve existing permanent keys
+
+Both permanent keys already exist for this project. Verify their certificate fingerprints against the latest published APK and the pinned GitHub Actions fingerprints before enrollment. Do not generate replacement keys. The following generation instructions apply only to a new, unsigned project identity.
+
+### Historical first-time key setup
 
 From PowerShell at the repository root:
 
@@ -74,9 +78,10 @@ The project currently uses:
 
 ```text
 targetSdk 36
-compileSdk 36
-AGP 8.10.1
-Gradle 8.11.1
+compileSdk 37
+AGP 9.1.1
+Gradle 9.3.1
+Kotlin 2.4.20
 JDK 17
 NDK 28.2.13676358
 ```
@@ -133,16 +138,18 @@ Review these in Play Console -> Policy and programs -> App content:
 
 - Privacy Policy: provide the URL above.
 - Ads: Olympus View contains no advertising SDK; answer according to the shipped build.
-- App access: no account/login is required.
+- App access: no account/login is required, but a compatible physical camera and its Wi-Fi are needed for core transfer flows. Explain this to reviewers, provide clear connection instructions and a real-device demonstration; do not claim the full app is accessible without hardware.
 - Target audience: choose the age groups the app is actually intended for. Do not select child age groups unless the app is intentionally designed for children and you are prepared to meet Families requirements.
 - Content rating: complete the IARC questionnaire accurately.
 - Data Safety: complete it using the ML Kit notes above and the behavior of all dependencies in the final AAB.
+- Foreground service: declare `connectedDevice` for user-initiated camera Wi-Fi transfers, explain why interruption is undesirable, and provide a demonstration video showing start, notification/progress and completion. Verify that users can stop the transfer. See https://support.google.com/googleplay/android-developer/answer/13392821.
+- Personal accounts created after 2023-11-13: run a closed test with at least 12 continuously opted-in testers for 14 days before applying for production access. See https://support.google.com/googleplay/android-developer/answer/14151465.
 
 ## 8. Store listing materials
 
 Prepare before production review:
 
-- app name: `Olympus View`;
+- app name: `Camera WiFi Manager` (formerly Olympus View);
 - short description;
 - full description;
 - 512x512 Play Store icon;
@@ -167,12 +174,16 @@ Every AAB uploaded to the same Play application must use a version code larger t
 Before the first Play production candidate, bump the version intentionally, for example:
 
 ```text
-version: 1.4.0+6
+version: 1.4.0+24
 ```
 
-Do not reuse a Play version code after it has been uploaded.
+Do not reuse a Play version code after it has been uploaded. Keep GitHub and Play on a shared monotonically increasing versionCode sequence; 24 is a candidate only if no higher code has been used. Synchronize all release records per AGENTS.md before tagging.
 
 ## 10. First Play Console upload
+
+The app is free, without advertising or subscriptions. The owner has a new personal Play developer account; plan closed testing before production access.
+
+The selected update model is store-managed updates for Play installs, and GitHub APK self-updates only for the GitHub flavor. No Play in-app update SDK is required. Do not enable external APK installation in the Play flavor.
 
 For a new Play application:
 

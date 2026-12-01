@@ -1,17 +1,19 @@
-# Olympus View — WiFi File Manager for Olympus & OM System Cameras
+# Camera WiFi Manager — WiFi File Manager for Olympus & OM System Cameras
 
-> Manage, download, and delete photos on Olympus and OM System cameras over the camera's local WiFi network. Olympus View is an unofficial cross-platform alternative to OI.Share for Android, Windows, macOS, and Web.
+Formerly known as Olympus View. Existing package identity and download folder are unchanged.
 
-**Next Android release (prepared):** v1.3.14+23 — November 3, 2026  
+> Manage, download, and delete photos on Olympus and OM System cameras over the camera's local WiFi network. Camera WiFi Manager is an unofficial cross-platform alternative to OI.Share for Android, Windows, macOS, and Web.
+
+**Next Android release (prepared):** v1.4.0+24 — December 1, 2026  
 **Source:** https://github.com/dpolarov/olympus-view-and-delete  
 **Latest release:** https://github.com/dpolarov/olympus-view-and-delete/releases/latest  
 **Android APK:** https://github.com/dpolarov/olympus-view-and-delete/releases/latest/download/OlympusView-Android.apk
 
-Olympus View is not affiliated with, endorsed by, or sponsored by OM Digital Solutions, Olympus Corporation, or OM System.
+Camera WiFi Manager is not affiliated with, endorsed by, or sponsored by OM Digital Solutions, Olympus Corporation, or OM System.
 
-## Why Olympus View instead of OI.Share?
+## Why Camera WiFi Manager instead of OI.Share?
 
-Olympus View focuses on camera file management:
+Camera WiFi Manager focuses on camera file management:
 
 - Delete files directly from a compatible camera over WiFi.
 - Select and download groups of files instead of transferring them one by one.
@@ -46,11 +48,11 @@ The implementation communicates with cameras using the Olympus OPC communication
 
 ### QR-code connection
 
-On Android, scan the QR code displayed by the camera. Olympus View decodes Olympus/OM System OIS1 and OIS3 QR formats and extracts the camera WiFi connection information.
+On Android, scan the QR code displayed by the camera. Camera WiFi Manager decodes Olympus/OM System OIS1 and OIS3 QR formats and extracts the camera WiFi connection information.
 
 ### Browse photos and videos
 
-Load the camera's file list with previews and browse in grid or list form. The app traverses camera folders and supports date filtering. Large still-image grid tiles request a camera-supported 1024 px resized preview; movie grid tiles prefer the camera's `get_screennail.cgi` JPEG first-frame preview. The small thumbnail endpoint remains available as a fallback. Full-screen viewing prefers the camera's screennail preview and falls back to a 1920 px resize request. MOV, MP4, M4V, AVI, MTS and M2TS files remain visible independently of the RAW/JPG still-photo filter.
+Load the camera's file list with previews and browse in grid or list form. The app traverses camera folders and supports date filtering. Large grid tiles prefer the camera's `get_screennail.cgi` JPEG preview (first frame for movies). The small thumbnail endpoint remains available as a fallback. Full-screen viewing prefers the camera's screennail preview and falls back to a 1920 px resize request. MOV, MP4, M4V, AVI, MTS and M2TS files remain visible independently of the RAW/JPG still-photo filter.
 
 ### Delete files from the camera
 
@@ -62,7 +64,7 @@ Select a file and use date-based selection to select files from the same date in
 
 ### RAW / JPG file-type filter
 
-Choose **RAW only**, **JPG only**, or **RAW + JPG**. RAW includes ORF, DNG and generic RAW files; JPG includes JPG and JPEG. The selected mode is saved and restored the next time Olympus View starts. Video files are not hidden by this still-photo filter.
+Choose **RAW only**, **JPG only**, or **RAW + JPG**. RAW includes ORF, DNG and generic RAW files; JPG includes JPG and JPEG. The selected mode is saved and restored the next time Camera WiFi Manager starts. Video files are not hidden by this still-photo filter.
 
 ### Download files
 
@@ -70,7 +72,7 @@ Download selected photos and videos with progress information. On Android, downl
 
 ### Background download on Android
 
-Android transfers can continue while Olympus View is minimized or the screen is off. System notifications report progress and completion. Download history is committed before the background worker finishes, and the app performs a final history refresh so the last successful file receives its persistent green marker too.
+Android transfers can continue while Camera WiFi Manager is minimized or the screen is off. System notifications report progress and completion. Download history is committed before the background worker finishes, and the app performs a final history refresh so the last successful file receives its persistent green marker too.
 
 ### Persistent downloaded markers and preview cache
 
@@ -85,13 +87,13 @@ The Google Play flavor disables external APK self-install/update behavior.
 ## How to use
 
 1. Enable WiFi on the Olympus / OM System camera.
-2. Android: open Olympus View and scan the QR code displayed by the camera.
-3. Windows/macOS/Web: connect the computer to the camera's WiFi network and open Olympus View.
+2. Android: open Camera WiFi Manager and scan the QR code displayed by the camera.
+3. Windows/macOS/Web: connect the computer to the camera's WiFi network and open Camera WiFi Manager.
 4. Wait for the file list and previews to load.
 5. Long-press a file to enter file-selection mode.
 6. Use selection tools for date-based selection or downloaded-file selection.
 7. Download selected files, or delete selected files from the camera.
-8. Open the file-type filter and choose **RAW only**, **JPG only**, or **RAW + JPG**. Olympus View remembers the choice for the next launch; video files remain visible.
+8. Open the file-type filter and choose **RAW only**, **JPG only**, or **RAW + JPG**. Camera WiFi Manager remembers the choice for the next launch; video files remain visible.
 
 ## Downloads
 
@@ -109,14 +111,14 @@ https://github.com/dpolarov/olympus-view-and-delete/releases/latest/download/Oly
 
 ### macOS
 
-Latest macOS arm64 build. Unzip and move Olympus View to Applications; connect the
+Latest macOS arm64 build. Unzip and move Camera WiFi Manager to Applications; connect the
 computer to the camera's WiFi network before opening it.
 
 https://github.com/dpolarov/olympus-view-and-delete/releases/latest/download/OlympusView-macOS.zip
 
 ### Web
 
-Latest Web build ZIP. Extract it, serve the directory over local HTTP (the ZIP includes a README), and connect the computer to the camera's WiFi network before using Olympus View.
+Latest Web build ZIP. Extract it, serve the directory over local HTTP (the ZIP includes a README), and connect the computer to the camera's WiFi network before using Camera WiFi Manager.
 
 https://github.com/dpolarov/olympus-view-and-delete/releases/latest/download/OlympusView-Web.zip
 
@@ -124,9 +126,9 @@ https://github.com/dpolarov/olympus-view-and-delete/releases/latest/download/Oly
 
 Releases through v1.3.5 used a temporary legacy Android debug signing certificate. v1.3.6 introduced the permanent production signing identity.
 
-Android does not allow an APK signed by an unrelated certificate to replace an installed application with the same package name. Therefore, users with direct APK versions **v1.3.5 or older must uninstall Olympus View and install v1.3.6 once**.
+Android does not allow an APK signed by an unrelated certificate to replace an installed application with the same package name. Therefore, users with direct APK versions **v1.3.5 or older must uninstall Camera WiFi Manager and install v1.3.6 once**.
 
-That uninstall clears Olympus View's local settings and downloaded-marker history. It does **not** delete photos already saved on the phone and does not delete files on the camera.
+That uninstall clears Camera WiFi Manager's local settings and downloaded-marker history. It does **not** delete photos already saved on the phone and does not delete files on the camera.
 
 After v1.3.6 has been installed, later direct APK releases use the same permanent production signing identity and can update normally.
 
@@ -142,13 +144,13 @@ After v1.3.6 has been installed, later direct APK releases use the same permanen
 
 ### Camera protocol
 
-Olympus View communicates directly with the camera over HTTP on the local camera WiFi network. Compatible cameras normally expose the interface at `192.168.0.10`.
+Camera WiFi Manager communicates directly with the camera over HTTP on the local camera WiFi network. Compatible cameras normally expose the interface at `192.168.0.10`.
 
 Common OPC endpoints used by the project include:
 
 - File list: `GET /get_imglist.cgi?DIR=/DCIM`
 - Thumbnail / compact list preview: `GET /get_thumbnail.cgi?DIR=<path>`
-- Higher-quality still-image grid preview: `GET /get_resizeimg.cgi?DIR=<path>&size=1024`
+- Preferred still-image grid preview: `GET /get_screennail.cgi?DIR=<path>`
 - Preferred movie grid / full-screen preview: `GET /get_screennail.cgi?DIR=<path>`
 - Full-screen fallback: `GET /get_resizeimg.cgi?DIR=<path>&size=1920`
 - Delete: `GET /exec_erase.cgi?DIR=<path>`
@@ -158,21 +160,30 @@ Common OPC endpoints used by the project include:
 
 ### QR decoding
 
-The app supports OIS1 and OIS3 camera QR formats. These contain encoded WiFi connection data and, on some cameras, Bluetooth information. Olympus View decodes the values locally on the device.
+The app supports OIS1 and OIS3 camera QR formats. These contain encoded WiFi connection data and, on some cameras, Bluetooth information. Camera WiFi Manager decodes the values locally on the device.
 
 ## Privacy summary
 
-Olympus View has no user accounts, advertising, developer analytics backend, or developer-operated cloud photo storage. Camera photos and saved camera WiFi credentials are handled locally by the application. Android QR recognition uses Google ML Kit through Mobile Scanner; Google may receive technical diagnostics and usage metrics as described in the full policy.
+Camera WiFi Manager has no user accounts, advertising, developer analytics backend, or developer-operated cloud photo storage. Camera photos and saved camera WiFi credentials are handled locally by the application. Android QR recognition uses Google ML Kit through Mobile Scanner; Google may receive technical diagnostics and usage metrics as described in the full policy.
 
 Full privacy policy:
 
 https://dpolarov.github.io/olympus-view-and-delete/privacy.md
 
+## v1.4.0 highlights
+
+- Refreshed graphite interface, compact gallery controls and offline demo mode.
+- One Android FIFO download queue for viewer and gallery, background progress, cancellation and completion notification; interrupted jobs can be resumed on the original camera.
+- Encrypted saved camera credentials on Android, safer file deletion and validated downloads.
+- Improved JPG/RAW/video previews, bounded fallback requests and persistent caching; same-camera reconnect retains gallery position and filters.
+- Clearer connection and file-list errors, nine interface languages and a separate Play build without external updates.
+- Known issue: reconnecting may occasionally require a second Retry.
+
 ## v1.3.14 highlights
 
 - **New camera-shell interface:** graphite Material 3 surfaces replace purple/navy tones; coral marks primary actions and selection, sage marks completed downloads. More compact gallery toolbar with all actions accessible through its menu, updated photo grid and controls.
 - **Sequential FIFO queue in the full-screen preview:** pressing Download on another photo or video adds it to the queue instead of interrupting an existing transfer.
-- Swiping through files or leaving the preview screen no longer cancels queued downloads while Olympus View remains running; repeated taps on an already queued file are deduplicated.
+- Swiping through files or leaving the preview screen no longer cancels queued downloads while Camera WiFi Manager remains running; repeated taps on an already queued file are deduplicated.
 - **Overall queue progress** in the viewer and main gallery: completed / total files, files remaining, current filename, failures and a progress bar (calculated per completed file, not downloaded bytes).
 - **Android notification sound** plays once after the preview download queue finishes, using the device's default tone and sound settings.
 - A failed file does not stop later transfers and can be downloaded again; completed files receive updated green markers.

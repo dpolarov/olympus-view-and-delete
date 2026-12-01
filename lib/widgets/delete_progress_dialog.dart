@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../constants.dart';
+import '../l10n/l10n.dart';
 import '../services/app_logger.dart';
 import '../services/camera_api.dart';
 import '../theme/olympus_theme.dart';
@@ -47,8 +48,12 @@ class _DeleteProgressDialogState extends State<DeleteProgressDialog> {
         },
       );
     } catch (e, st) {
-      AppLogger.warning('batch delete failed',
-          name: 'delete_dialog', error: e, stackTrace: st);
+      AppLogger.warning(
+        'batch delete failed',
+        name: 'delete_dialog',
+        error: e,
+        stackTrace: st,
+      );
       // result stays null, dialog pops in finally.
     } finally {
       if (mounted) {
@@ -78,9 +83,9 @@ class _DeleteProgressDialogState extends State<DeleteProgressDialog> {
             ),
           ),
           const SizedBox(height: 20),
-          const Text(
-            'Deleting files...', // TODO: локализация
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+          Text(
+            context.l10n.deletingFiles, // TODO: локализация
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 8),
           Text(

@@ -44,6 +44,9 @@ jobs:
       - name: Analyze
         run: flutter analyze
 
+      - name: Verify native notification translations
+        run: python3 scripts/generate_android_l10n.py --check
+
       - name: Test
         run: flutter test
 
@@ -140,7 +143,7 @@ jobs:
           --dart-define=OLYMPUS_GIT_COMMIT=${BUILD_GIT_COMMIT}
           --dart-define=OLYMPUS_FLUTTER_VERSION=${FLUTTER_VERSION}
 
-      - name: Verify Play flavor cannot install external APKs
+      - name: Verify merged Play permissions
         shell: bash
         run: |
           set -euo pipefail
@@ -148,11 +151,13 @@ jobs:
           aapt="$(find "${ANDROID_HOME:?ANDROID_HOME is not set}/build-tools" -type f -name aapt -print | sort -V | tail -n 1)"
           [[ -n "$aapt" ]] || { echo "aapt not found"; exit 1; }
           permissions="$($aapt dump permissions "$apk")"
-          if grep -q 'android.permission.REQUEST_INSTALL_PACKAGES' <<<"$permissions"; then
-            echo "ERROR: Google Play flavor contains REQUEST_INSTALL_PACKAGES" >&2
+          if grep -Eq 'android.permission.(REQUEST_INSTALL_PACKAGES|MANAGE_EXTERNAL_STORAGE|ACCESS_BACKGROUND_LOCATION|READ_MEDIA_IMAGES|READ_MEDIA_VIDEO|WRITE_SETTINGS)' <<<"$permissions"; then
+            echo "ERROR: unexpected restricted permission in Play APK" >&2
             exit 1
           fi
-          echo "Play flavor does not request REQUEST_INSTALL_PACKAGES."
+          grep -Fq "name='android.permission.ACCESS_FINE_LOCATION' maxSdkVersion='32'" <<<"$permissions"
+          grep -Fq "name='android.permission.ACCESS_COARSE_LOCATION' maxSdkVersion='32'" <<<"$permissions"
+          grep -Fq "name='android.permission.WRITE_EXTERNAL_STORAGE' maxSdkVersion='28'" <<<"$permissions"
 
       - name: Upload Android outputs
         uses: actions/upload-artifact@v6

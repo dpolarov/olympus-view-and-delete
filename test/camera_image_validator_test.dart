@@ -8,6 +8,10 @@ void main() {
     final bytes = Uint8List.fromList(<int>[
       0xFF,
       0xD8,
+      0xff,
+      0xda,
+      0,
+      2,
       0x01,
       0x02,
       0x03,
@@ -23,6 +27,10 @@ void main() {
     final bytes = Uint8List.fromList(<int>[
       0xFF,
       0xD8,
+      0xff,
+      0xda,
+      0,
+      2,
       0x01,
       0x02,
       0x03,
@@ -41,6 +49,10 @@ void main() {
     final bytes = Uint8List.fromList(<int>[
       0xFF,
       0xD8,
+      0xff,
+      0xda,
+      0,
+      2,
       0x01,
       0x02,
       0xFF,
@@ -53,18 +65,84 @@ void main() {
     );
   });
 
-  test('allows a small amount of trailing camera padding', () {
+  test('accepts OM-1 screennail padding beyond 66 bytes', () {
     final bytes = Uint8List.fromList(<int>[
       0xFF,
       0xD8,
+      0xff,
+      0xda,
+      0,
+      2,
       0x01,
       0x02,
       0xFF,
       0xD9,
-      0x00,
-      0x00,
+      ...List.filled(4096, 0),
     ]);
 
     expect(isCompleteCameraJpeg(bytes), isTrue);
+  });
+  test('embedded thumbnail EOI does not complete a truncated main image', () {
+    final bytes = Uint8List.fromList([
+      0xff,
+      0xd8,
+      0xff,
+      0xe1,
+      0,
+      6,
+      0xff,
+      0xd8,
+      0xff,
+      0xd9,
+      0xff,
+      0xda,
+      0,
+      2,
+      1,
+      2,
+      3,
+    ]);
+    expect(isCompleteCameraJpeg(bytes), isFalse);
+  });
+
+  test('accepts stuffed bytes, restart markers and progressive scans', () {
+    final bytes = Uint8List.fromList([
+      0xff,
+      0xd8,
+      0xff,
+      0xda,
+      0,
+      2,
+      1,
+      0xff,
+      0,
+      2,
+      0xff,
+      0xd0,
+      3,
+      0xff,
+      0xda,
+      0,
+      2,
+      4,
+      0xff,
+      0xd9,
+      ...List.filled(1024, 0),
+    ]);
+    expect(isCompleteCameraJpeg(bytes), isTrue);
+  });
+
+  test('rejects invalid segment lengths even if body contains EOI', () {
+    final bytes = Uint8List.fromList([
+      0xff,
+      0xd8,
+      0xff,
+      0xe1,
+      0xff,
+      0xff,
+      0xff,
+      0xd9,
+    ]);
+    expect(isCompleteCameraJpeg(bytes), isFalse);
   });
 }

@@ -1,8 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:http/http.dart' as http;
+
 import 'app_logger.dart';
 import 'file_saver.dart' as file_saver;
-import 'filename_sanitizer.dart';
 import 'service_config.dart';
 
 export 'filename_sanitizer.dart' show sanitizeFilename;
@@ -19,6 +21,9 @@ const String baseUrl = 'http://$cameraIp';
 String? debugCameraBaseUrlOverride;
 
 String get _cameraBase => debugCameraBaseUrlOverride ?? baseUrl;
+
+/// Android native link monitoring is only meaningful for the physical camera.
+bool get usesPhysicalCameraEndpoint => debugCameraBaseUrlOverride == null;
 const Duration timeout = kCameraRequestTimeout;
 const Duration downloadTimeout = kCameraDownloadTimeout;
 
@@ -54,8 +59,7 @@ class CameraFile {
   String resizeImgUrl([int size = kPreviewImageSize]) =>
       '$_cameraBase/get_resizeimg.cgi?DIR=$fullPath&size=$size';
   String get downloadUrl => '$_cameraBase$fullPath';
-  String get downloadHistoryKey =>
-      '$fullPath|$size|$dateRaw|$timeRaw';
+  String get downloadHistoryKey => '$fullPath|$size|$dateRaw|$timeRaw';
 
   String get sizeHuman {
     if (size < 1024) return '$size B';
@@ -105,6 +109,15 @@ class CameraFile {
   }
 }
 
+/// A failed directory read is not proof of an empty memory card.
+class CameraListException implements Exception {
+  const CameraListException(this.reason);
+  final String reason;
+
+  @override
+  String toString() => 'Camera list read failed: $reason';
+}
+
 class CameraApi {
   /// Creates a camera API client. Pass [client] to inject a mock/fake
   /// `http.Client` in tests; production code uses the default real client.
@@ -113,10 +126,10 @@ class CameraApi {
   final http.Client _client;
 
   Map<String, String> get _headers => {
-        'User-Agent': 'OI.Share v2',
-        'Host': cameraIp,
-        'Connection': 'Keep-Alive',
-      };
+    'User-Agent': 'OI.Share v2',
+    'Host': cameraIp,
+    'Connection': 'Keep-Alive',
+  };
 
   /// Test if camera is reachable.
   ///
@@ -125,10 +138,12 @@ class CameraApi {
   /// quickly when no camera is on the network.
   Future<bool> testConnection({Duration timeout = kCameraProbeTimeout}) async {
     try {
-      await _client
+      final response = await _client
           .get(Uri.parse('$_cameraBase/get_caminfo.cgi'), headers: _headers)
           .timeout(timeout);
-      return true;
+      return response.statusCode == 200 &&
+          RegExp(r'<model>\s*[^<\s][^<]*</model>', caseSensitive: false)
+              .hasMatch(response.body);
     } catch (e) {
       AppLogger.debug('testConnection failed: $e', name: 'camera_api');
       return false;
@@ -152,8 +167,10 @@ class CameraApi {
   /// Switch camera mode: play, rec, shutter
   Future<void> switchMode(String mode) async {
     await _client
-        .get(Uri.parse('$_cameraBase/switch_cammode.cgi?mode=$mode'),
-            headers: _headers)
+        .get(
+          Uri.parse('$_cameraBase/switch_cammode.cgi?mode=$mode'),
+          headers: _headers,
+        )
         .timeout(timeout);
   }
 
@@ -162,31 +179,47 @@ class CameraApi {
   /// If [onBatch] is provided, each directory's files are reported immediately
   /// so the UI can display them progressively.
   /// [depth] guards against pathologically deep / cyclic responses.
-  Future<List<CameraFile>> listImages(String dir,
-      {void Function(List<CameraFile>)? onBatch, int depth = 0}) async {
-    if (depth > _maxDirDepth) return [];
+  Future<List<CameraFile>> listImages(
+    String dir, {
+    void Function(List<CameraFile>)? onBatch,
+    int depth = 0,
+  }) async {
+    if (depth > _maxDirDepth) {
+      throw const CameraListException('directory depth exceeded');
+    }
     http.Response resp;
     try {
       resp = await _client
-          .get(Uri.parse('$_cameraBase/get_imglist.cgi?DIR=$dir'),
-              headers: _headers)
+          .get(
+            Uri.parse('$_cameraBase/get_imglist.cgi?DIR=$dir'),
+            headers: _headers,
+          )
           .timeout(timeout);
     } catch (e) {
-      AppLogger.warning('listImages($dir) request failed: $e',
-          name: 'camera_api');
-      return []; // empty or inaccessible directory
+      AppLogger.warning(
+        'listImages($dir) request failed: $e',
+        name: 'camera_api',
+      );
+      throw CameraListException('transport ${e.runtimeType}');
     }
 
-    if (resp.statusCode == 404) return []; // empty directory
+    if (resp.statusCode != 200) {
+      throw CameraListException('HTTP ${resp.statusCode}');
+    }
 
     final files = <CameraFile>[];
     final immediateFiles = <CameraFile>[];
     final subDirs = <String>[];
     final lines = resp.body.trim().split(RegExp(r'\r?\n'));
+    var recognized = false;
 
     for (final line in lines) {
       final trimmed = line.trim();
-      if (trimmed.isEmpty || trimmed.toUpperCase().startsWith('VER')) continue;
+      if (trimmed.isEmpty) continue;
+      if (RegExp(r'^VER[_, ]?\d', caseSensitive: false).hasMatch(trimmed)) {
+        recognized = true;
+        continue;
+      }
 
       final parts = trimmed.split(',');
       if (parts.length < 6) continue;
@@ -198,6 +231,7 @@ class CameraApi {
         final attrib = int.parse(parts[3].trim());
         final dateRaw = int.parse(parts[4].trim());
         final timeRaw = int.parse(parts[5].trim());
+        recognized = true;
 
         // Skip hidden (2), system (4), volume (8)
         if (attrib & 2 != 0 || attrib & 4 != 0 || attrib & 8 != 0) continue;
@@ -221,10 +255,16 @@ class CameraApi {
           immediateFiles.add(file);
         }
       } catch (e) {
-        AppLogger.debug('skipping malformed imglist record: $e',
-            name: 'camera_api');
+        AppLogger.debug(
+          'skipping malformed imglist record: $e',
+          name: 'camera_api',
+        );
         continue;
       }
+    }
+
+    if (!recognized) {
+      throw const CameraListException('unrecognized directory response');
     }
 
     // Report this directory's files immediately
@@ -235,8 +275,11 @@ class CameraApi {
 
     // Then recurse into subdirectories
     for (final subDir in subDirs) {
-      final subFiles =
-          await listImages(subDir, onBatch: onBatch, depth: depth + 1);
+      final subFiles = await listImages(
+        subDir,
+        onBatch: onBatch,
+        depth: depth + 1,
+      );
       files.addAll(subFiles);
     }
 
@@ -246,31 +289,51 @@ class CameraApi {
   /// List all files on the camera.
   /// If [onBatch] is provided, files are reported progressively as each
   /// directory is scanned, allowing the UI to show results immediately.
-  Future<List<CameraFile>> listAllFiles(
-      {void Function(List<CameraFile>)? onBatch}) async {
+  Future<List<CameraFile>> listAllFiles({
+    void Function(List<CameraFile>)? onBatch,
+  }) async {
     try {
       await switchMode('play');
     } catch (e, st) {
       // Non-fatal: camera may already be in play mode. Log for diagnostics.
-      AppLogger.warning('switchMode(play) failed (continuing)',
-          name: 'camera_api', error: e, stackTrace: st);
+      AppLogger.warning(
+        'switchMode(play) failed (continuing)',
+        name: 'camera_api',
+        error: e,
+        stackTrace: st,
+      );
     }
 
     await Future.delayed(kCameraModeSwitchDelay);
 
-    final allFiles = await listImages('/DCIM', onBatch: onBatch);
-
-    // Sort newest first
-    allFiles.sort((a, b) => b.date.compareTo(a.date));
-    return allFiles;
+    for (var attempt = 0; ; attempt++) {
+      var emitted = false;
+      try {
+        final allFiles = await listImages('/DCIM', onBatch: (batch) {
+          emitted = true;
+          onBatch?.call(batch);
+        });
+        // A valid empty directory is allowed after the wake retries.
+        if (allFiles.isNotEmpty || attempt >= 2) {
+          allFiles.sort((a, b) => b.date.compareTo(a.date));
+          return allFiles;
+        }
+      } on CameraListException {
+        // Never replay batches after a partial listing has been emitted.
+        if (emitted || attempt >= 2) rethrow;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    }
   }
 
   /// Delete a single file. Returns `true` only on HTTP 200.
   Future<bool> deleteFile(CameraFile file) async {
     try {
       final resp = await _client
-          .get(Uri.parse('$_cameraBase/exec_erase.cgi?DIR=${file.fullPath}'),
-              headers: _headers)
+          .get(
+            Uri.parse('$_cameraBase/exec_erase.cgi?DIR=${file.fullPath}'),
+            headers: _headers,
+          )
           .timeout(timeout);
       // Olympus returns 200 on success; 403/500 etc on failure.
       if (resp.statusCode != 200) return false;
@@ -279,8 +342,10 @@ class CameraApi {
       if (body.contains('error') || body.contains('fail')) return false;
       return true;
     } catch (e) {
-      AppLogger.warning('deleteFile(${file.fullPath}) failed: $e',
-          name: 'camera_api');
+      AppLogger.warning(
+        'deleteFile(${file.fullPath}) failed: $e',
+        name: 'camera_api',
+      );
       return false;
     }
   }
@@ -325,6 +390,22 @@ class CameraApi {
     return resp.bodyBytes;
   }
 
+  Future<String> downloadAndSave(CameraFile file, String directory) async {
+    final request = http.Request('GET', Uri.parse(file.downloadUrl))
+      ..headers.addAll(_headers);
+    final response = await _client.send(request).timeout(downloadTimeout);
+    if (response.statusCode != 200) {
+      await response.stream.listen(null).cancel();
+      throw StateError('HTTP ${response.statusCode}');
+    }
+    return file_saver.saveStreamToDevice(
+      file.filename,
+      response.stream.timeout(downloadTimeout),
+      directory,
+      expectedSize: file.size > 0 ? file.size : response.contentLength,
+    );
+  }
+
   /// Download multiple files with progress callback
   /// Returns (success, failed, savedPaths)
   Future<({int success, int failed, List<String> savedPaths})> downloadFiles(
@@ -337,12 +418,9 @@ class CameraApi {
     int failed = 0;
     final savedPaths = <String>[];
     for (int i = 0; i < files.length; i++) {
-      onProgress?.call(i + 1, files.length, files[i].filename);
+      onProgress?.call(i, files.length, files[i].filename);
       try {
-        final bytes = await downloadFile(files[i]);
-        final safeName = sanitizeFilename(files[i].filename);
-        final savedPath =
-            await file_saver.saveFileToDevice(safeName, bytes, saveDirPath);
+        final savedPath = await downloadAndSave(files[i], saveDirPath);
         savedPaths.add(savedPath);
         if (onFileSaved != null) {
           try {
@@ -358,10 +436,15 @@ class CameraApi {
         }
         success++;
       } catch (e, st) {
-        AppLogger.warning('download/save failed for ${files[i].filename}',
-            name: 'camera_api', error: e, stackTrace: st);
+        AppLogger.warning(
+          'download/save failed for ${files[i].filename}',
+          name: 'camera_api',
+          error: e,
+          stackTrace: st,
+        );
         failed++;
       }
+      onProgress?.call(i + 1, files.length, files[i].filename);
     }
     return (success: success, failed: failed, savedPaths: savedPaths);
   }

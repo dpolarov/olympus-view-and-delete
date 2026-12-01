@@ -1,5 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app_logger.dart';
@@ -78,15 +81,29 @@ class ConnectionHistory {
     return completer.future;
   }
 
-  static Future<List<SavedConnection>> load() async {
+  static const _vault = MethodChannel('com.flynew.photomanager/credentials');
+  static bool get _secure => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+  static Future<List<SavedConnection>> load() => _serial(_load);
+
+  static Future<List<SavedConnection>> _load() async {
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getStringList(_key) ?? [];
+    var raw = prefs.getStringList(_key) ?? <String>[];
+    if (_secure) {
+      final saved = await _vault.invokeListMethod<String>('read');
+      if (saved != null) {
+        raw = saved;
+      } else if (raw.isNotEmpty) {
+        await _vault.invokeMethod<void>('write', {'entries': raw});
+      }
+      if (prefs.containsKey(_key)) await prefs.remove(_key);
+    }
     return raw
         .map((s) {
           try {
             return SavedConnection.fromJson(jsonDecode(s));
-          } catch (e) {
-            AppLogger.warning('skipping corrupt saved connection: $e',
+          } catch (_) {
+            AppLogger.warning('skipping corrupt saved connection',
                 name: 'connection_history');
             return null;
           }
@@ -98,7 +115,7 @@ class ConnectionHistory {
 
   static Future<void> save(SavedConnection conn) => _serial(() async {
         final prefs = await SharedPreferences.getInstance();
-        final list = await load();
+        final list = await _load();
 
         // Remove existing entry with same SSID
         list.removeWhere((c) => c.ssid == conn.ssid);
@@ -109,19 +126,23 @@ class ConnectionHistory {
         // Keep the most recent kMaxHistory entries
         final trimmed = list.take(kMaxHistory).toList();
 
-        await prefs.setStringList(
-          _key,
-          trimmed.map((c) => jsonEncode(c.toJson())).toList(),
-        );
+        await _write(prefs, trimmed);
       });
+
+  static Future<void> _write(SharedPreferences prefs, List<SavedConnection> list) async {
+    final entries = list.map((c) => jsonEncode(c.toJson())).toList();
+    if (_secure) {
+      await _vault.invokeMethod<void>('write', {'entries': entries});
+      await prefs.remove(_key);
+    } else {
+      await prefs.setStringList(_key, entries);
+    }
+  }
 
   static Future<void> delete(String ssid) => _serial(() async {
         final prefs = await SharedPreferences.getInstance();
-        final list = await load();
+        final list = await _load();
         list.removeWhere((c) => c.ssid == ssid);
-        await prefs.setStringList(
-          _key,
-          list.map((c) => jsonEncode(c.toJson())).toList(),
-        );
+        await _write(prefs, list);
       });
 }

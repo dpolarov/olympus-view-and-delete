@@ -11,3 +11,8 @@ Future<String> getSaveDirectory() async {
 Future<void> ensureDirectory(String path) async {
   throw UnsupportedError('Platform not supported');
 }
+
+Future<String> saveStreamToDevice(String filename, Stream<List<int>> stream,
+    String? dirPath, {int? expectedSize}) async {
+  throw UnsupportedError('Platform not supported');
+}

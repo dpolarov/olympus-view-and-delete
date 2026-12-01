@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../constants.dart';
+import '../l10n/diagnostic_labels.dart';
+import '../l10n/l10n.dart';
 import '../services/debug_info_service.dart';
 
 class DebugInfoScreen extends StatefulWidget {
@@ -27,19 +29,18 @@ class _DebugInfoScreenState extends State<DebugInfoScreen> {
   Future<void> _copy(DebugSnapshot snapshot) async {
     await Clipboard.setData(ClipboardData(text: snapshot.toPlainText()));
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Debug report copied to clipboard.')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(context.l10n.debugCopied)));
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Debug information'),
+        title: Text(context.l10n.debugInformation),
         actions: [
           IconButton(
-            tooltip: 'Refresh',
+            tooltip: context.l10n.refresh,
             onPressed: () => setState(_reload),
             icon: const Icon(Icons.refresh),
           ),
@@ -53,19 +54,19 @@ class _DebugInfoScreenState extends State<DebugInfoScreen> {
               child: CircularProgressIndicator(color: kPrimaryColor),
             );
           }
-          if (snapshot.hasError || snapshot.data == null) {
+          final data = snapshot.data;
+          if (snapshot.hasError || data == null) {
             return Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: SelectableText(
-                  'Could not collect diagnostics:\n${snapshot.error}',
+                  context.l10n.diagnosticsFailed,
                   textAlign: TextAlign.center,
                 ),
               ),
             );
           }
 
-          final data = snapshot.data!;
           return SelectionArea(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 36),
@@ -75,13 +76,13 @@ class _DebugInfoScreenState extends State<DebugInfoScreen> {
                 FilledButton.icon(
                   onPressed: () => _copy(data),
                   icon: const Icon(Icons.copy),
-                  label: const Text('Copy full debug report'),
+                  label: Text(context.l10n.copyDebugReport),
                 ),
                 const SizedBox(height: 16),
                 ...data.sections.map(_sectionCard),
                 const SizedBox(height: 8),
                 Text(
-                  'Open this screen anywhere by holding four fingers on the app for about 0.35 seconds.',
+                  context.l10n.diagnosticsTip,
                   style: TextStyle(color: Colors.grey[500], fontSize: 12),
                 ),
               ],
@@ -101,7 +102,7 @@ class _DebugInfoScreenState extends State<DebugInfoScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              section.title,
+              diagnosticText(context, section.title),
               style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
@@ -118,17 +119,14 @@ class _DebugInfoScreenState extends State<DebugInfoScreen> {
                     SizedBox(
                       width: 168,
                       child: Text(
-                        entry.key,
-                        style: TextStyle(
-                          color: Colors.grey[400],
-                          fontSize: 12,
-                        ),
+                        diagnosticText(context, entry.key),
+                        style: TextStyle(color: Colors.grey[400], fontSize: 12),
                       ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        entry.value,
+                        diagnosticText(context, entry.value),
                         style: const TextStyle(
                           fontFamily: 'monospace',
                           fontSize: 12,
@@ -156,17 +154,18 @@ class _StatusBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasProblem = snapshot.staleProcess || snapshot.versionMismatch;
     final text = snapshot.staleProcess
-        ? 'STALE PROCESS DETECTED: the running process started before the currently installed APK was updated.'
+        ? context.l10n.staleProcess
         : snapshot.versionMismatch
-            ? 'VERSION MISMATCH: Android package version and Dart source constants do not match.'
-            : 'Runtime version is consistent: ${snapshot.runtimeVersion} (build ${snapshot.runtimeBuild}).';
+        ? context.l10n.versionMismatch
+        : context.l10n.versionConsistent(
+            snapshot.runtimeVersion,
+            snapshot.runtimeBuild,
+          );
 
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: hasProblem
-            ? const Color(0xFF4A1F28)
-            : const Color(0xFF163B2A),
+        color: hasProblem ? const Color(0xFF4A1F28) : const Color(0xFF163B2A),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: hasProblem ? Colors.redAccent : Colors.greenAccent,
@@ -176,7 +175,9 @@ class _StatusBanner extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(
-            hasProblem ? Icons.warning_amber_rounded : Icons.check_circle_outline,
+            hasProblem
+                ? Icons.warning_amber_rounded
+                : Icons.check_circle_outline,
             color: hasProblem ? Colors.redAccent : Colors.greenAccent,
           ),
           const SizedBox(width: 10),

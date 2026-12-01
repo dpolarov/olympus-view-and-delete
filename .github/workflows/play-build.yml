@@ -116,6 +116,26 @@ jobs:
       - name: Verify Android 16 KB page-size compatibility
         shell: bash
         run: bash scripts/check_android_16kb.sh build/app/outputs/flutter-apk/app-play-release.apk
+      - name: Verify Play APK identity and permissions
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="build/app/outputs/flutter-apk/app-play-release.apk"
+          aapt="$(find "${ANDROID_HOME:?ANDROID_HOME is not set}/build-tools" -type f -name aapt -print | sort -V | tail -n 1)"
+          test -n "$aapt"
+          version="$(awk '/^version:/ {print $2; exit}' pubspec.yaml)"
+          badging="$("$aapt" dump badging "$apk" | head -n 1)"
+          grep -Fq "name='com.flynew.photomanager'" <<<"$badging"
+          grep -Fq "versionName='${version%%+*}'" <<<"$badging"
+          grep -Fq "versionCode='${version##*+}'" <<<"$badging"
+          permissions="$("$aapt" dump permissions "$apk")"
+          if grep -Eq 'android.permission.(REQUEST_INSTALL_PACKAGES|MANAGE_EXTERNAL_STORAGE|ACCESS_BACKGROUND_LOCATION|READ_MEDIA_IMAGES|READ_MEDIA_VIDEO|WRITE_SETTINGS)' <<<"$permissions"; then
+            echo "ERROR: unexpected restricted permission in Play APK" >&2
+            exit 1
+          fi
+          grep -Fq "name='android.permission.ACCESS_FINE_LOCATION' maxSdkVersion='32'" <<<"$permissions"
+          grep -Fq "name='android.permission.ACCESS_COARSE_LOCATION' maxSdkVersion='32'" <<<"$permissions"
+          grep -Fq "name='android.permission.WRITE_EXTERNAL_STORAGE' maxSdkVersion='28'" <<<"$permissions"
       - name: Build Play app bundle
         run: >-
           flutter build appbundle --flavor play --release

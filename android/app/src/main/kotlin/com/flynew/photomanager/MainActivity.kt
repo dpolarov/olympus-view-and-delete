@@ -1,6 +1,7 @@
 package com.flynew.photomanager
 
 import android.Manifest
+import android.app.Activity
 import android.app.ActivityManager
 import android.content.ContentValues
 import android.content.Context
@@ -12,6 +13,7 @@ import android.media.MediaScannerConnection
 import android.media.RingtoneManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.net.wifi.WifiNetworkSuggestion
 import android.net.Uri
 import android.os.BatteryManager
 import android.os.Build
@@ -27,9 +29,57 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
 import java.io.FileOutputStream
+import java.io.InputStream
 import java.util.TimeZone
 
 class MainActivity : FlutterActivity() {
+    private var saveNetworkResult: MethodChannel.Result? = null
+    private val saveNetworkRequestCode = 4721
+
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != saveNetworkRequestCode) return
+        val result = saveNetworkResult ?: return
+        saveNetworkResult = null
+        val code = data?.getIntegerArrayListExtra(Settings.EXTRA_WIFI_NETWORK_RESULT_LIST)?.firstOrNull()
+        result.success(resultCode == Activity.RESULT_OK &&
+            (code == Settings.ADD_WIFI_RESULT_SUCCESS || code == Settings.ADD_WIFI_RESULT_ALREADY_EXISTS))
+    }
+
+    @Suppress("DEPRECATION")
+    private fun saveCameraNetwork(ssid: String, password: String, security: String, result: MethodChannel.Result) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            // The newer system profile API is unavailable; the existing
+            // connection plugin handles this platform.
+            result.success(true)
+            return
+        }
+        if (saveNetworkResult != null) {
+            result.error("wifi_save_busy", "WiFi save already pending", null)
+            return
+        }
+        try {
+            val builder = WifiNetworkSuggestion.Builder().setSsid(ssid)
+            when (security.uppercase()) {
+                "NONE", "NOPASS", "" -> Unit
+                "WPA", "WPA2" -> builder.setWpa2Passphrase(password)
+                "WPA3" -> builder.setWpa3Passphrase(password)
+                else -> {
+                    result.error("wifi_save_unsupported", "Unsupported system WiFi security type", null)
+                    return
+                }
+            }
+            val intent = Intent(Settings.ACTION_WIFI_ADD_NETWORKS)
+                .putParcelableArrayListExtra(Settings.EXTRA_WIFI_NETWORK_LIST, arrayListOf(builder.build()))
+            saveNetworkResult = result
+            startActivityForResult(intent, saveNetworkRequestCode)
+        } catch (_: Exception) {
+            saveNetworkResult = null
+            result.error("wifi_save_failed", "Unable to save system WiFi network", null)
+        }
+    }
+
     companion object {
         private const val MEDIA_CHANNEL = "com.flynew.photomanager/media_store"
         private const val BACKGROUND_CHANNEL = "com.flynew.photomanager/background_download"
@@ -41,6 +91,7 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         registerMediaStoreChannel(flutterEngine)
+        CameraCredentialVault.register(this, flutterEngine)
         registerBackgroundDownloadChannel(flutterEngine)
         registerUpdateChannel(flutterEngine)
         registerDebugInfoChannel(flutterEngine)
@@ -49,21 +100,28 @@ class MainActivity : FlutterActivity() {
     private fun registerMediaStoreChannel(flutterEngine: FlutterEngine) {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, MEDIA_CHANNEL)
             .setMethodCallHandler { call, result ->
-                if (call.method != "saveCameraFile") {
+                if (call.method != "saveCameraFile" && call.method != "saveCameraFileFromPath") {
                     result.notImplemented()
                     return@setMethodCallHandler
                 }
 
                 val filename = call.argument<String>("filename")
                 val bytes = call.argument<ByteArray>("bytes")
-                if (filename.isNullOrBlank() || bytes == null) {
+                val path = call.argument<String>("path")
+                if (filename.isNullOrBlank() || (bytes == null && path == null)) {
                     result.error("invalid_arguments", "filename and bytes are required", null)
                     return@setMethodCallHandler
                 }
 
                 Thread {
                     try {
-                        val savedLocation = saveCameraFile(filename, bytes)
+                        val savedLocation = if (call.method == "saveCameraFileFromPath") {
+                            val source = File(requireNotNull(path)).canonicalFile
+                            require(source.path.startsWith(cacheDir.canonicalPath + File.separator))
+                            source.inputStream().use { saveCameraStream(filename, it) }
+                        } else {
+                            requireNotNull(bytes).inputStream().use { saveCameraStream(filename, it) }
+                        }
                         runOnUiThread { result.success(savedLocation) }
                     } catch (_: StoragePermissionRequiredException) {
                         runOnUiThread {
@@ -87,16 +145,58 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun registerBackgroundDownloadChannel(flutterEngine: FlutterEngine) {
+        BackgroundDownloadService.restore(this)
         val history = DownloadHistoryStore(this)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, BACKGROUND_CHANNEL)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
+                    "saveCameraNetwork" -> saveCameraNetwork(
+                        call.argument<String>("ssid").orEmpty(),
+                        call.argument<String>("password").orEmpty(),
+                        call.argument<String>("security").orEmpty(),
+                        result,
+                    )
+                    "openWifiSettings" -> {
+                        startActivity(Intent(Settings.ACTION_WIFI_SETTINGS))
+                        result.success(null)
+                    }
+                    "confirmCameraNetwork" -> {
+                        try {
+                            val identity = CameraDownloadIdentity.confirmConnected(this,
+                                requireNotNull(call.argument<String>("ssid")))
+                            result.success(identity.fingerprint)
+                        } catch (_: Exception) {
+                            result.error("camera_identity_unavailable", "Camera WiFi is unavailable", null)
+                        }
+                    }
+                    "cameraLinkAvailable" -> result.success(
+                        CameraDownloadIdentity.linkAvailable(this, call.argument<String>("expected")),
+                    )
+                    "cameraNetworkIdentity", "bindCameraNetwork" -> {
+                        try {
+                            val identity = CameraDownloadIdentity.capture(this)
+                            if (call.method == "bindCameraNetwork") {
+                                val expected = call.argument<String>("expected")
+                                check(expected == null || expected == identity.fingerprint)
+                                check(getSystemService(ConnectivityManager::class.java)
+                                    .bindProcessToNetwork(identity.network))
+                            }
+                            result.success(identity.fingerprint)
+                        } catch (_: Exception) {
+                            result.error("camera_identity_unavailable", "Camera WiFi is unavailable", null)
+                        }
+                    }
                     "getDownloadedKeys" -> result.success(history.getKeys().toList())
                     "markDownloaded" -> {
                         history.mark(call.argument<String>("key") ?: "")
                         result.success(null)
                     }
                     "isRunning" -> result.success(BackgroundDownloadService.isRunning)
+                    "queueStatus" -> result.success(BackgroundDownloadService.status())
+                    "cancelQueue" -> {
+                        BackgroundDownloadService.cancelAll(this)
+                        result.success(null)
+                    }
                     "playCompletionSound" -> {
                         try {
                             val ringtoneUri = RingtoneManager.getDefaultUri(
@@ -113,14 +213,6 @@ class MainActivity : FlutterActivity() {
                         }
                     }
                     "start" -> {
-                        if (BackgroundDownloadService.isRunning) {
-                            result.error(
-                                "download_in_progress",
-                                "A background camera download is already running",
-                                null,
-                            )
-                            return@setMethodCallHandler
-                        }
                         if (
                             Build.VERSION.SDK_INT <= Build.VERSION_CODES.P &&
                             Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
@@ -141,17 +233,22 @@ class MainActivity : FlutterActivity() {
                             return@setMethodCallHandler
                         }
 
-                        val queueFile = File(cacheDir, "background_download_queue.json")
-                        queueFile.writeText(itemsJson)
-                        val serviceIntent = Intent(this, BackgroundDownloadService::class.java)
-                            .putExtra(
-                                BackgroundDownloadService.EXTRA_QUEUE_PATH,
-                                queueFile.absolutePath,
-                            )
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                            startForegroundService(serviceIntent)
-                        } else {
-                            startService(serviceIntent)
+                        try {
+                            val identity = CameraDownloadIdentity.capture(this)
+                            BackgroundDownloadService.enqueue(this, org.json.JSONArray(itemsJson), identity) {
+                                val serviceIntent = Intent(this, BackgroundDownloadService::class.java)
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                    startForegroundService(serviceIntent)
+                                } else {
+                                    startService(serviceIntent)
+                                }
+                            }
+                        } catch (error: Exception) {
+                            val code = if (error.message == "camera_mismatch" ||
+                                error.message == "camera_identity_unavailable") error.message
+                                else "download_start_failed"
+                            result.error(requireNotNull(code), "Connect to the original camera before downloading", null)
+                            return@setMethodCallHandler
                         }
                         result.success(null)
                     }
@@ -378,15 +475,15 @@ class MainActivity : FlutterActivity() {
         startActivity(intent)
     }
 
-    private fun saveCameraFile(filename: String, bytes: ByteArray): String {
+    private fun saveCameraStream(filename: String, input: InputStream): String {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            saveWithMediaStore(filename, bytes)
+            saveWithMediaStore(filename, input)
         } else {
-            saveLegacy(filename, bytes)
+            saveLegacy(filename, input)
         }
     }
 
-    private fun saveWithMediaStore(filename: String, bytes: ByteArray): String {
+    private fun saveWithMediaStore(filename: String, input: InputStream): String {
         val mimeType = mimeTypeFor(filename)
         val collection = when {
             isGalleryImage(filename) ->
@@ -411,7 +508,7 @@ class MainActivity : FlutterActivity() {
 
         try {
             contentResolver.openOutputStream(uri, "w")?.use { output ->
-                output.write(bytes)
+                input.copyTo(output)
                 output.flush()
             } ?: error("MediaStore could not open the destination file")
 
@@ -426,7 +523,7 @@ class MainActivity : FlutterActivity() {
     }
 
     @Suppress("DEPRECATION")
-    private fun saveLegacy(filename: String, bytes: ByteArray): String {
+    private fun saveLegacy(filename: String, input: InputStream): String {
         if (
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
             checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) !=
@@ -445,7 +542,7 @@ class MainActivity : FlutterActivity() {
 
         val file = File(directory, filename)
         FileOutputStream(file).use { output ->
-            output.write(bytes)
+            input.copyTo(output)
             output.flush()
         }
         MediaScannerConnection.scanFile(

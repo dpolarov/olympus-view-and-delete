@@ -43,6 +43,17 @@ void main() {
     },
   );
 
+  test('UI link status checks expected identity without rebinding', () async {
+    CameraWifiConnection.expectedIdentity = 'verified-camera';
+    messenger.setMockMethodCallHandler(native, (call) async {
+      calls.add(call);
+      return false;
+    });
+    expect(await CameraWifiConnection.isCameraLinkAvailable(), isFalse);
+    expect(calls.single.method, 'cameraLinkAvailable');
+    expect(calls.single.arguments, {'expected': 'verified-camera'});
+  });
+
   test('resume asks native code to verify the original fingerprint', () async {
     expect(await CameraWifiConnection.restore('verified-camera'), isTrue);
     expect(calls.single.arguments, {'expected': 'verified-camera'});

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../constants.dart';
 import '../services/camera_api.dart';
+import '../services/camera_wifi_connection.dart';
 import '../services/thumbnail_manager.dart';
 import '../theme/olympus_theme.dart';
 
@@ -380,7 +381,25 @@ class _CameraThumbnailState extends State<_CameraThumbnail> {
   @override
   void initState() {
     super.initState();
+    CameraWifiConnection.galleryConnectionRevision.addListener(_onCameraReachable);
     _load();
+  }
+
+  @override
+  void dispose() {
+    CameraWifiConnection.galleryConnectionRevision.removeListener(_onCameraReachable);
+    _loadToken++;
+    super.dispose();
+  }
+
+  void _onCameraReachable() {
+    if (mounted && _error) {
+      setState(() {
+        _error = false;
+        _loading = true;
+      });
+      _load();
+    }
   }
 
   @override
@@ -400,8 +419,12 @@ class _CameraThumbnailState extends State<_CameraThumbnail> {
 
   Future<void> _load() async {
     final token = ++_loadToken;
-    var bytes = await ThumbnailManager.instance
-        .load(widget.url, widget.index, imagePath: widget.imagePath);
+    final revision = CameraWifiConnection.galleryConnectionRevision.value;
+    bool needed() => mounted && token == _loadToken;
+    var bytes = await ThumbnailManager.instance.load(
+      widget.url, widget.index, imagePath: widget.imagePath, isNeeded: needed,
+    );
+    if (!needed()) return;
 
     // Some camera firmwares occasionally fail the preferred image endpoint for
     // a single file. Fall back to the alternate endpoint instead of leaving a
@@ -412,10 +435,15 @@ class _CameraThumbnailState extends State<_CameraThumbnail> {
       bytes = await ThumbnailManager.instance.load(
         widget.fallbackUrl,
         widget.index,
+        isNeeded: needed,
       );
     }
 
-    if (!mounted || token != _loadToken) return;
+    if (!needed()) return;
+    if (bytes == null && revision != CameraWifiConnection.galleryConnectionRevision.value) {
+      _load();
+      return;
+    }
     setState(() {
       _bytes = bytes;
       _loading = false;

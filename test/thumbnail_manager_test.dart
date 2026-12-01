@@ -146,6 +146,31 @@ void main() {
     expect(isolated.diagnostics['Active requests'], '0');
   });
 
+  test('live tile survives a stale visible range after reconnect', () async {
+    final (client, urls) = _countingJpegClient();
+    final isolated = ThumbnailManager.forTesting(client: client);
+    isolated.updateVisibleRange(1000, 1020);
+    const url = 'http://192.168.0.10/get_thumbnail.cgi?DIR=/DCIM/LIVE.JPG';
+    expect(await isolated.load(url, 0, isNeeded: () => true), isNotNull);
+    expect(urls, [url]);
+  });
+
+  test('disposed queued tile is skipped, a new consumer keeps shared work', () async {
+    final (client, urls) = _countingJpegClient();
+    final isolated = ThumbnailManager.forTesting(client: client);
+    isolated.pauseNetwork();
+    const dropped = 'http://192.168.0.10/get_thumbnail.cgi?DIR=/DCIM/DROP.JPG';
+    const shared = 'http://192.168.0.10/get_thumbnail.cgi?DIR=/DCIM/KEEP.JPG';
+    final abandoned = isolated.load(dropped, 0, isNeeded: () => false);
+    final old = isolated.load(shared, 1, isNeeded: () => false);
+    final current = isolated.load(shared, 2, isNeeded: () => true);
+    isolated.resumeNetwork();
+    expect(await abandoned, isNull);
+    expect(await old, isNotNull);
+    expect(await current, isNotNull);
+    expect(urls, [shared]);
+  });
+
   group('disk-check vs queue race', () {
     const url = 'http://192.168.0.10/get_thumbnail.cgi?DIR=/DCIM/A.JPG';
     const imagePath = '/DCIM/A.JPG|100|0|0';

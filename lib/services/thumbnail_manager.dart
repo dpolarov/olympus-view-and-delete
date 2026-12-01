@@ -135,7 +135,9 @@ class ThumbnailManager {
 
   /// Request a thumbnail. Returns cached data immediately if available.
   /// [imagePath] is a stable cache identity for the camera file.
-  Future<Uint8List?> load(String url, int index, {String imagePath = ''}) {
+  Future<Uint8List?> load(String url, int index, {
+    String imagePath = '', bool Function()? isNeeded,
+  }) {
     final cached = _cache.remove(url);
     if (cached != null) {
       _memoryHits++;
@@ -144,6 +146,13 @@ class ThumbnailManager {
       return Future.value(cached);
     }
     if (_inflight.containsKey(url)) {
+      for (final request in _queue) {
+        if (request.url == url) {
+          request.addConsumer(isNeeded);
+          request.index = index;
+          break;
+        }
+      }
       return _inflight[url]!.future;
     }
 
@@ -158,7 +167,7 @@ class ThumbnailManager {
       generation: _generation,
       // No imagePath means there is no disk lookup to wait for.
       diskChecked: cacheImagePath.isEmpty,
-    );
+    )..addConsumer(isNeeded);
     _queue.add(request);
 
     // Try disk cache first even while network traffic is paused. This lets
@@ -243,7 +252,7 @@ class ThumbnailManager {
     if (_networkPaused) return;
     // Drop requests that are very far from visible range.
     _queue.removeWhere((req) {
-      if (_distToVisible(req.index) > 60) {
+      if (req.hasConsumers ? !req.isNeeded : _distToVisible(req.index) > 60) {
         _dropped++;
         if (!req.completer.isCompleted) req.completer.complete(null);
         if (_inflight[req.url] == req.completer) {
@@ -397,6 +406,8 @@ class ThumbnailManager {
   /// negative when they complete.
   void clear() {
     _generation++;
+    _visibleStart = 0;
+    _visibleEnd = 20;
     recordDiagnostic('gallery clear generation=$_generation');
     _cache.clear();
     _cacheBytes = 0;
@@ -413,7 +424,21 @@ class ThumbnailManager {
 
 class _Request {
   final String url;
-  final int index;
+  int index;
+  final List<bool Function()> _consumers = [];
+  bool _unconditional = false;
+
+  void addConsumer(bool Function()? consumer) {
+    if (consumer == null) {
+      _unconditional = true;
+    } else {
+      _consumers.add(consumer);
+    }
+  }
+
+  bool get hasConsumers => _consumers.isNotEmpty;
+  bool get isNeeded => _unconditional || _consumers.any((consumer) => consumer());
+
   final String imagePath;
   final int generation;
   final Completer<Uint8List?> completer;

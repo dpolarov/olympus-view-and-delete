@@ -76,6 +76,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Timer? _downloadPollTimer;
   Timer? _cameraLinkTimer;
   bool _checkingCameraLink = false;
+  String? _galleryIdentity;
+  bool _hasCompleteGallery = false;
+  bool _pausedForLostLink = false;
   AppReleaseInfo? _pendingUpdateAfterPermission;
   Timer? _appUpdatePollTimer;
   AppUpdateDownloadStatus? _appUpdateStatus;
@@ -103,6 +106,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
     _downloadPollTimer?.cancel();
     _cameraLinkTimer?.cancel();
+    _releaseLostLinkPause();
     _appUpdatePollTimer?.cancel();
     _batchFlushTimer?.cancel();
     _api.dispose();
@@ -147,6 +151,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       final available = await CameraWifiConnection.isCameraLinkAvailable();
       if (available == false && mounted && !_loading && generation == _loadGeneration) {
         ThumbnailManager.instance.recordDiagnostic('camera link lost');
+        if (!_pausedForLostLink) {
+          _pausedForLostLink = true;
+          ThumbnailManager.instance.pauseNetwork(reason: 'lost camera link');
+        }
         setState(() {
           _connected = false;
           _error = context.l10n.cannotConnect;
@@ -429,7 +437,42 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
+  void _releaseLostLinkPause() {
+    if (!_pausedForLostLink) return;
+    _pausedForLostLink = false;
+    ThumbnailManager.instance.resumeNetwork(reason: 'lost camera link');
+  }
+
+  Future<String?> _verifiedGalleryIdentity() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return null;
+    try {
+      return await CameraWifiConnection.currentIdentity();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _finishConnection({required bool reuseGallery}) async {
+    final identity = await _verifiedGalleryIdentity();
+    if (!mounted) return;
+    if (reuseGallery && _hasCompleteGallery && identity != null &&
+        identity == _galleryIdentity) {
+      setState(() {
+        _connected = true;
+        _loading = false;
+        _error = null;
+      });
+      _startCameraLinkMonitor();
+      _releaseLostLinkPause();
+      ThumbnailManager.instance.recordDiagnostic('same camera reconnected; gallery retained');
+      CameraWifiConnection.galleryReachable();
+      return;
+    }
+    await _loadFiles(skipConnectionTest: true);
+  }
+
   Future<void> _initLoad() async {
+    final reuseGallery = !_connected && _hasCompleteGallery;
     setState(() {
       _loading = true;
       _connected = false;
@@ -442,7 +485,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
     if (!mounted) return;
     if (alreadyConnected) {
-      unawaited(_loadFiles(skipConnectionTest: true));
+      await _finishConnection(reuseGallery: reuseGallery);
       return;
     }
 
@@ -481,7 +524,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ),
             );
             if (mounted) {
-              unawaited(_loadFiles());
+              await _finishConnection(reuseGallery: reuseGallery);
               return;
             }
           } else if (mounted) {
@@ -509,6 +552,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Future<void> _loadFiles({bool skipConnectionTest = false}) async {
     _loadGeneration++;
     final generation = _loadGeneration;
+    _hasCompleteGallery = false;
+    _galleryIdentity = null;
 
     setState(() {
       _loading = true;
@@ -549,6 +594,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         return;
       }
 
+      _releaseLostLinkPause();
       CameraWifiConnection.galleryReachable();
       if (mounted) {
         setState(() => _statusMessage = context.l10n.loadingCameraInfo);
@@ -616,6 +662,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       _batchFlushTimer?.cancel();
       _batchFlushTimer = null;
       _pendingBatch.clear();
+      final identity = await _verifiedGalleryIdentity();
+      if (!mounted || generation != _loadGeneration) return;
+      _galleryIdentity = identity;
+      _hasCompleteGallery = true;
       ThumbnailManager.instance.recordDiagnostic('camera list completed files=${files.length}');
       if (files.isNotEmpty) CameraWifiConnection.galleryReachable();
 
@@ -760,6 +810,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _connectFromSaved(SavedConnection conn) async {
+    final reuseGallery = !_connected && _hasCompleteGallery;
     if (_isMobilePlatform()) {
       setState(() {
         _loading = true;
@@ -793,7 +844,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               lastConnected: DateTime.now(),
             ),
           );
-          if (mounted) unawaited(_loadFiles());
+          if (mounted) await _finishConnection(reuseGallery: reuseGallery);
         } else if (mounted) {
           setState(() {
             _loading = false;

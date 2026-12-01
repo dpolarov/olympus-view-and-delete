@@ -40,7 +40,7 @@ class ThumbnailManager {
   final Map<String, Uint8List> _cache = <String, Uint8List>{};
   // Running total of bytes held in [_cache], kept in sync on insert/evict.
   int _cacheBytes = 0;
-  final Map<String, Completer<Uint8List?>> _inflight = {};
+  final Map<String, _Request> _inflight = {};
   final http.Client _client;
 
   int _visibleStart = 0;
@@ -145,20 +145,15 @@ class ThumbnailManager {
       _cache[url] = cached;
       return Future.value(cached);
     }
-    if (_inflight.containsKey(url)) {
-      for (final request in _queue) {
-        if (request.url == url) {
-          request.addConsumer(isNeeded);
-          request.index = index;
-          break;
-        }
-      }
-      return _inflight[url]!.future;
+    final existing = _inflight[url];
+    if (existing != null) {
+      existing.addConsumer(isNeeded);
+      existing.index = index;
+      return existing.completer.future;
     }
 
     final cacheImagePath = _effectiveImagePath(url, imagePath);
     final completer = Completer<Uint8List?>();
-    _inflight[url] = completer;
     final request = _Request(
       url: url,
       index: index,
@@ -168,6 +163,7 @@ class ThumbnailManager {
       // No imagePath means there is no disk lookup to wait for.
       diskChecked: cacheImagePath.isEmpty,
     )..addConsumer(isNeeded);
+    _inflight[url] = request;
     _queue.add(request);
 
     // Try disk cache first even while network traffic is paused. This lets
@@ -233,7 +229,7 @@ class ThumbnailManager {
       _putInMemCache(request.url, cached);
       if (!request.completer.isCompleted) request.completer.complete(cached);
       _queue.removeWhere((r) => identical(r, request));
-      if (_inflight[request.url] == request.completer) {
+      if (_inflight[request.url] == request) {
         _inflight.remove(request.url);
       }
       return;
@@ -255,7 +251,7 @@ class ThumbnailManager {
       if (req.hasConsumers ? !req.isNeeded : _distToVisible(req.index) > 60) {
         _dropped++;
         if (!req.completer.isCompleted) req.completer.complete(null);
-        if (_inflight[req.url] == req.completer) {
+        if (_inflight[req.url] == req) {
           _inflight.remove(req.url);
         }
         return true;
@@ -390,7 +386,7 @@ class ThumbnailManager {
     } finally {
       _active--;
       if (_active < 0) _active = 0;
-      if (!requeued && _inflight[req.url] == req.completer) {
+      if (!requeued && _inflight[req.url] == req) {
         _inflight.remove(req.url);
       }
       _processQueue();
@@ -415,8 +411,8 @@ class ThumbnailManager {
       if (!req.completer.isCompleted) req.completer.complete(null);
     }
     _queue.clear();
-    for (final c in _inflight.values) {
-      if (!c.isCompleted) c.complete(null);
+    for (final request in _inflight.values) {
+      if (!request.completer.isCompleted) request.completer.complete(null);
     }
     _inflight.clear();
   }

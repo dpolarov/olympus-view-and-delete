@@ -21,6 +21,9 @@ const String baseUrl = 'http://$cameraIp';
 String? debugCameraBaseUrlOverride;
 
 String get _cameraBase => debugCameraBaseUrlOverride ?? baseUrl;
+
+/// Android native link monitoring is only meaningful for the physical camera.
+bool get usesPhysicalCameraEndpoint => debugCameraBaseUrlOverride == null;
 const Duration timeout = kCameraRequestTimeout;
 const Duration downloadTimeout = kCameraDownloadTimeout;
 

@@ -131,7 +131,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   void _startCameraLinkMonitor() {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android ||
-        debugCameraBaseUrlOverride != null) {
+        !usesPhysicalCameraEndpoint) {
       return;
     }
     _cameraLinkTimer ??= Timer.periodic(const Duration(seconds: 2), (_) {
@@ -142,7 +142,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Future<void> _checkCameraLink() async {
     if (!mounted || !_connected || _loading || _checkingCameraLink ||
         kIsWeb || defaultTargetPlatform != TargetPlatform.android ||
-        debugCameraBaseUrlOverride != null) {
+        !usesPhysicalCameraEndpoint) {
       return;
     }
     _checkingCameraLink = true;

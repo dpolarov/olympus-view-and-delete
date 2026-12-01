@@ -20,6 +20,18 @@ class CameraWifiConnection {
   static bool get _android =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
+  // Status display only; never used to authorize a download or bind traffic.
+  static Future<bool?> isCameraLinkAvailable() async {
+    if (!_android) return null;
+    try {
+      return await _channel.invokeMethod<bool>('cameraLinkAvailable', {
+        'expected': expectedIdentity,
+      });
+    } catch (_) {
+      return null;
+    }
+  }
+
   static Future<String?> currentIdentity() async {
     if (_android) {
       return _channel.invokeMethod<String>('cameraNetworkIdentity');

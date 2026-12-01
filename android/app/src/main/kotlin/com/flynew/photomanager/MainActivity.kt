@@ -169,6 +169,9 @@ class MainActivity : FlutterActivity() {
                             result.error("camera_identity_unavailable", "Camera WiFi is unavailable", null)
                         }
                     }
+                    "cameraLinkAvailable" -> result.success(
+                        CameraDownloadIdentity.linkAvailable(this, call.argument<String>("expected")),
+                    )
                     "cameraNetworkIdentity", "bindCameraNetwork" -> {
                         try {
                             val identity = CameraDownloadIdentity.capture(this)

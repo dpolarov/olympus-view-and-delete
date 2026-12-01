@@ -35,6 +35,15 @@ data class CameraDownloadIdentity(val fingerprint: String, val network: Network)
             return CameraDownloadIdentity(confirmed ?: directFingerprint(context, manager, network), network)
         }
 
+        // Read-only UI status. An unverified route must never authorize the queue.
+        fun linkAvailable(context: Context, expected: String?): Boolean = try {
+            if (expected != null) capture(context).fingerprint == expected
+            else {
+                cameraNetwork(context.getSystemService(ConnectivityManager::class.java))
+                true
+            }
+        } catch (_: Exception) { false }
+
         private fun cameraNetwork(manager: ConnectivityManager): Network {
             val candidates = listOfNotNull(manager.boundNetworkForProcess) + manager.allNetworks.toList()
             val network = candidates.firstOrNull { candidate ->

@@ -74,6 +74,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   int _totalBytes = 0;
   Set<String> _downloadedKeys = <String>{};
   Timer? _downloadPollTimer;
+  Timer? _cameraLinkTimer;
+  bool _checkingCameraLink = false;
   AppReleaseInfo? _pendingUpdateAfterPermission;
   Timer? _appUpdatePollTimer;
   AppUpdateDownloadStatus? _appUpdateStatus;
@@ -100,6 +102,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       _onNativeDownloadsChanged,
     );
     _downloadPollTimer?.cancel();
+    _cameraLinkTimer?.cancel();
     _appUpdatePollTimer?.cancel();
     _batchFlushTimer?.cancel();
     _api.dispose();
@@ -109,10 +112,42 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      _startCameraLinkMonitor();
+      unawaited(_checkCameraLink());
       unawaited(_refreshDownloadedHistory());
       unawaited(_resumePendingUpdate());
       unawaited(_resumeAppUpdateMonitor());
       unawaited(_resumeBackgroundMonitor());
+    } else if (state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.paused) {
+      _cameraLinkTimer?.cancel();
+      _cameraLinkTimer = null;
+    }
+  }
+
+  void _startCameraLinkMonitor() {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    _cameraLinkTimer ??= Timer.periodic(const Duration(seconds: 2), (_) {
+      unawaited(_checkCameraLink());
+    });
+  }
+
+  Future<void> _checkCameraLink() async {
+    if (!mounted || !_connected || _loading || _checkingCameraLink ||
+        kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    _checkingCameraLink = true;
+    final generation = _loadGeneration;
+    try {
+      final available = await CameraWifiConnection.isCameraLinkAvailable();
+      if (available == false && mounted && !_loading && generation == _loadGeneration) {
+        ThumbnailManager.instance.recordDiagnostic('camera link lost');
+        setState(() {
+          _connected = false;
+          _error = context.l10n.cannotConnect;
+        });
+      }
+    } finally {
+      _checkingCameraLink = false;
     }
   }
 
@@ -391,6 +426,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Future<void> _initLoad() async {
     setState(() {
       _loading = true;
+      _connected = false;
       _error = null;
       _statusMessage = context.l10n.checkingCamera;
     });
@@ -501,6 +537,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       }
       if (!mounted || generation != _loadGeneration) return;
       setState(() => _connected = ok);
+      if (ok) _startCameraLinkMonitor();
       if (!ok) {
         setState(() => _error = context.l10n.cannotConnect);
         return;
@@ -702,6 +739,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (_isMobilePlatform()) {
       setState(() {
         _loading = true;
+        _connected = false;
         _error = null;
       });
       try {
@@ -1699,6 +1737,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         fontWeight: FontWeight.w500,
                       ),
                     ),
+                    if (!_connected) ...[
+                      const SizedBox(width: 8),
+                      TextButton(
+                        onPressed: _loading ? null : _initLoad,
+                        child: Text(context.l10n.retry),
+                      ),
+                    ],
                     if (_allFiles.isNotEmpty) ...[
                       const SizedBox(width: 8),
                       Expanded(

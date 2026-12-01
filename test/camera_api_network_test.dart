@@ -56,24 +56,32 @@ void main() {
     api.dispose();
   });
   group('CameraApi.listImages — network errors', () {
-    test('404 yields an empty list (treated as empty directory)', () async {
-      final api = _apiReturning((_) => http.Response('', 404));
-      expect(await api.listImages('/DCIM'), isEmpty);
+    test('non-200 responses are not empty directories', () async {
+      for (final status in [404, 403, 520]) {
+        final api = _apiReturning((_) => http.Response('', status));
+        await expectLater(api.listImages('/DCIM'), throwsA(isA<CameraListException>()));
+        api.dispose();
+      }
     });
 
-    test('request exception is swallowed and yields empty list', () async {
+    test('transport failures propagate as list errors', () async {
       final api = _apiReturning((_) => throw const SocketExceptionLike());
-      expect(await api.listImages('/DCIM'), isEmpty);
+      await expectLater(api.listImages('/DCIM'), throwsA(isA<CameraListException>()));
+      api.dispose();
     });
 
-    test('timeout yields empty list', () async {
-      final api = CameraApi(
-        client: MockClient((_) async {
-          await Future<void>.delayed(const Duration(seconds: 30));
-          return http.Response('', 200);
-        }),
-      );
+    test('invalid HTTP 200 response is not an empty directory', () async {
+      for (final body in ['', '<html>Camera error</html>']) {
+        final api = _apiReturning((_) => http.Response(body, 200));
+        await expectLater(api.listImages('/DCIM'), throwsA(isA<CameraListException>()));
+        api.dispose();
+      }
+    });
+
+    test('valid header-only response represents an empty directory', () async {
+      final api = _apiReturning((_) => http.Response('VER_100', 200));
       expect(await api.listImages('/DCIM'), isEmpty);
+      api.dispose();
     });
   });
 

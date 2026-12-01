@@ -106,6 +106,15 @@ class CameraFile {
   }
 }
 
+/// A failed directory read is not proof of an empty memory card.
+class CameraListException implements Exception {
+  const CameraListException(this.reason);
+  final String reason;
+
+  @override
+  String toString() => 'Camera list read failed: $reason';
+}
+
 class CameraApi {
   /// Creates a camera API client. Pass [client] to inject a mock/fake
   /// `http.Client` in tests; production code uses the default real client.
@@ -172,7 +181,9 @@ class CameraApi {
     void Function(List<CameraFile>)? onBatch,
     int depth = 0,
   }) async {
-    if (depth > _maxDirDepth) return [];
+    if (depth > _maxDirDepth) {
+      throw const CameraListException('directory depth exceeded');
+    }
     http.Response resp;
     try {
       resp = await _client
@@ -186,19 +197,26 @@ class CameraApi {
         'listImages($dir) request failed: $e',
         name: 'camera_api',
       );
-      return []; // empty or inaccessible directory
+      throw CameraListException('transport ${e.runtimeType}');
     }
 
-    if (resp.statusCode == 404) return []; // empty directory
+    if (resp.statusCode != 200) {
+      throw CameraListException('HTTP ${resp.statusCode}');
+    }
 
     final files = <CameraFile>[];
     final immediateFiles = <CameraFile>[];
     final subDirs = <String>[];
     final lines = resp.body.trim().split(RegExp(r'\r?\n'));
+    var recognized = false;
 
     for (final line in lines) {
       final trimmed = line.trim();
-      if (trimmed.isEmpty || trimmed.toUpperCase().startsWith('VER')) continue;
+      if (trimmed.isEmpty) continue;
+      if (RegExp(r'^VER[_, ]?\d', caseSensitive: false).hasMatch(trimmed)) {
+        recognized = true;
+        continue;
+      }
 
       final parts = trimmed.split(',');
       if (parts.length < 6) continue;
@@ -210,6 +228,7 @@ class CameraApi {
         final attrib = int.parse(parts[3].trim());
         final dateRaw = int.parse(parts[4].trim());
         final timeRaw = int.parse(parts[5].trim());
+        recognized = true;
 
         // Skip hidden (2), system (4), volume (8)
         if (attrib & 2 != 0 || attrib & 4 != 0 || attrib & 8 != 0) continue;
@@ -239,6 +258,10 @@ class CameraApi {
         );
         continue;
       }
+    }
+
+    if (!recognized) {
+      throw const CameraListException('unrecognized directory response');
     }
 
     // Report this directory's files immediately
@@ -280,15 +303,24 @@ class CameraApi {
 
     await Future.delayed(kCameraModeSwitchDelay);
 
-    var allFiles = await listImages('/DCIM', onBatch: onBatch);
-    for (var retry = 0; allFiles.isEmpty && retry < 2; retry++) {
+    for (var attempt = 0; ; attempt++) {
+      var emitted = false;
+      try {
+        final allFiles = await listImages('/DCIM', onBatch: (batch) {
+          emitted = true;
+          onBatch?.call(batch);
+        });
+        // A valid empty directory is allowed after the wake retries.
+        if (allFiles.isNotEmpty || attempt >= 2) {
+          allFiles.sort((a, b) => b.date.compareTo(a.date));
+          return allFiles;
+        }
+      } on CameraListException {
+        // Never replay batches after a partial listing has been emitted.
+        if (emitted || attempt >= 2) rethrow;
+      }
       await Future<void>.delayed(const Duration(milliseconds: 500));
-      allFiles = await listImages('/DCIM', onBatch: onBatch);
     }
-
-    // Sort newest first
-    allFiles.sort((a, b) => b.date.compareTo(a.date));
-    return allFiles;
   }
 
   /// Delete a single file. Returns `true` only on HTTP 200.

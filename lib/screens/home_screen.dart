@@ -618,9 +618,27 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         _totalBytes = files.fold<int>(0, (s, f) => s + f.size);
         _applyFilter();
       });
+    } on CameraListException catch (error) {
+      if (!mounted || generation != _loadGeneration) return;
+      _batchFlushTimer?.cancel();
+      _batchFlushTimer = null;
+      _pendingBatch.clear();
+      ThumbnailManager.instance.recordDiagnostic('camera list failed: ${error.reason}');
+      final reachable = await _api.testConnection();
+      if (!mounted || generation != _loadGeneration) return;
+      setState(() {
+        _connected = reachable;
+        _allFiles = [];
+        _filteredFiles = [];
+        _totalBytes = 0;
+        _error = reachable ? context.fileListReadFailed : context.l10n.cannotConnect;
+      });
     } catch (e) {
       if (!mounted || generation != _loadGeneration) return;
-      setState(() => _error = context.l10n.connectionFailed);
+      setState(() {
+        _connected = false;
+        _error = context.l10n.connectionFailed;
+      });
     } finally {
       if (mounted && generation == _loadGeneration) {
         setState(() => _loading = false);
@@ -1462,6 +1480,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
           ],
         ),
+        bottomNavigationBar: const SafeArea(child: PreviewDownloadProgress()),
         body: LayoutBuilder(
           builder: (context, constraints) => SingleChildScrollView(
             child: ConstrainedBox(
@@ -1482,7 +1501,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      context.l10n.cannotConnect,
+                      _error ?? context.l10n.cannotConnect,
                       textAlign: TextAlign.center,
                       style: const TextStyle(fontSize: 16),
                     ),

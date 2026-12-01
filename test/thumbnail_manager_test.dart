@@ -131,6 +131,21 @@ void main() {
     expect(isolated.diagnostics.values.join(' '), isNot(contains('PRIVATE.JPG')));
   });
 
+  test('large preview HTTP failure releases the slot after one attempt', () async {
+    var calls = 0;
+    final client = MockClient((_) async {
+      calls++;
+      return http.Response('camera error', 520);
+    });
+    final isolated = ThumbnailManager.forTesting(client: client);
+    final result = await isolated.load(
+      'http://192.168.0.10/get_screennail.cgi?DIR=/DCIM/A.JPG', 0,
+    );
+    expect(result, isNull);
+    expect(calls, 1);
+    expect(isolated.diagnostics['Active requests'], '0');
+  });
+
   group('disk-check vs queue race', () {
     const url = 'http://192.168.0.10/get_thumbnail.cgi?DIR=/DCIM/A.JPG';
     const imagePath = '/DCIM/A.JPG|100|0|0';

@@ -278,19 +278,30 @@ class ThumbnailManager {
   Future<Uint8List?> _fetchValidBytes(String url) async {
     final fetchUrl = _effectiveFetchUrl(url);
     final endpoint = Uri.parse(fetchUrl).path;
-    for (var attempt = 1; attempt <= _maxAttempts; attempt++) {
+    // One large-preview attempt, then let the gallery use its thumbnail fallback.
+    final attempts = endpoint == '/get_thumbnail.cgi' ? _maxAttempts : 1;
+    for (var attempt = 1; attempt <= attempts; attempt++) {
       try {
         _httpRequests++;
         final timer = Stopwatch()..start();
         recordDiagnostic('GET $endpoint attempt=$attempt');
-        final resp = await _client.get(
+        final abort = Completer<void>();
+        final request = http.AbortableRequest(
+          'GET',
           Uri.parse(fetchUrl),
-          headers: {
+          abortTrigger: abort.future,
+        )..headers.addAll({
             'User-Agent': 'OI.Share v2',
             'Host': cameraIp,
             'Connection': 'Keep-Alive',
-          },
-        ).timeout(kCameraRequestTimeout);
+          });
+        // A Future timeout alone leaves the underlying HTTP transfer alive.
+        // Abort it before returning the slot to the gallery queue.
+        final resp = await _client.send(request).then(http.Response.fromStream)
+            .timeout(kCameraRequestTimeout, onTimeout: () {
+          abort.complete();
+          throw TimeoutException('Thumbnail request timed out');
+        });
 
         recordDiagnostic('HTTP $endpoint status=${resp.statusCode} bytes=${resp.bodyBytes.length} expected=${resp.contentLength} ms=${timer.elapsedMilliseconds}');
         if (resp.statusCode == 200 && resp.bodyBytes.isNotEmpty) {
@@ -329,7 +340,7 @@ class ThumbnailManager {
       // verified again.
       if (_networkPaused) return null;
 
-      if (attempt < _maxAttempts) {
+      if (attempt < attempts) {
         await Future.delayed(Duration(milliseconds: 150 * attempt));
       }
     }

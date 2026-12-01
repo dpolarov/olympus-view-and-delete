@@ -925,7 +925,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutChangelog.
   ///
   /// In en, this message translates to:
-  /// **'• New graphite camera-shell UI with coral actions, no purple tones\n• Compact toolbar, adaptive gallery and restyled dialogs\n• Download requests in full-screen preview are queued in FIFO order\n• Swiping or leaving preview no longer cancels queued downloads\n• Repeated Download taps do not duplicate an in-progress file\n• Overall progress shows completed/total, remaining and current file\n• Queue progress and failures remain visible in the main gallery\n• Failed downloads can be retried without stopping later files\n• Android plays one default notification sound when the queue ends\n• Progress is per completed file; force-closing the app stops the queue'**
+  /// **'• Refreshed graphite interface, compact gallery controls and offline demo mode.\n• One Android FIFO download queue for viewer and gallery, background progress, cancellation and completion notification; interrupted jobs can be resumed on the original camera.\n• Encrypted saved camera credentials on Android, safer file deletion and validated downloads.\n• Improved JPG/RAW/video previews, bounded fallback requests and persistent caching; same-camera reconnect retains gallery position and filters.\n• Clearer connection and file-list errors, nine interface languages and a separate Play build without external updates.\n• Known issue: reconnecting may occasionally require a second Retry.'**
   String get aboutChangelog;
 
   /// No description provided for @debugInformation.

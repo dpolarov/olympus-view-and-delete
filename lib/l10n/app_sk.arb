@@ -134,7 +134,7 @@
   "nativeProgressDescription": "Priebeh sťahovania fotografií a videí",
   "nativeCompleteChannel": "Sťahovanie dokončené",
   "nativeCompleteDescription": "Oznámenia po dokončení sťahovania z fotoaparátu",
-  "aboutChangelog": "• Nové grafitové rozhranie s koralovými tlačidlami\n• Kompaktná lišta, prispôsobivá galéria a nové dialógy\n• Sťahovanie z celoobrazovkového náhľadu v poradí požiadaviek\n• Potiahnutie ani opustenie náhľadu neruší front\n• Opakované ťuknutie neduplikuje prebiehajúce sťahovanie\n• Celkový priebeh: hotové, celkom, zostávajúce a aktuálny súbor\n• Priebeh a chyby zostávajú viditeľné v hlavnej galérii\n• Neúspešné súbory možno zopakovať bez zastavenia ďalších\n• Android prehrá jeden zvuk oznámenia po dokončení frontu\n• Priebeh podľa súborov; vynútené zatvorenie preruší front",
+  "aboutChangelog": "• Obnovené grafitové rozhranie, kompaktná galéria a offline demo.\n• Spoločný rad sťahovania Android pre galériu a náhľad, priebeh na pozadí, zrušenie a oznámenie; prerušené úlohy možno obnoviť na pôvodnom fotoaparáte.\n• Šifrované prihlasovacie údaje fotoaparátov v Androide, bezpečnejšie mazanie a overené sťahovanie.\n• Vylepšené náhľady JPG/RAW/videa, obmedzené záložné požiadavky a trvalá vyrovnávacia pamäť; opätovné pripojenie k rovnakému fotoaparátu zachová pozíciu a filtre.\n• Zrozumiteľnejšie chyby pripojenia a zoznamu súborov, deväť jazykov a samostatná verzia Play bez externých aktualizácií.\n• Známy problém: niekedy je potrebný druhý pokus o pripojenie.",
   "debugInformation": "Diagnostika",
   "refresh": "Obnoviť",
   "debugCopied": "Diagnostická správa skopírovaná do schránky.",

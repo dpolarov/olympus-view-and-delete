@@ -1,3 +1,3 @@
-const String appVersion = '1.3.14';
-const String appBuild = '23';
+const String appVersion = '1.4.0';
+const String appBuild = '24';
 const String appName = 'Camera WiFi Manager';

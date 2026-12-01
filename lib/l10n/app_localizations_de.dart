@@ -474,7 +474,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aboutChangelog =>
-      '• Neue graphitfarbene Kameraoberfläche mit korallfarbenen Aktionen\n• Kompakte Symbolleiste, adaptive Galerie und überarbeitete Dialoge\n• Downloads aus der Vollbildvorschau werden in Klickreihenfolge eingereiht\n• Wischen und Verlassen der Vorschau bricht die Warteschlange nicht ab\n• Wiederholtes Tippen dupliziert keine laufenden Downloads\n• Gesamtfortschritt mit erledigten, übrigen und aktuellen Dateien\n• Fortschritt und Fehler bleiben in der Hauptgalerie sichtbar\n• Fehlgeschlagene Dateien können erneut geladen werden, während die übrigen fortfahren\n• Android spielt beim Abschluss einen Benachrichtigungston\n• Fortschritt pro Datei; erzwungenes Schließen unterbricht die Warteschlange';
+      '• Überarbeitete Graphit-Oberfläche, kompakte Galerie und Offline-Demomodus.\n• Gemeinsame Android-Download-Warteschlange für Galerie und Vorschau mit Hintergrundfortschritt, Abbruch und Abschlussmeldung; unterbrochene Aufträge lassen sich an der ursprünglichen Kamera fortsetzen.\n• Verschlüsselte Kamerazugangsdaten unter Android, sichereres Löschen und geprüfte Downloads.\n• Verbesserte JPG-, RAW- und Videovorschauen, begrenzte Ersatzanfragen und dauerhafter Cache; erneute Verbindung zur selben Kamera erhält Position und Filter.\n• Verständlichere Verbindungs- und Dateilistenfehler, neun Sprachen und separate Play-Version ohne externe Updates.\n• Bekanntes Problem: Gelegentlich ist ein zweiter Verbindungsversuch nötig.';
 
   @override
   String get debugInformation => 'Diagnoseinformationen';

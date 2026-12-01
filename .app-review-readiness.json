@@ -1,6 +1,6 @@
 {
-  "build": "1.3.14 (23) — development",
-  "checked_on": "2026-11-30",
+  "build": "1.4.0 (24) — release candidate; preceding 1.3.14 (23) physical QA",
+  "checked_on": "2026-12-01",
   "enforce": false,
   "checks": {
     "demo_account": "n/a",
@@ -12,7 +12,7 @@
     "iap_reachable_by_reviewer": "n/a"
   },
   "notes": {
-    "demo_account": "No account or authentication; offline demo is available but needs device validation.",
+    "demo_account": "No account or authentication. Offline demo physically verified on local Play flavor 1.3.14 (23); final store-delivered build remains to be verified.",
     "live_backend": "No developer backend; hardware camera connects locally.",
     "account_deletion_device_test": "No user accounts.",
     "iap_reachable_by_reviewer": "Free application without purchases."

@@ -468,7 +468,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get aboutChangelog =>
-      '• Nové grafitové rozhraní s korálovými tlačítky\n• Kompaktní lišta, přizpůsobivá galerie a nové dialogy\n• Stahování z celoobrazovkového náhledu v pořadí požadavků\n• Přejetí ani opuštění náhledu neruší frontu\n• Opakované klepnutí neduplikuje probíhající stahování\n• Celkový průběh: hotovo, celkem, zbývající a aktuální soubor\n• Průběh a chyby zůstávají viditelné v hlavní galerii\n• Neúspěšné soubory lze opakovat bez zastavení dalších\n• Android přehraje jeden zvuk oznámení po dokončení fronty\n• Průběh podle souborů; vynucené zavření přeruší frontu';
+      '• Obnovené grafitové rozhraní, kompaktní galerie a offline demo.\n• Společná fronta stahování Android pro galerii a náhled, průběh na pozadí, zrušení a oznámení; přerušené úlohy lze obnovit na původním fotoaparátu.\n• Šifrované přihlašovací údaje fotoaparátů v Androidu, bezpečnější mazání a ověřené stahování.\n• Vylepšené náhledy JPG/RAW/videa, omezené záložní požadavky a trvalá mezipaměť; opětovné připojení ke stejnému fotoaparátu zachová pozici a filtry.\n• Srozumitelnější chyby připojení a seznamu souborů, devět jazyků a samostatná verze Play bez externích aktualizací.\n• Známý problém: někdy je nutný druhý pokus o připojení.';
 
   @override
   String get debugInformation => 'Diagnostika';

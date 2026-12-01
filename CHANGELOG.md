@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.4.0] - 2026-12-01
+
+This release includes the previously prepared v1.3.14 changes and the Android/Google Play readiness improvements. Camera WiFi Manager is the new name; the package and permanent production signing identity are unchanged.
+
+### Added and improved
+- Refreshed graphite interface, compact gallery controls and offline demo mode.
+- One Android FIFO download queue for viewer and gallery, background progress, cancellation and completion notification; interrupted jobs can be resumed on the original camera.
+- Encrypted saved camera credentials on Android, safer file deletion and validated downloads.
+- Improved JPG/RAW/video previews, bounded fallback requests and persistent caching; same-camera reconnect retains gallery position and filters.
+- Clearer connection and file-list errors, nine interface languages and a separate Play build without external updates.
+
+### Details
+- Android shares one persistent native queue between full-screen and bulk downloads, deduplicates active requests, streams files to storage, and retains interrupted jobs for manual Resume after reconnecting to the original camera. Completed files are not repeated automatically; an interrupted file may restart from the beginning. Explicit cancellation removes unfinished work and partial files. Non-Android platforms retain the in-process queue.
+- Single and bulk deletion are blocked during active downloads. Camera credentials migrate to Android Keystore-backed encrypted storage. The existing production certificate is preserved.
+- JPG and RAW grid previews prefer screennail with thumbnail fallback; timed-out requests are aborted. Same-camera reconnect preserves a completely loaded gallery; manual Refresh reads the camera again. File-list errors are distinct from a genuinely empty card.
+- Separate Google Play flavor, narrower Android permissions, offline demo, privacy policy and diagnostics for downloads and previews. Google Play distribution will begin with internal testing; this release does not imply store approval.
+- Nine locales: English, Russian, Ukrainian, German, French, Polish, Czech, Slovak and Japanese.
+
+### Verification and known limitations
+- OM-1 physical QA on the preceding 1.3.14+23 build (same application logic): both Android flavors, large video recovery, background queue, gallery retention and deletion safeguards passed the tested scenarios. Known issue: reconnecting may occasionally require a second Retry. Physical successful thumbnail fallback, video over 1 GB, and the TG-6/cross-camera regression remain unverified in this cycle; mocked fallback tests passed.
+- Version: **1.4.0+24**. Direct APK users on v1.3.6 or newer retain normal update compatibility. Play uploads require the separate upload key and enrollment with the existing production app-signing key.
+
 ## [1.3.14] - 2026-11-03
 
 ### Added

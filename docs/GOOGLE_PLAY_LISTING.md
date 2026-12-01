@@ -4,7 +4,9 @@ Proposed category: Photography. Free, no ads or subscriptions. Contact address r
 
 ## English (default)
 
-Title: Camera WiFi Manager (formerly Olympus View).
+Title: Camera WiFi Manager
+
+Formerly Olympus View.
 
 Short description:
 Browse, download and delete photos from compatible cameras over local Wi-Fi.
@@ -19,7 +21,7 @@ Manage files directly on compatible Olympus and OM System cameras using local Wi
 - Track previously downloaded files.
 - Continue supported background transfers with a visible Android notification.
 
-A compatible camera and local Wi-Fi connection are required for camera operations. Tested camera models include Olympus TG-6 and OM System OM-1; other models may vary. No account is required.
+A compatible camera and local Wi-Fi connection are required for camera operations. OM System OM-1 passed the current physical core-transfer checks. Other listed compatible cameras, including Olympus TG-6, have not been retested for this release; compatibility may vary. No account is required.
 
 This is an independent, unofficial app. It is not affiliated with or endorsed by Olympus, OM System or OM Digital Solutions.
 
@@ -37,3 +39,12 @@ The owner's personal account was created after November 13, 2023. Recruit at lea
 - Review merged manifest and dependencies for Data Safety and permission declarations.
 - Verify cancellation, error handling and storage on a physical Android device.
 - Verify installation and upgrades using Play-delivered APKs.
+
+## Internal testing release notes (en-US)
+
+- Refreshed graphite interface, compact gallery controls and offline demo mode.
+- One Android FIFO download queue for viewer and gallery, background progress, cancellation and completion notification; interrupted jobs can be resumed on the original camera.
+- Encrypted saved camera credentials on Android, safer file deletion and validated downloads.
+- Improved JPG/RAW/video previews, bounded fallback requests and persistent caching; same-camera reconnect retains gallery position and filters.
+- Clearer connection and file-list errors, nine interface languages and a separate Play build without external updates.
+- Known issue: reconnecting may occasionally require a second Retry.

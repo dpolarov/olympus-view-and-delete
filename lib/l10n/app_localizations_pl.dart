@@ -469,7 +469,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get aboutChangelog =>
-      '• Nowy grafitowy interfejs z koralowymi przyciskami\n• Kompaktowy pasek, adaptacyjna galeria i odświeżone okna\n• Pobieranie z pełnoekranowego podglądu w kolejności żądań\n• Przesuwanie i opuszczanie podglądu nie anuluje kolejki\n• Ponowne dotknięcia nie powielają trwającego pobierania\n• Postęp ogólny: ukończone, wszystkie, pozostałe i bieżący plik\n• Postęp i błędy są widoczne w głównej galerii\n• Błędne pliki można ponowić bez zatrzymywania kolejnych\n• Android odtwarza jeden dźwięk po zakończeniu kolejki\n• Postęp według plików; wymuszone zamknięcie przerywa kolejkę';
+      '• Odświeżony grafitowy interfejs, kompaktowa galeria i tryb demonstracyjny offline.\n• Wspólna kolejka pobierania Android dla galerii i podglądu, postęp w tle, anulowanie i powiadomienie; przerwane zadania można wznowić z pierwotnego aparatu.\n• Szyfrowane dane dostępowe aparatów na Androidzie, bezpieczniejsze usuwanie i weryfikacja pobrań.\n• Ulepszone podglądy JPG/RAW/wideo, ograniczone żądania zapasowe i trwała pamięć podręczna; ponowne połączenie zachowuje pozycję i filtry tej samej kamery.\n• Czytelniejsze błędy połączenia i listy plików, dziewięć języków oraz osobna wersja Play bez zewnętrznych aktualizacji.\n• Znany problem: czasem potrzebna jest druga próba połączenia.';
 
   @override
   String get debugInformation => 'Diagnostyka';

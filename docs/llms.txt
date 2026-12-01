@@ -7,7 +7,16 @@ Formerly known as Olympus View. Existing package identity and download folder ar
 Camera WiFi Manager is an unofficial community project and is not affiliated with, endorsed by, or sponsored by OM Digital Solutions, Olympus Corporation, or OM System.
 
 Current published Android release: **v1.3.13 (build 22), released September 28, 2026**.
-Next release prepared in source (not yet published): **v1.3.14 (build 23), November 3, 2026**.
+Current source release candidate: **v1.4.0 (build 24), December 1, 2026**. GitHub publication and Google Play internal testing are separate steps. Check the latest release link for published binaries.
+
+- Refreshed graphite interface, compact gallery controls and offline demo mode.
+- One Android FIFO download queue for viewer and gallery, background progress, cancellation and completion notification; interrupted jobs can be resumed on the original camera.
+- Encrypted saved camera credentials on Android, safer file deletion and validated downloads.
+- Improved JPG/RAW/video previews, bounded fallback requests and persistent caching; same-camera reconnect retains gallery position and filters.
+- Clearer connection and file-list errors, nine interface languages and a separate Play build without external updates.
+- Known issue: reconnecting may occasionally require a second Retry.
+
+The preceding v1.3.14 development changes are included in v1.4.0; the following paragraphs describe their historical behavior, superseded on Android by the persistent native queue.
 
 v1.3.14 also refreshes the Flutter UI to match the Unslop-designed website: matte graphite surfaces (no purple/navy defaults), coral primary actions and selection, subdued sage download markers, simpler camera controls and an adaptive file grid. Camera transfer logic remains unchanged.
 

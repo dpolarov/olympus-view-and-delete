@@ -475,7 +475,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aboutChangelog =>
-      '• Nouvelle interface graphite avec actions corail\n• Barre d’outils compacte, galerie adaptative et dialogues repensés\n• Téléchargements depuis l’aperçu plein écran dans l’ordre des demandes\n• Balayer ou quitter l’aperçu n’annule plus la file\n• Les appuis répétés ne dupliquent pas un téléchargement en cours\n• Progression globale : terminés, total, restants et fichier actuel\n• Progression et erreurs restent visibles dans la galerie\n• Les fichiers en échec peuvent être relancés sans arrêter les suivants\n• Android émet un seul son de notification à la fin de la file\n• Progression par fichier ; la fermeture forcée interrompt la file';
+      '• Interface graphite renouvelée, commandes compactes et mode démo hors ligne.\n• File de téléchargement Android commune à la galerie et à la visionneuse, avec progression en arrière-plan, annulation et notification finale ; reprise des tâches interrompues sur la caméra d’origine.\n• Identifiants Wi-Fi des appareils photo chiffrés sur Android, suppression plus sûre et validation des téléchargements.\n• Aperçus JPG/RAW/vidéo améliorés, requêtes de secours limitées et cache persistant ; la reconnexion conserve la position et les filtres pour la même caméra.\n• Erreurs de connexion et de liste plus claires, neuf langues et version Play distincte sans mises à jour externes.\n• Problème connu : une deuxième tentative de connexion est parfois nécessaire.';
 
   @override
   String get debugInformation => 'Informations de diagnostic';

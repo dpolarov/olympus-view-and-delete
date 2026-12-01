@@ -4,7 +4,7 @@ Formerly known as Olympus View. Existing package identity and download folder ar
 
 > Manage, download, and delete photos on Olympus and OM System cameras over the camera's local WiFi network. Camera WiFi Manager is an unofficial cross-platform alternative to OI.Share for Android, Windows, macOS, and Web.
 
-**Next Android release (prepared):** v1.3.14+23 — November 3, 2026  
+**Next Android release (prepared):** v1.4.0+24 — December 1, 2026  
 **Source:** https://github.com/dpolarov/olympus-view-and-delete  
 **Latest release:** https://github.com/dpolarov/olympus-view-and-delete/releases/latest  
 **Android APK:** https://github.com/dpolarov/olympus-view-and-delete/releases/latest/download/OlympusView-Android.apk
@@ -52,7 +52,7 @@ On Android, scan the QR code displayed by the camera. Camera WiFi Manager decode
 
 ### Browse photos and videos
 
-Load the camera's file list with previews and browse in grid or list form. The app traverses camera folders and supports date filtering. Large still-image grid tiles request a camera-supported 1024 px resized preview; movie grid tiles prefer the camera's `get_screennail.cgi` JPEG first-frame preview. The small thumbnail endpoint remains available as a fallback. Full-screen viewing prefers the camera's screennail preview and falls back to a 1920 px resize request. MOV, MP4, M4V, AVI, MTS and M2TS files remain visible independently of the RAW/JPG still-photo filter.
+Load the camera's file list with previews and browse in grid or list form. The app traverses camera folders and supports date filtering. Large grid tiles prefer the camera's `get_screennail.cgi` JPEG preview (first frame for movies). The small thumbnail endpoint remains available as a fallback. Full-screen viewing prefers the camera's screennail preview and falls back to a 1920 px resize request. MOV, MP4, M4V, AVI, MTS and M2TS files remain visible independently of the RAW/JPG still-photo filter.
 
 ### Delete files from the camera
 
@@ -150,7 +150,7 @@ Common OPC endpoints used by the project include:
 
 - File list: `GET /get_imglist.cgi?DIR=/DCIM`
 - Thumbnail / compact list preview: `GET /get_thumbnail.cgi?DIR=<path>`
-- Higher-quality still-image grid preview: `GET /get_resizeimg.cgi?DIR=<path>&size=1024`
+- Preferred still-image grid preview: `GET /get_screennail.cgi?DIR=<path>`
 - Preferred movie grid / full-screen preview: `GET /get_screennail.cgi?DIR=<path>`
 - Full-screen fallback: `GET /get_resizeimg.cgi?DIR=<path>&size=1920`
 - Delete: `GET /exec_erase.cgi?DIR=<path>`
@@ -169,6 +169,15 @@ Camera WiFi Manager has no user accounts, advertising, developer analytics backe
 Full privacy policy:
 
 https://dpolarov.github.io/olympus-view-and-delete/privacy.md
+
+## v1.4.0 highlights
+
+- Refreshed graphite interface, compact gallery controls and offline demo mode.
+- One Android FIFO download queue for viewer and gallery, background progress, cancellation and completion notification; interrupted jobs can be resumed on the original camera.
+- Encrypted saved camera credentials on Android, safer file deletion and validated downloads.
+- Improved JPG/RAW/video previews, bounded fallback requests and persistent caching; same-camera reconnect retains gallery position and filters.
+- Clearer connection and file-list errors, nine interface languages and a separate Play build without external updates.
+- Known issue: reconnecting may occasionally require a second Retry.
 
 ## v1.3.14 highlights
 

@@ -222,3 +222,13 @@ Source: retest-2026-12-01/QA_REPORT.md supplied by owner, installed production-s
 - R10 PARTIAL: nine locales and 200% orientation checks, natural list-error string not physically observed. R11 PARTIAL: cancellation safe, confirmation while active not attempted because no permitted disposable image. R12 NOT RUN; Play BLOCKED; >1 GB video/audio cue NOT RUN. No full release sign-off.
 
 Follow-up b66e310: fixes unawaited_futures analyzer lint; tests alternate endpoint using MockClient and confirmed deletion during injected Dart queue. Analyze and test job passed in run 46663373802; Android builds not yet complete when checked. Final plan: PHYSICAL_QA_FINAL.md. No claim of new physical results.
+
+## 2026-12-01 — final physical QA for the 1.4.0 release candidate
+
+Owner-provided final QA report and JSON: both locally signed github and play APKs 1.3.14+23, commit 3cd1b0b, Lenovo TB132FU Android 14/API 34, OM-1. F01 PARTIAL; F02/F04/F05 PASS; F03 physical NOT RUN (four mocked fallback tests PASS). All CI workflows for 3cd1b0b passed.
+- F01: three reconnects retained date, filters, list and scroll positions; explicit Refresh re-read 12,298 files. Twelve failed tiles recovered after a second Retry. Same defect reproduced on Play; route appeared after first Retry but UI remained disconnected; precise cause unknown. Workaround: Retry again. Do not mark first-attempt reconnect PASS.
+- F02: both confirmed deletion paths blocked during active native MOV download. After completion, three owner-authorized test files deleted (one single, two bulk); other authorized files retained. No unauthorized deletion reported.
+- F03: no successful physical fallback while the camera was available; all four MockClient cases passed.
+- F04: local play APK installed over github with identical permanent certificate; saved camera, history and original install date retained. External updater disabled, REQUEST_INSTALL_PACKAGES absent. Twelve JPG/ORF originals and a 671,065,088-byte MOV verified; cancellation left no pending row, interrupted queue resumed and MOV hash matched reference. Demo and privacy page worked. This is not a Play-delivered installation test.
+- F05: both flavors opened JPG/ORF/MOV previews and saved originals; no pending downloads or app entries in checked crash buffer. Final device left on Play flavor; 414 history entries, one saved OM-1. No source changes by QA agent.
+- Release decision: proceed to Internal testing with known second-Retry limitation. The version-only 1.4.0+24 candidate requires a short smoke and CI; verify versionCode availability in Play Console before upload. Physical TG-6, second-camera protection, >1 GB MOV and natural card-read/fallback failure remain open, not release claims.

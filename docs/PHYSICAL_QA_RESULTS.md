@@ -210,3 +210,15 @@ Evidence: owner-provided in-app diagnostic report, local time 23:59 CET; no dire
 - Root cause not isolated: RAW grid switched from resize to screennail and transient inactive focus pause changed in the same commit. Earlier OM-1 probe demonstrated resize HTTP 520. No claim that either change alone fixes the regression.
 - CI for fabcf0a: [Flutter CI](https://github.com/dpolarov/olympus-view-and-delete/actions/runs/46531109454), [compliance](https://github.com/dpolarov/olympus-view-and-delete/actions/runs/46531109391), [Pages](https://github.com/dpolarov/olympus-view-and-delete/actions/runs/46531109355): all success. This is not a full release sign-off.
 - Pending: gallery after closing preview, reconnect after camera/app restart, disk-cache hits on repeat visits, TG-6 compatibility, remaining queue and other physical tests. Do not clear existing data or delete photos without permission.
+
+## 2026-12-01 — independent OM-1 regression retest (owner archive)
+
+Source: retest-2026-12-01/QA_REPORT.md supplied by owner, installed production-signed github APK 4948784, 1.3.14+23, Lenovo TB132FU / Android 14. APK hash matched local file; firmware not verified. 6 PASS, 0 FAIL, 5 PARTIAL across R01–R11. No code change by external QA agent.
+- DEF-02 R01–R03 PASS: both interrupted/pending MOVs recovered (including force-stop); completed RAW not duplicated; video SHA-256 and decoding verified in R01. Cancellation active/recoverable left pending=0.
+- DEF-03 R06 PASS for tested Wi-Fi-off conditions; disconnected detected within 7.6 s including polling. Ordinary Wi-Fi network not independently tested.
+- DEF-04 R04/R05 PARTIAL: new JPG screennail requests succeeded, queue drained, disk hits observed; primary endpoint failure and fallback not physically reproduced.
+- DEF-01 R07 PARTIAL: explicit offline error and Retry, natural card/list-read error with camera reachable did not recur.
+- R08/R09 PASS: 129/129 combined jobs, 84 files published during 306.78 s screen-off, service/PID retained; final pending=0.
+- R10 PARTIAL: nine locales and 200% orientation checks, natural list-error string not physically observed. R11 PARTIAL: cancellation safe, confirmation while active not attempted because no permitted disposable image. R12 NOT RUN; Play BLOCKED; >1 GB video/audio cue NOT RUN. No full release sign-off.
+
+Follow-up b66e310: fixes unawaited_futures analyzer lint; tests alternate endpoint using MockClient and confirmed deletion during injected Dart queue. Analyze and test job passed in run 46663373802; Android builds not yet complete when checked. Final plan: PHYSICAL_QA_FINAL.md. No claim of new physical results.

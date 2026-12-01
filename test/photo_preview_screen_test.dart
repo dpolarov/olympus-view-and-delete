@@ -305,6 +305,34 @@ void main() {
     expect(find.text('1/2'), findsOneWidget);
   });
 
+  testWidgets('confirmed deletion is blocked while a download is active',
+      (tester) async {
+    final files = [_file('A.JPG'), _file('B.JPG')];
+    final api = _FakeApi();
+    final finish = Completer<void>();
+    final queue = PreviewDownloadQueue(
+      downloadAndSave: (_) => finish.future,
+      onQueueFinished: () async {},
+    );
+    queue.enqueue(files.first);
+    try {
+      await _pumpPreview(tester, files: files, initialIndex: 1,
+          api: api, downloadQueue: queue);
+      await tester.tap(find.byTooltip('Delete'));
+      await _settle(tester);
+      await tester.tap(find.text('DELETE'));
+      await _settle(tester);
+      expect(api.deletedPaths, isEmpty);
+      expect(find.text('B.JPG'), findsOneWidget);
+      expect(queue.isBusy, isTrue);
+    } finally {
+      finish.complete();
+      await tester.pump();
+      await tester.pump();
+      await queue.whenIdle();
+    }
+  });
+
   testWidgets('downloads are queued across swipes and survive closing preview',
       (tester) async {
     final files = [_file('A.JPG'), _file('B.JPG')];

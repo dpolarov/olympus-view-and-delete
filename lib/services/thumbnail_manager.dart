@@ -133,6 +133,25 @@ class ThumbnailManager {
     return '${uri.scheme}://${uri.authority}/get_screennail.cgi?DIR=$cameraPath';
   }
 
+  /// Try the preferred preview, then its alternate camera endpoint.
+  /// A low-resolution fallback must not replace the preferred disk identity.
+  Future<Uint8List?> loadWithFallback(
+    String url,
+    String fallbackUrl,
+    int index, {
+    String imagePath = '',
+    bool Function()? isNeeded,
+  }) async {
+    final bytes = await load(
+      url, index, imagePath: imagePath, isNeeded: isNeeded,
+    );
+    if (bytes != null || fallbackUrl == url || isNeeded?.call() == false) {
+      return bytes;
+    }
+    recordDiagnostic('thumbnail fallback ${Uri.parse(fallbackUrl).path}');
+    return load(fallbackUrl, index, isNeeded: isNeeded);
+  }
+
   /// Request a thumbnail. Returns cached data immediately if available.
   /// [imagePath] is a stable cache identity for the camera file.
   Future<Uint8List?> load(String url, int index, {

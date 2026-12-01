@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -382,7 +383,7 @@ class _CameraThumbnailState extends State<_CameraThumbnail> {
   void initState() {
     super.initState();
     CameraWifiConnection.galleryConnectionRevision.addListener(_onCameraReachable);
-    _load();
+    unawaited(_load());
   }
 
   @override
@@ -398,7 +399,7 @@ class _CameraThumbnailState extends State<_CameraThumbnail> {
         _error = false;
         _loading = true;
       });
-      _load();
+      unawaited(_load());
     }
   }
 
@@ -413,7 +414,7 @@ class _CameraThumbnailState extends State<_CameraThumbnail> {
         _error = false;
         _bytes = null;
       });
-      _load();
+      unawaited(_load());
     }
   }
 
@@ -421,27 +422,17 @@ class _CameraThumbnailState extends State<_CameraThumbnail> {
     final token = ++_loadToken;
     final revision = CameraWifiConnection.galleryConnectionRevision.value;
     bool needed() => mounted && token == _loadToken;
-    var bytes = await ThumbnailManager.instance.load(
-      widget.url, widget.index, imagePath: widget.imagePath, isNeeded: needed,
+    final bytes = await ThumbnailManager.instance.loadWithFallback(
+      widget.url,
+      widget.fallbackUrl,
+      widget.index,
+      imagePath: widget.imagePath,
+      isNeeded: needed,
     );
-    if (!needed()) return;
-
-    // Some camera firmwares occasionally fail the preferred image endpoint for
-    // a single file. Fall back to the alternate endpoint instead of leaving a
-    // permanent broken tile. Do not write fallback bytes into the preferred
-    // disk-cache identity: a transient failure must not make a low-resolution
-    // fallback persist across future launches.
-    if (bytes == null && widget.fallbackUrl != widget.url) {
-      bytes = await ThumbnailManager.instance.load(
-        widget.fallbackUrl,
-        widget.index,
-        isNeeded: needed,
-      );
-    }
 
     if (!needed()) return;
     if (bytes == null && revision != CameraWifiConnection.galleryConnectionRevision.value) {
-      _load();
+      unawaited(_load());
       return;
     }
     setState(() {

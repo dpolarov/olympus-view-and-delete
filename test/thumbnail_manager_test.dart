@@ -171,6 +171,46 @@ void main() {
     expect(urls, [shared]);
   });
 
+  group('JPG grid fallback', () {
+    const primary = 'http://192.168.0.10/get_screennail.cgi?DIR=/DCIM/A.JPG';
+    const fallback = 'http://192.168.0.10/get_thumbnail.cgi?DIR=/DCIM/A.JPG';
+
+    for (final status in [520, 200]) {
+      test('fallback after primary HTTP $status with invalid body', () async {
+        final urls = <String>[];
+        final manager = ThumbnailManager.forTesting(client: MockClient((req) async {
+          urls.add(req.url.toString());
+          return req.url.toString() == primary
+              ? http.Response('camera error', status)
+              : http.Response.bytes(_validJpeg(), 200);
+        }));
+        expect(await manager.loadWithFallback(primary, fallback, 0), equals(_validJpeg()));
+        expect(urls, [primary, fallback]);
+        expect(manager.diagnostics['Active requests'], '0');
+        expect(manager.diagnostics['Queued requests'], '0');
+      });
+    }
+
+    test('successful primary does not request fallback', () async {
+      final (client, urls) = _countingJpegClient();
+      final manager = ThumbnailManager.forTesting(client: client);
+      expect(await manager.loadWithFallback(primary, fallback, 0), isNotNull);
+      expect(urls, [primary]);
+    });
+
+    test('failure of both endpoints is bounded and frees queue slots', () async {
+      final urls = <String>[];
+      final manager = ThumbnailManager.forTesting(client: MockClient((req) async {
+        urls.add(req.url.toString());
+        return http.Response('error', 520);
+      }));
+      expect(await manager.loadWithFallback(primary, fallback, 0), isNull);
+      expect(urls, [primary, fallback, fallback, fallback]);
+      expect(manager.diagnostics['Active requests'], '0');
+      expect(manager.diagnostics['Queued requests'], '0');
+    });
+  });
+
   group('disk-check vs queue race', () {
     const url = 'http://192.168.0.10/get_thumbnail.cgi?DIR=/DCIM/A.JPG';
     const imagePath = '/DCIM/A.JPG|100|0|0';

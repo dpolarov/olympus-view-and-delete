@@ -3,50 +3,41 @@
 <head><meta charset="UTF-8"><title>Olympus View current release fragments</title></head>
 <body>
 <!-- Current release fragments injected into docs/index.html by pages.yml. -->
-<!-- RELEASE_VERSION:1.4.0 -->
-<!-- RELEASE_DATE:2026-12-01 -->
+<!-- RELEASE_VERSION:1.4.1 -->
+<!-- RELEASE_DATE:2026-12-02 -->
 
 <!-- RELEASE_EN_BEGIN -->
 <div class="changelog-version">
-            <h3>v1.4.0 — December 1, 2026</h3>
+            <h3>v1.4.1 — December 2, 2026</h3>
             <ul>
-                <li>Refreshed graphite interface, compact gallery controls and offline demo mode.</li>
-                <li>One Android FIFO download queue for viewer and gallery, background progress, cancellation and completion notification; interrupted jobs can be resumed on the original camera.</li>
-                <li>Encrypted saved camera credentials on Android, safer file deletion and validated downloads.</li>
-                <li>Improved JPG/RAW/video previews, bounded fallback requests and persistent caching; same-camera reconnect retains gallery position and filters.</li>
-                <li>Clearer connection and file-list errors, nine interface languages and a separate Play build without external updates.</li>
-                <li>Known issue: reconnecting may occasionally require a second Retry.</li>
-                <li>1.4.0+24</li>
+                <li>Replaced Android QR scanning with local ZXing; removed Mobile Scanner and Google ML Kit, including its telemetry dependencies.</li>
+                <li>QR scanning works without Internet access; saved camera connections, credentials and download history are preserved.</li>
+                <li>Smaller Android APK and AAB; no external app telemetry was observed in the tested Play release sessions.</li>
+                <li>1.4.1+25</li>
             </ul>
         </div>
 <!-- RELEASE_EN_END -->
 
 <!-- RELEASE_RU_BEGIN -->
 <div class="changelog-version">
-            <h3>v1.4.0 — 1 декабря 2026</h3>
+            <h3>v1.4.1 — 2 декабря 2026</h3>
             <ul>
-                <li>Обновлённый графитовый интерфейс, компактное управление галереей и деморежим без камеры.</li>
-                <li>Единая очередь Android для просмотра и галереи, фоновый прогресс, отмена и уведомление о завершении; прерванные задания можно возобновить на исходной камере.</li>
-                <li>Шифрование сохранённых паролей камер на Android, защита удаления и проверка целостности загрузок.</li>
-                <li>Улучшены JPG/RAW/видеопревью, резервные запросы и постоянный кеш; переподключение к той же камере сохраняет позицию и фильтры.</li>
-                <li>Понятные ошибки подключения и чтения списка, девять языков и отдельная Play-версия без стороннего обновления.</li>
-                <li>Известная проблема: иногда при переподключении требуется второй Retry.</li>
-                <li>1.4.0+24</li>
+                <li>QR-сканер Android заменён на локальный ZXing; Mobile Scanner, Google ML Kit и его зависимости телеметрии удалены.</li>
+                <li>QR-сканирование работает без интернета; сохранённые камеры, пароли и история загрузок сохраняются.</li>
+                <li>Уменьшен размер APK и AAB; в проверенных сеансах Play-версии внешняя телеметрия приложения не обнаружена.</li>
+                <li>1.4.1+25</li>
             </ul>
         </div>
 <!-- RELEASE_RU_END -->
 
 <!-- RELEASE_UK_BEGIN -->
 <div class="changelog-version">
-            <h3>v1.4.0 — 1 грудня 2026</h3>
+            <h3>v1.4.1 — 2 грудня 2026</h3>
             <ul>
-                <li>Оновлений графітовий інтерфейс, компактне керування галереєю та деморежим без камери.</li>
-                <li>Єдина черга Android для перегляду й галереї, фоновий прогрес, скасування та сповіщення; перервані завдання можна відновити на початковій камері.</li>
-                <li>Шифрування збережених паролів камер на Android, захист видалення та перевірка цілісності завантажень.</li>
-                <li>Покращені JPG/RAW/відеопрев’ю, резервні запити й постійний кеш; повторне підключення до тієї самої камери зберігає позицію та фільтри.</li>
-                <li>Зрозумілі помилки підключення й читання списку, дев’ять мов та окрема Play-версія без зовнішніх оновлень.</li>
-                <li>Відома проблема: іноді для повторного підключення потрібна друга спроба.</li>
-                <li>1.4.0+24</li>
+                <li>QR-сканер Android замінено на локальний ZXing; Mobile Scanner, Google ML Kit та його залежності телеметрії вилучено.</li>
+                <li>QR-сканування працює без інтернету; збережені камери, паролі та історія завантажень залишаються.</li>
+                <li>Зменшено розмір APK та AAB; у перевірених сеансах Play-версії зовнішньої телеметрії застосунку не виявлено.</li>
+                <li>1.4.1+25</li>
             </ul>
         </div>
 <!-- RELEASE_UK_END -->

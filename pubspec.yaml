@@ -1,7 +1,7 @@
 name: olympus_tg6_manager
 description: Olympus View - WiFi Camera Manager for Olympus cameras
 publish_to: 'none'
-version: 1.4.0+24
+version: 1.4.1+25
 environment:
   sdk: '>=3.13.0 <4.0.0'
 
@@ -14,7 +14,6 @@ dependencies:
   http: ^1.6.0
   path_provider: ^2.1.6
   permission_handler: ^13.0.2
-  mobile_scanner: ^7.4.2
   wifi_iot: ^0.4.0
   shared_preferences: ^2.5.5
   url_launcher: ^6.3.2

@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:wifi_iot/wifi_iot.dart';
 
@@ -11,6 +10,7 @@ import '../l10n/l10n.dart';
 import '../services/app_logger.dart';
 import '../services/camera_wifi_connection.dart';
 import '../services/connection_history.dart';
+import '../services/local_qr_scanner.dart';
 import '../widgets/permission_explanation.dart';
 import 'qr_models.dart';
 
@@ -25,15 +25,15 @@ class QrScanScreen extends StatefulWidget {
 }
 
 class _QrScanScreenState extends State<QrScanScreen> {
-  MobileScannerController? _scanner;
   final _ssid = TextEditingController();
   final _password = TextEditingController();
   List<SavedConnection> _history = [];
   String _status = '';
   bool _busy = false;
   bool _scannerFailed = false;
+  bool _scanning = false;
 
-  bool get _isMobile => Platform.isAndroid || Platform.isIOS;
+  bool get _isMobile => Platform.isAndroid;
 
   @override
   void initState() {
@@ -41,7 +41,6 @@ class _QrScanScreenState extends State<QrScanScreen> {
     _ssid.text = widget.initialSsid ?? '';
     _password.text = widget.initialPassword ?? '';
     unawaited(_loadHistory());
-    if (_isMobile) unawaited(_initScanner());
   }
 
   Future<void> _loadHistory() async {
@@ -49,27 +48,31 @@ class _QrScanScreenState extends State<QrScanScreen> {
     if (mounted) setState(() => _history = history);
   }
 
-  Future<void> _initScanner() async {
-    final cameraPermission = await Permission.camera.request();
-    if (!cameraPermission.isGranted) {
-      if (mounted) setState(() => _scannerFailed = true);
-      return;
-    }
-
+  Future<void> _scanQr() async {
+    if (_busy || _scanning) return;
+    setState(() => _scanning = true);
     try {
-      _scanner = MobileScannerController(
-        detectionSpeed: DetectionSpeed.normal,
-        facing: CameraFacing.back,
-      );
-      if (mounted) setState(() => _scannerFailed = false);
-    } catch (e, st) {
-      AppLogger.warning(
-        'scanner init failed',
-        name: 'qr_scan',
-        error: e,
-        stackTrace: st,
-      );
-      if (mounted) setState(() => _scannerFailed = true);
+      final permission = await Permission.camera.request();
+      if (!mounted) return;
+      setState(() => _scannerFailed = !permission.isGranted);
+      if (!permission.isGranted) return;
+
+      final raw = await LocalQrScanner.scan(prompt: context.l10n.scanQr);
+      if (!mounted || raw == null) return;
+      final credentials = WifiCredentials.parseAny(raw);
+      if (credentials == null) {
+        setState(() => _status = context.l10n.unknownQr);
+        return;
+      }
+      _ssid.text = credentials.ssid;
+      _password.text = credentials.password;
+      await _connect(credentials);
+    } catch (_) {
+      // Never log the QR payload or credentials.
+      AppLogger.warning('local QR scanner failed', name: 'qr_scan');
+      if (mounted) setState(() => _status = context.l10n.connectionFailed);
+    } finally {
+      if (mounted) setState(() => _scanning = false);
     }
   }
 
@@ -82,23 +85,6 @@ class _QrScanScreenState extends State<QrScanScreen> {
     final legacyLocation = await Permission.location.request();
     if (!legacyLocation.isGranted) {
       throw StateError('Nearby WiFi permission was not granted');
-    }
-  }
-
-  Future<void> _handleBarcode(BarcodeCapture capture) async {
-    if (_busy) return;
-    for (final barcode in capture.barcodes) {
-      final raw = barcode.rawValue;
-      if (raw == null) continue;
-      final credentials = WifiCredentials.parseAny(raw);
-      if (credentials == null) {
-        if (mounted) setState(() => _status = context.l10n.unknownQr);
-        return;
-      }
-      _ssid.text = credentials.ssid;
-      _password.text = credentials.password;
-      await _connect(credentials);
-      return;
     }
   }
 
@@ -122,7 +108,6 @@ class _QrScanScreenState extends State<QrScanScreen> {
     });
 
     try {
-      await _scanner?.stop();
       // Persist credentials independently of permissions, network availability
       // and the subsequent camera probe. A failed connection must not lose QR data.
       await ConnectionHistory.save(
@@ -210,7 +195,6 @@ class _QrScanScreenState extends State<QrScanScreen> {
         : password.isEmpty ? 'NONE' : 'WPA';
     setState(() => _busy = true);
     try {
-      await _scanner?.stop();
       final saved = await CameraWifiConnection.saveSystemNetwork(
         ssid, password, security,
       );
@@ -236,7 +220,6 @@ class _QrScanScreenState extends State<QrScanScreen> {
 
   @override
   void dispose() {
-    _scanner?.dispose();
     _ssid.dispose();
     _password.dispose();
     super.dispose();
@@ -249,24 +232,20 @@ class _QrScanScreenState extends State<QrScanScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          if (_isMobile && !_scannerFailed)
-            SizedBox(
-              height: 280,
-              child: _scanner == null
-                  ? const Center(child: CircularProgressIndicator())
-                  : MobileScanner(
-                      controller: _scanner!,
-                      onDetect: _handleBarcode,
-                    ),
+          if (_isMobile)
+            FilledButton.icon(
+              onPressed: _busy || _scanning ? null : _scanQr,
+              icon: const Icon(Icons.qr_code_scanner),
+              label: Text(context.l10n.scanQr),
             ),
           if (_isMobile && _scannerFailed) ...[
             Text(context.l10n.cameraPermissionExplanation),
             TextButton(
-              onPressed: () async {
+              onPressed: _busy || _scanning ? null : () async {
                 if (await Permission.camera.isPermanentlyDenied) {
                   await openAppSettings();
                 } else {
-                  await _initScanner();
+                  await _scanQr();
                 }
               },
               child: Text(context.l10n.allowCamera),
@@ -283,7 +262,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
                 leading: const Icon(Icons.wifi),
                 title: Text(item.ssid),
                 subtitle: Text(item.lastConnectedStr),
-                onTap: () {
+                onTap: _busy || _scanning ? null : () {
                   _ssid.text = item.ssid;
                   _password.text = item.password;
                   unawaited(
@@ -322,14 +301,14 @@ class _QrScanScreenState extends State<QrScanScreen> {
           ),
           const SizedBox(height: 16),
           FilledButton(
-            onPressed: _busy ? null : _connectManual,
+            onPressed: _busy || _scanning ? null : _connectManual,
             child: Text(
               _isMobile ? context.l10n.connect : context.l10n.showInstructions,
             ),
           ),
           if (Platform.isAndroid)
             OutlinedButton(
-              onPressed: _busy ? null : _saveSystemProfile,
+              onPressed: _busy || _scanning ? null : _saveSystemProfile,
               child: Text(_saveSystemLabel),
             ),
           if (_busy) ...[

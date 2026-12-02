@@ -4,7 +4,7 @@ Formerly known as Olympus View. Existing package identity and download folder ar
 
 > Manage, download, and delete photos on Olympus and OM System cameras over the camera's local WiFi network. Camera WiFi Manager is an unofficial cross-platform alternative to OI.Share for Android, Windows, macOS, and Web.
 
-**Next Android release (prepared):** v1.4.0+24 — December 1, 2026  
+**Current source release:** v1.4.1+25 — December 2, 2026  
 **Source:** https://github.com/dpolarov/olympus-view-and-delete  
 **Latest release:** https://github.com/dpolarov/olympus-view-and-delete/releases/latest  
 **Android APK:** https://github.com/dpolarov/olympus-view-and-delete/releases/latest/download/OlympusView-Android.apk
@@ -164,11 +164,17 @@ The app supports OIS1 and OIS3 camera QR formats. These contain encoded WiFi con
 
 ## Privacy summary
 
-Camera WiFi Manager has no user accounts, advertising, developer analytics backend, or developer-operated cloud photo storage. Camera photos and saved camera WiFi credentials are handled locally by the application. Android QR recognition uses Google ML Kit through Mobile Scanner; Google may receive technical diagnostics and usage metrics as described in the full policy.
+Camera WiFi Manager has no user accounts, advertising, developer analytics backend, or developer-operated cloud photo storage. Camera photos and saved camera WiFi credentials are handled locally by the application. Starting with Android 1.4.1, QR recognition uses local ZXing without Google ML Kit. The full privacy policy retains the earlier versions' ML Kit disclosure.
 
 Full privacy policy:
 
 https://dpolarov.github.io/olympus-view-and-delete/privacy.md
+
+## v1.4.1 highlights
+
+- Replaced Android QR scanning with local ZXing; removed Mobile Scanner and Google ML Kit, including its telemetry dependencies.
+- QR scanning works without Internet access; saved camera connections, credentials and download history are preserved.
+- Smaller Android APK and AAB; no external app telemetry was observed in the tested Play release sessions.
 
 ## v1.4.0 highlights
 

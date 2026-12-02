@@ -470,7 +470,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get aboutChangelog =>
-      '• Obnovené grafitové rozhranie, kompaktná galéria a offline demo.\n• Spoločný rad sťahovania Android pre galériu a náhľad, priebeh na pozadí, zrušenie a oznámenie; prerušené úlohy možno obnoviť na pôvodnom fotoaparáte.\n• Šifrované prihlasovacie údaje fotoaparátov v Androide, bezpečnejšie mazanie a overené sťahovanie.\n• Vylepšené náhľady JPG/RAW/videa, obmedzené záložné požiadavky a trvalá vyrovnávacia pamäť; opätovné pripojenie k rovnakému fotoaparátu zachová pozíciu a filtre.\n• Zrozumiteľnejšie chyby pripojenia a zoznamu súborov, deväť jazykov a samostatná verzia Play bez externých aktualizácií.\n• Známy problém: niekedy je potrebný druhý pokus o pripojenie.';
+      '• Skenovanie QR v Androide teraz používa lokálny ZXing; Mobile Scanner, Google ML Kit a jeho telemetrické závislosti boli odstránené.\n• Skenovanie QR funguje bez internetu; uložené pripojenia, prihlasovacie údaje a história sťahovania zostávajú zachované.\n• Menšie APK a AAB; počas testovaných relácií verzie Play nebola zistená externá telemetria aplikácie.';
 
   @override
   String get debugInformation => 'Diagnostika';

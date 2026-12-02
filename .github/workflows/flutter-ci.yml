@@ -143,6 +143,10 @@ jobs:
           --dart-define=OLYMPUS_GIT_COMMIT=${BUILD_GIT_COMMIT}
           --dart-define=OLYMPUS_FLUTTER_VERSION=${FLUTTER_VERSION}
 
+      - name: Audit Play runtime dependencies
+        shell: bash
+        run: bash scripts/check_android_telemetry_dependencies.sh
+
       - name: Verify merged Play permissions
         shell: bash
         run: |

@@ -125,7 +125,7 @@ Review these in Play Console -> Policy and programs -> App content:
 - Target audience: choose the age groups the app is actually intended for. Do not select child age groups unless the app is intentionally designed for children and you are prepared to meet Families requirements.
 - Content rating: complete the IARC questionnaire accurately.
 - Data Safety: complete it using the ML Kit notes above and the behavior of all dependencies in the final AAB.
-- Foreground service: declare `connectedDevice` for user-initiated camera Wi-Fi transfers, explain why interruption is undesirable, and provide a demonstration video showing start, notification/progress and completion. Verify that users can stop the transfer. See https://support.google.com/googleplay/android-developer/answer/13392821.
+- Foreground service: declare `connectedDevice` for user-initiated camera Wi-Fi transfers, explain why interruption is undesirable, and provide a demonstration video showing start, notification/progress and completion. Verify that users can stop the transfer from the app or the download notification. The notification action cancels the existing queue rather than force-stopping the app; demonstrate it in the foreground-service video after verifying the new build. See https://support.google.com/googleplay/android-developer/answer/13392821.
 - Personal accounts created after 2023-11-13: run a closed test with at least 12 continuously opted-in testers for 14 days before applying for production access. See https://support.google.com/googleplay/android-developer/answer/14151465.
 
 ## 8. Store listing materials

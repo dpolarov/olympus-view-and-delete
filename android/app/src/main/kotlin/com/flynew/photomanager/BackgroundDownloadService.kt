@@ -11,6 +11,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.MediaScannerConnection
+import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.os.IBinder
@@ -290,6 +291,14 @@ class BackgroundDownloadService : Service() {
         )
     }
 
+    private fun cancelNotificationIntent(): PendingIntent {
+        // Unique identity per queue prevents an old notification cancelling a new queue.
+        val intent = Intent(this, DownloadCancelReceiver::class.java)
+            .setAction(DownloadCancelReceiver.ACTION_CANCEL)
+            .setData(Uri.parse("cwm-download://cancel/$queueToken"))
+        return PendingIntent.getBroadcast(this, 0, intent, PendingIntent.FLAG_IMMUTABLE)
+    }
+
     private fun buildProgressNotification(done: Int, total: Int, filename: String): Notification {
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             Notification.Builder(this, CHANNEL_PROGRESS)
@@ -304,6 +313,13 @@ class BackgroundDownloadService : Service() {
             .setContentText("$done / $total · $filename")
             .setOnlyAlertOnce(true)
             .setOngoing(true)
+            .addAction(
+                Notification.Action.Builder(
+                    null,
+                    text(R.string.native_cancel_downloads),
+                    cancelNotificationIntent(),
+                ).build(),
+            )
             .setProgress(total, done.coerceAtMost(total), false)
             .build()
     }
@@ -426,6 +442,7 @@ class BackgroundDownloadService : Service() {
 
         private var activeItem: JSONObject? = null
         @Volatile private var cancelActive = false
+        @Volatile private var queueToken = ""
         private var activeConnection: HttpURLConnection? = null
         private var activeInput: InputStream? = null
         private var queueError: String? = null
@@ -458,8 +475,10 @@ class BackgroundDownloadService : Service() {
             }
         }
 
-        fun cancelAll(context: Context) {
+        fun cancelAll(context: Context, expectedToken: String? = null) {
             val resources = synchronized(lock) {
+                if (expectedToken != null &&
+                    (!isRunning || queueToken != expectedToken)) return
                 pending.forEach { keys.remove(it.getString("historyKey")) }
                 total -= pending.size
                 pending.clear()
@@ -500,6 +519,7 @@ class BackgroundDownloadService : Service() {
             }
             persist(context)
             if (!isRunning && pending.isNotEmpty()) {
+                queueToken = java.util.UUID.randomUUID().toString()
                 isRunning = true
                 try {
                     launch()

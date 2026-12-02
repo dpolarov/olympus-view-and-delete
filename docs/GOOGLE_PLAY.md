@@ -107,30 +107,13 @@ https://dpolarov.github.io/olympus-view-and-delete/privacy.html
 
 The same Privacy Policy is linked from the application's About dialog.
 
-## 6. Data Safety — important ML Kit disclosure
+## 6. Data Safety — ZXing from 1.4.1
 
-Do not answer the Data Safety form with a blanket "no data collected".
+Starting with Android 1.4.1+25, the Play flavor uses the native local ZXing QR scanner. Mobile Scanner, ML Kit and their telemetry dependencies were removed. The dependency audit, APK/AAB inspection and physical network observations for the unchanged scanner code are recorded in [OFFLINE_QR_QA_RESULTS.md](OFFLINE_QR_QA_RESULTS.md) and [OFFLINE_QR_QA_EVIDENCE.md](OFFLINE_QR_QA_EVIDENCE.md). No external app telemetry was observed. Camera traffic is local HTTP and the Play build does not check GitHub for updates. The website and its analytics are separate.
 
-The app itself does not upload photos, QR contents, Wi-Fi passwords, SSIDs, or physical location to an Olympus View backend. However, Android QR scanning is implemented with Google ML Kit through `mobile_scanner`.
+For the Data Safety declaration, evaluate the actual versions on applicable Play tracks, including any older version with ML Kit, and the local exchange of file paths/commands with the user's own camera. The internal-only testing exemption applies only while the app is distributed exclusively there. Do not equate absence of telemetry with blanket proof of no data collection under Play definitions. Do not declare physical location collected merely because Android <= 12L requires a location permission for Wi-Fi APIs.
 
-Google's ML Kit disclosure documentation says that ML Kit may collect technical data for diagnostics and usage analytics, including:
-
-- device information;
-- application/package and version information;
-- per-installation/device-or-other identifiers;
-- performance metrics;
-- API configuration;
-- feature events and error codes.
-
-Google states that the QR/image input and recognition result are processed on-device and are not sent to Google. Google also states that the listed ML Kit telemetry is encrypted in transit and is not shared by ML Kit with third parties.
-
-When completing the Play form, compare the current form categories with the current ML Kit disclosure documentation. At minimum, review the categories covering:
-
-- **App info and performance / Diagnostics**;
-- **Device or other IDs**;
-- purposes related to diagnostics and usage analytics.
-
-Do not declare physical location as collected by Olympus View: the legacy location permission exists only because Android <= 12L ties certain Wi-Fi APIs to location permission, and Olympus View does not derive or transmit physical location.
+The previous Android version 1.4.0+24 used Google ML Kit through Mobile Scanner, which may send Google technical diagnostics, app/device/install identifiers, performance metrics and usage events. The [privacy policy](privacy.md) retains that historical disclosure. Review the current [Google Play Data Safety requirements](https://support.google.com/googleplay/android-developer/answer/10787469) before submitting the form.
 
 ## 7. App content declarations
 

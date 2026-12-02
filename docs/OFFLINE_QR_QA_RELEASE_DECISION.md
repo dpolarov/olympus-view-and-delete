@@ -1,0 +1,3 @@
+# Offline QR release decision — 2026-12-02
+
+The maintainer approved release preparation for 1.4.1+25 after the physical QA reports. The reports remain unmodified as evidence, including the agent's original NOT READY assessment. The three unrun physical cases (QR08, QR12, QR17) are accepted as nonblocking for this scoped change; existing parser tests cover the WIFI and unrelated QR formats. No additional extended hardware regression run is required. Final CI, signing and Play installation checks are still required. The Data Safety form must reflect the actual applicable tracks and local transfer classification. No approval or final artifact verification is implied by this record.

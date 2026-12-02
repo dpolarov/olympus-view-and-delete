@@ -1,6 +1,6 @@
 # Camera WiFi Manager Privacy Policy
 
-> Effective date: November 30, 2026. Camera WiFi Manager is an unofficial camera utility. It has no user accounts, advertising, developer-operated analytics backend, or developer-operated cloud photo storage. Camera photos and camera WiFi credentials are handled locally on the user's device. The Android QR scanner uses Google ML Kit, which may send Google technical diagnostics and usage metrics as described below. The project website and hosted Web app use third-party web analytics as described in the website section below; this analytics is not included in the Android or Windows applications.
+> Effective date for version 1.4.1 and later: December 2, 2026. Camera WiFi Manager is an unofficial camera utility. It has no user accounts, advertising, developer-operated analytics backend, or developer-operated cloud photo storage. Camera photos and camera WiFi credentials are handled locally on the user's device. Starting with Android 1.4.1, QR recognition uses local ZXing and no ML Kit or third-party analytics SDK. Earlier releases used ML Kit as described below. The project website and hosted Web app use third-party web analytics as described in the website section below; this analytics is not included in the Android or Windows applications.
 
 The application was previously named Olympus View. The Android package identity is unchanged. Demo gallery actions are simulated in memory and do not transfer or delete real files.
 
@@ -24,13 +24,15 @@ Camera WiFi Manager does not use nearby WiFi information to derive, store, or tr
 
 Camera permission is used only to scan a camera QR code containing connection information. QR image input and recognized barcode contents are processed on the device and are not sent by Camera WiFi Manager to the developer.
 
-On Android, QR recognition is provided through Google ML Kit via the Mobile Scanner library. According to Google's ML Kit documentation, image recognition processing happens on-device and the image and recognition output are not sent to Google. ML Kit may send Google technical data such as device and application information, per-installation identifiers, performance metrics, API configuration, feature events, and error codes for diagnostics and usage analytics. Google states that this data is encrypted in transit and is not transferred by ML Kit to third parties.
+Starting with Android 1.4.1 (build 25), the QR scanner uses ZXing locally. It does not save camera frames or send QR images or decoded content to an external recognition or analytics service. The Android Play build does not include third-party analytics SDKs.
+
+**Historical disclosure for Android versions through 1.4.0:** QR recognition was provided through Google ML Kit via the Mobile Scanner library. According to Google's ML Kit documentation, image recognition processing happens on-device and the image and recognition output are not sent to Google. ML Kit may send Google technical data such as device and application information, per-installation identifiers, performance metrics, API configuration, feature events, and error codes for diagnostics and usage analytics. Google states that this data is encrypted in transit and is not transferred by ML Kit to third parties.
 
 ## Saved camera credentials
 
 If the user saves or reconnects to a camera, Camera WiFi Manager can store the camera SSID, WiFi password, security type, optional Bluetooth metadata, camera name, and last connection time in the app's local storage.
 
-This information is used only to reconnect to the camera and is not sent to the Camera WiFi Manager developer. Android application backup is disabled to reduce the chance of camera credentials being copied to cloud backup.
+This information is used only to reconnect to the camera and is not sent to the Camera WiFi Manager developer. On Android, saved credentials are encrypted using Android Keystore-backed storage. Android application backup is disabled.
 
 Saved camera entries can be removed from the connection screen. Uninstalling the application removes its app-local data.
 
@@ -44,7 +46,9 @@ Camera WiFi Manager does not upload them to a developer-operated server or cloud
 
 Compatible cameras expose a local HTTP interface, normally at `192.168.0.10`.
 
-The Android app permits cleartext HTTP only for that local camera address; unrelated network traffic is not granted a general cleartext exception.
+The Android app permits cleartext HTTP only for that local camera address; unrelated network traffic is not granted a general cleartext exception. Local requests include file paths and commands for the user's camera. No developer server receives the camera files or connection credentials.
+
+The Google Play flavor does not perform the GitHub update check. The direct-download GitHub flavor may contact GitHub to check and download application updates. External project links open in the user's browser when selected; the separate website policy below applies there.
 
 ## Advertising and accounts
 
@@ -64,7 +68,7 @@ The website feedback form is not embedded in the Android app and is not required
 
 App-local camera history and caches remain on the device until the user removes them, clears application data, or uninstalls the application.
 
-Camera WiFi Manager does not maintain a server-side account database.
+Camera WiFi Manager does not maintain a server-side account database. Downloaded photos and videos in shared device storage can be managed separately using the device's file or gallery tools.
 
 To request deletion of information previously sent through the project website feedback form, use the feedback form and identify the request as a privacy/deletion request.
 

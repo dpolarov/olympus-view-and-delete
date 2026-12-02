@@ -925,7 +925,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutChangelog.
   ///
   /// In en, this message translates to:
-  /// **'• Refreshed graphite interface, compact gallery controls and offline demo mode.\n• One Android FIFO download queue for viewer and gallery, background progress, cancellation and completion notification; interrupted jobs can be resumed on the original camera.\n• Encrypted saved camera credentials on Android, safer file deletion and validated downloads.\n• Improved JPG/RAW/video previews, bounded fallback requests and persistent caching; same-camera reconnect retains gallery position and filters.\n• Clearer connection and file-list errors, nine interface languages and a separate Play build without external updates.\n• Known issue: reconnecting may occasionally require a second Retry.'**
+  /// **'• Replaced Android QR scanning with local ZXing; removed Mobile Scanner and Google ML Kit, including its telemetry dependencies.\n• QR scanning works without Internet access; saved camera connections, credentials and download history are preserved.\n• Smaller Android APK and AAB; no external app telemetry was observed in the tested Play release sessions.'**
   String get aboutChangelog;
 
   /// No description provided for @debugInformation.

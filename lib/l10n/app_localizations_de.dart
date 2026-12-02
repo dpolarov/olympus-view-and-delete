@@ -474,7 +474,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aboutChangelog =>
-      '• Überarbeitete Graphit-Oberfläche, kompakte Galerie und Offline-Demomodus.\n• Gemeinsame Android-Download-Warteschlange für Galerie und Vorschau mit Hintergrundfortschritt, Abbruch und Abschlussmeldung; unterbrochene Aufträge lassen sich an der ursprünglichen Kamera fortsetzen.\n• Verschlüsselte Kamerazugangsdaten unter Android, sichereres Löschen und geprüfte Downloads.\n• Verbesserte JPG-, RAW- und Videovorschauen, begrenzte Ersatzanfragen und dauerhafter Cache; erneute Verbindung zur selben Kamera erhält Position und Filter.\n• Verständlichere Verbindungs- und Dateilistenfehler, neun Sprachen und separate Play-Version ohne externe Updates.\n• Bekanntes Problem: Gelegentlich ist ein zweiter Verbindungsversuch nötig.';
+      '• Android-QR-Scanner durch lokales ZXing ersetzt; Mobile Scanner, Google ML Kit und dessen Telemetrie-Abhängigkeiten entfernt.\n• QR-Scan funktioniert ohne Internet; gespeicherte Kameraverbindungen, Zugangsdaten und Downloadverlauf bleiben erhalten.\n• Kleinere APK und AAB; in den geprüften Play-Sitzungen wurde keine externe App-Telemetrie beobachtet.';
 
   @override
   String get debugInformation => 'Diagnoseinformationen';

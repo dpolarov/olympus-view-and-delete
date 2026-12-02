@@ -134,7 +134,7 @@
   "nativeProgressDescription": "Progression des téléchargements photo et vidéo",
   "nativeCompleteChannel": "Téléchargement terminé",
   "nativeCompleteDescription": "Alertes de fin des téléchargements de l’appareil photo",
-  "aboutChangelog": "• Interface graphite renouvelée, commandes compactes et mode démo hors ligne.\n• File de téléchargement Android commune à la galerie et à la visionneuse, avec progression en arrière-plan, annulation et notification finale ; reprise des tâches interrompues sur la caméra d’origine.\n• Identifiants Wi-Fi des appareils photo chiffrés sur Android, suppression plus sûre et validation des téléchargements.\n• Aperçus JPG/RAW/vidéo améliorés, requêtes de secours limitées et cache persistant ; la reconnexion conserve la position et les filtres pour la même caméra.\n• Erreurs de connexion et de liste plus claires, neuf langues et version Play distincte sans mises à jour externes.\n• Problème connu : une deuxième tentative de connexion est parfois nécessaire.",
+  "aboutChangelog": "• Le lecteur QR Android utilise désormais ZXing en local ; Mobile Scanner, Google ML Kit et ses dépendances de télémétrie ont été supprimés.\n• La lecture QR fonctionne sans Internet ; les connexions enregistrées, les identifiants Wi-Fi et l’historique des téléchargements sont conservés.\n• APK et AAB plus petits ; aucune télémétrie externe de l’application observée pendant les sessions Play testées.",
   "debugInformation": "Informations de diagnostic",
   "refresh": "Actualiser",
   "debugCopied": "Rapport de diagnostic copié.",

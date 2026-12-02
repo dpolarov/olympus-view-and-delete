@@ -16,6 +16,8 @@ def resource_text(catalog):
         for index, placeholder in enumerate(placeholders, 1):
             value = value.replace('{' + placeholder + '}', f'%{index}$s')
         ET.SubElement(resources, 'string', {'name': name}).text = value.replace("'", "\\'")
+    # Reuse the app's existing cancel-queue label in the native notification.
+    ET.SubElement(resources, 'string', {'name': 'native_cancel_downloads'}).text = catalog['cancelDownloads'].replace("'", "\\'")
     ET.indent(resources, space='    ')
     return ET.tostring(resources, encoding='unicode', xml_declaration=True) + '\n'
 

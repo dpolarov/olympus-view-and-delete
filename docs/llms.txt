@@ -6,8 +6,13 @@ Formerly known as Olympus View. Existing package identity and download folder ar
 
 Camera WiFi Manager is an unofficial community project and is not affiliated with, endorsed by, or sponsored by OM Digital Solutions, Olympus Corporation, or OM System.
 
-Latest verified published release before this source update: **v1.4.1 (build 25)**.
-Current source release: **v1.4.2 (build 26), December 2, 2026**. Check the latest release link for published binaries; Google Play publication is separate.
+Latest verified published release before this source update: **v1.4.2 (build 26)**.
+Current source release: **v1.4.3 (build 27), December 2, 2026**. Check the latest release link for published binaries; Google Play publication is separate.
+
+- Cancel the download queue directly from the Android notification.
+- Includes the offline QR scanner and new app icon from previous releases.
+
+## Previous release v1.4.2
 
 - New Camera WiFi Manager icon for Android and the Web app.
 - Includes all improvements from 1.4.1, including local ZXing QR recognition without ML Kit.

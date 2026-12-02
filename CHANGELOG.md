@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.2] - 2026-12-02
+
+### Changed
+- New Camera WiFi Manager icon for Android and the Web app, using the approved camera, Wi-Fi and photo artwork.
+- Updated Android regular, round and adaptive launcher resources. Windows and macOS icons are unchanged.
+- Includes all 1.4.1 improvements, including local ZXing QR recognition without ML Kit.
+- Version **1.4.2+26**; package ID and signing keys unchanged.
+
 ## [1.4.1] - 2026-12-02
 
 ### Changed

@@ -475,7 +475,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aboutChangelog =>
-      '• Le lecteur QR Android utilise désormais ZXing en local ; Mobile Scanner, Google ML Kit et ses dépendances de télémétrie ont été supprimés.\n• La lecture QR fonctionne sans Internet ; les connexions enregistrées, les identifiants Wi-Fi et l’historique des téléchargements sont conservés.\n• APK et AAB plus petits ; aucune télémétrie externe de l’application observée pendant les sessions Play testées.';
+      '• Nouvelle icône Camera WiFi Manager pour Android et l’application Web.\n• Le lecteur QR Android utilise désormais ZXing en local ; Mobile Scanner, Google ML Kit et ses dépendances de télémétrie ont été supprimés.\n• La lecture QR fonctionne sans Internet ; les connexions enregistrées, les identifiants Wi-Fi et l’historique des téléchargements sont conservés.\n• APK et AAB plus petits ; aucune télémétrie externe de l’application observée pendant les sessions Play testées.';
 
   @override
   String get debugInformation => 'Informations de diagnostic';

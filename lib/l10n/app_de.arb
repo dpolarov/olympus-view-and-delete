@@ -134,7 +134,7 @@
   "nativeProgressDescription": "Downloadfortschritt für Fotos und Videos",
   "nativeCompleteChannel": "Download abgeschlossen",
   "nativeCompleteDescription": "Meldungen nach Abschluss der Kamera-Downloads",
-  "aboutChangelog": "• Neues Camera WiFi Manager-Symbol für Android und die Web-App.\n• Android-QR-Scanner durch lokales ZXing ersetzt; Mobile Scanner, Google ML Kit und dessen Telemetrie-Abhängigkeiten entfernt.\n• QR-Scan funktioniert ohne Internet; gespeicherte Kameraverbindungen, Zugangsdaten und Downloadverlauf bleiben erhalten.\n• Kleinere APK und AAB; in den geprüften Play-Sitzungen wurde keine externe App-Telemetrie beobachtet.",
+  "aboutChangelog": "• Download-Warteschlange direkt über die Android-Benachrichtigung abbrechen.\n• Neues Camera WiFi Manager-Symbol für Android und die Web-App.\n• Android-QR-Scanner durch lokales ZXing ersetzt; Mobile Scanner, Google ML Kit und dessen Telemetrie-Abhängigkeiten entfernt.\n• QR-Scan funktioniert ohne Internet; gespeicherte Kameraverbindungen, Zugangsdaten und Downloadverlauf bleiben erhalten.\n• Kleinere APK und AAB; in den geprüften Play-Sitzungen wurde keine externe App-Telemetrie beobachtet.",
   "debugInformation": "Diagnoseinformationen",
   "refresh": "Aktualisieren",
   "debugCopied": "Diagnosebericht in die Zwischenablage kopiert.",

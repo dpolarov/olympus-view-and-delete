@@ -470,7 +470,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get aboutChangelog =>
-      '• Нова іконка Camera WiFi Manager для Android і Web-застосунку.\n• QR-сканер Android замінено на локальний ZXing; Mobile Scanner, Google ML Kit та його залежності телеметрії вилучено.\n• QR-сканування працює без інтернету; збережені камери, паролі та історія завантажень залишаються.\n• Зменшено розмір APK та AAB; у перевірених сеансах Play-версії зовнішньої телеметрії застосунку не виявлено.';
+      '• Скасування черги завантажень безпосередньо зі сповіщення Android.\n• Нова іконка Camera WiFi Manager для Android і Web-застосунку.\n• QR-сканер Android замінено на локальний ZXing; Mobile Scanner, Google ML Kit та його залежності телеметрії вилучено.\n• QR-сканування працює без інтернету; збережені камери, паролі та історія завантажень залишаються.\n• Зменшено розмір APK та AAB; у перевірених сеансах Play-версії зовнішньої телеметрії застосунку не виявлено.';
 
   @override
   String get debugInformation => 'Діагностика';

@@ -24,6 +24,8 @@ import android.os.StatFs
 import android.os.SystemClock
 import android.provider.MediaStore
 import android.provider.Settings
+import com.google.zxing.client.android.Intents
+import com.journeyapps.barcodescanner.ScanOptions
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -35,10 +37,20 @@ import java.util.TimeZone
 class MainActivity : FlutterActivity() {
     private var saveNetworkResult: MethodChannel.Result? = null
     private val saveNetworkRequestCode = 4721
+    private val qrScanRequestCode = 4722
+    private var qrScanResult: MethodChannel.Result? = null
 
     @Suppress("DEPRECATION")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == qrScanRequestCode) {
+            val result = qrScanResult
+            qrScanResult = null
+            val raw = if (resultCode == Activity.RESULT_OK)
+                data?.getStringExtra(Intents.Scan.RESULT) else null
+            result?.success(raw)
+            return
+        }
         if (requestCode != saveNetworkRequestCode) return
         val result = saveNetworkResult ?: return
         saveNetworkResult = null
@@ -95,6 +107,43 @@ class MainActivity : FlutterActivity() {
         registerBackgroundDownloadChannel(flutterEngine)
         registerUpdateChannel(flutterEngine)
         registerDebugInfoChannel(flutterEngine)
+        registerQrChannel(flutterEngine)
+    }
+
+    private fun registerQrChannel(flutterEngine: FlutterEngine) {
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.flynew.photomanager/local_qr")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "scan") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                if (qrScanResult != null) {
+                    result.error("scanner_busy", "QR scanner already open", null)
+                    return@setMethodCallHandler
+                }
+                if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                    result.error("camera_permission_required", "Camera permission is required", null)
+                    return@setMethodCallHandler
+                }
+                openLocalQrScanner(call.argument<String>("prompt").orEmpty(), result)
+            }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun openLocalQrScanner(prompt: String, result: MethodChannel.Result) {
+        try {
+            val options = ScanOptions()
+                .setDesiredBarcodeFormats(ScanOptions.QR_CODE)
+                .setPrompt(prompt)
+                .setBeepEnabled(false)
+                .setBarcodeImageEnabled(false)
+                .setOrientationLocked(false)
+            qrScanResult = result
+            startActivityForResult(options.createScanIntent(this), qrScanRequestCode)
+        } catch (_: Exception) {
+            qrScanResult = null
+            result.error("scanner_unavailable", "Unable to open local QR scanner", null)
+        }
     }
 
     private fun registerMediaStoreChannel(flutterEngine: FlutterEngine) {

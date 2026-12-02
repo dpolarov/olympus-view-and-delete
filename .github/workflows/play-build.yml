@@ -116,6 +116,9 @@ jobs:
       - name: Verify Android 16 KB page-size compatibility
         shell: bash
         run: bash scripts/check_android_16kb.sh build/app/outputs/flutter-apk/app-play-release.apk
+      - name: Audit Play runtime dependencies
+        shell: bash
+        run: bash scripts/check_android_telemetry_dependencies.sh
       - name: Verify Play APK identity and permissions
         shell: bash
         run: |

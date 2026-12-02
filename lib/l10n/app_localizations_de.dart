@@ -474,7 +474,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aboutChangelog =>
-      '• Android-QR-Scanner durch lokales ZXing ersetzt; Mobile Scanner, Google ML Kit und dessen Telemetrie-Abhängigkeiten entfernt.\n• QR-Scan funktioniert ohne Internet; gespeicherte Kameraverbindungen, Zugangsdaten und Downloadverlauf bleiben erhalten.\n• Kleinere APK und AAB; in den geprüften Play-Sitzungen wurde keine externe App-Telemetrie beobachtet.';
+      '• Neues Camera WiFi Manager-Symbol für Android und die Web-App.\n• Android-QR-Scanner durch lokales ZXing ersetzt; Mobile Scanner, Google ML Kit und dessen Telemetrie-Abhängigkeiten entfernt.\n• QR-Scan funktioniert ohne Internet; gespeicherte Kameraverbindungen, Zugangsdaten und Downloadverlauf bleiben erhalten.\n• Kleinere APK und AAB; in den geprüften Play-Sitzungen wurde keine externe App-Telemetrie beobachtet.';
 
   @override
   String get debugInformation => 'Diagnoseinformationen';

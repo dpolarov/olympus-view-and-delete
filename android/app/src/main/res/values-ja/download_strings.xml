@@ -16,4 +16,5 @@
     <string name="native_update_channel">アプリの更新</string>
     <string name="native_update_description">アプリ更新の準備完了通知</string>
     <string name="native_updating">アプリの更新をダウンロード中</string>
+    <string name="native_cancel_downloads">ダウンロードをキャンセル</string>
 </resources>

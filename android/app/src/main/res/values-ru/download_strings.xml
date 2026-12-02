@@ -16,4 +16,5 @@
     <string name="native_update_channel">Обновления приложения</string>
     <string name="native_update_description">Уведомления о готовности обновления</string>
     <string name="native_updating">Загрузка обновления приложения</string>
+    <string name="native_cancel_downloads">Отменить загрузки</string>
 </resources>

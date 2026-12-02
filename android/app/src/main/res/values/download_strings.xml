@@ -16,4 +16,5 @@
     <string name="native_update_channel">Application updates</string>
     <string name="native_update_description">Alerts when an application update is ready</string>
     <string name="native_updating">Downloading application update</string>
+    <string name="native_cancel_downloads">Cancel downloads</string>
 </resources>

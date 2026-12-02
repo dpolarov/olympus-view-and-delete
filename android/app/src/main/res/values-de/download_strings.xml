@@ -16,4 +16,5 @@
     <string name="native_update_channel">App-Updates</string>
     <string name="native_update_description">Meldungen zu verfügbaren App-Updates</string>
     <string name="native_updating">App-Update wird heruntergeladen</string>
+    <string name="native_cancel_downloads">Downloads abbrechen</string>
 </resources>

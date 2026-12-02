@@ -134,7 +134,7 @@
   "nativeProgressDescription": "Průběh stahování fotografií a videí",
   "nativeCompleteChannel": "Stahování dokončeno",
   "nativeCompleteDescription": "Oznámení po dokončení stahování z fotoaparátu",
-  "aboutChangelog": "• Nová ikona Camera WiFi Manager pro Android a webovou aplikaci.\n• Skenování QR v Androidu nyní používá místní ZXing; Mobile Scanner, Google ML Kit a jeho telemetrické závislosti byly odstraněny.\n• Skenování QR funguje bez internetu; uložená připojení, přihlašovací údaje a historie stahování zůstávají zachovány.\n• Menší APK a AAB; při testovaných relacích verze Play nebyla zjištěna externí telemetrie aplikace.",
+  "aboutChangelog": "• Zrušení fronty stahování přímo z oznámení Androidu.\n• Nová ikona Camera WiFi Manager pro Android a webovou aplikaci.\n• Skenování QR v Androidu nyní používá místní ZXing; Mobile Scanner, Google ML Kit a jeho telemetrické závislosti byly odstraněny.\n• Skenování QR funguje bez internetu; uložená připojení, přihlašovací údaje a historie stahování zůstávají zachovány.\n• Menší APK a AAB; při testovaných relacích verze Play nebyla zjištěna externí telemetrie aplikace.",
   "debugInformation": "Diagnostika",
   "refresh": "Obnovit",
   "debugCopied": "Diagnostická zpráva zkopírována do schránky.",

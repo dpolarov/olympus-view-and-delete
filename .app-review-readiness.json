@@ -1,5 +1,5 @@
 {
-  "build": "1.4.2 (26) — launcher icon update; offline QR physical QA on same scanner code 1.4.0 (24)",
+  "build": "1.4.3 (27) — notification cancellation; offline QR physical QA on same scanner code 1.4.0 (24)",
   "checked_on": "2026-12-02",
   "enforce": false,
   "checks": {
@@ -12,7 +12,7 @@
     "iap_reachable_by_reviewer": "n/a"
   },
   "notes": {
-    "demo_account": "No account or authentication. Offline demo physically verified on local Play release with ZXing; store-delivered 1.4.2 remains to be verified.",
+    "demo_account": "No account or authentication. Offline demo physically verified on local Play release with ZXing; store-delivered 1.4.3 remains to be verified.",
     "live_backend": "No developer backend; hardware camera connects locally.",
     "account_deletion_device_test": "No user accounts.",
     "iap_reachable_by_reviewer": "Free application without purchases.",

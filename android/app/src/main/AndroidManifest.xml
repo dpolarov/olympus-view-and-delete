@@ -71,6 +71,10 @@
             android:screenOrientation="unspecified"
             tools:replace="android:screenOrientation"/>
 
+        <receiver
+            android:name=".DownloadCancelReceiver"
+            android:exported="false"/>
+
         <service
             android:name=".BackgroundDownloadService"
             android:exported="false"

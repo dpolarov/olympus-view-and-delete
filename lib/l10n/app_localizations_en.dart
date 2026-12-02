@@ -468,7 +468,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutChangelog =>
-      '• New Camera WiFi Manager icon for Android and the Web app.\n• Replaced Android QR scanning with local ZXing; removed Mobile Scanner and Google ML Kit, including its telemetry dependencies.\n• QR scanning works without Internet access; saved camera connections, credentials and download history are preserved.\n• Smaller Android APK and AAB; no external app telemetry was observed in the tested Play release sessions.';
+      '• Cancel the download queue directly from the Android notification.\n• New Camera WiFi Manager icon for Android and the Web app.\n• Replaced Android QR scanning with local ZXing; removed Mobile Scanner and Google ML Kit, including its telemetry dependencies.\n• QR scanning works without Internet access; saved camera connections, credentials and download history are preserved.\n• Smaller Android APK and AAB; no external app telemetry was observed in the tested Play release sessions.';
 
   @override
   String get debugInformation => 'Debug information';

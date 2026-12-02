@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.3] - 2026-12-02
+
+### Added
+- Cancel the entire camera download queue directly from the Android foreground notification, using the existing cancellation path. The action is localized in all nine languages.
+- Includes the offline ZXing scanner and new launcher artwork from 1.4.1 and 1.4.2.
+- Version **1.4.3+27**; no new dependencies or permissions; package ID and signing keys unchanged.
+
 ## [1.4.2] - 2026-12-02
 
 ### Changed

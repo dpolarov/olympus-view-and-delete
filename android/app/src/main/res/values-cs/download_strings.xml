@@ -16,4 +16,5 @@
     <string name="native_update_channel">Aktualizace aplikace</string>
     <string name="native_update_description">Oznámení o připravené aktualizaci</string>
     <string name="native_updating">Stahování aktualizace aplikace</string>
+    <string name="native_cancel_downloads">Zrušit stahování</string>
 </resources>

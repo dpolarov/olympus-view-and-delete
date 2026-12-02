@@ -16,4 +16,5 @@
     <string name="native_update_channel">Оновлення застосунку</string>
     <string name="native_update_description">Сповіщення про готовність оновлення</string>
     <string name="native_updating">Завантаження оновлення застосунку</string>
+    <string name="native_cancel_downloads">Скасувати завантаження</string>
 </resources>

@@ -16,4 +16,5 @@
     <string name="native_update_channel">Mises à jour de l’application</string>
     <string name="native_update_description">Alertes de disponibilité des mises à jour</string>
     <string name="native_updating">Téléchargement de la mise à jour</string>
+    <string name="native_cancel_downloads">Annuler les téléchargements</string>
 </resources>

@@ -134,7 +134,7 @@
   "nativeProgressDescription": "Postęp pobierania zdjęć i filmów",
   "nativeCompleteChannel": "Pobieranie zakończone",
   "nativeCompleteDescription": "Powiadomienia o zakończeniu pobierania z aparatu",
-  "aboutChangelog": "• Odświeżony grafitowy interfejs, kompaktowa galeria i tryb demonstracyjny offline.\n• Wspólna kolejka pobierania Android dla galerii i podglądu, postęp w tle, anulowanie i powiadomienie; przerwane zadania można wznowić z pierwotnego aparatu.\n• Szyfrowane dane dostępowe aparatów na Androidzie, bezpieczniejsze usuwanie i weryfikacja pobrań.\n• Ulepszone podglądy JPG/RAW/wideo, ograniczone żądania zapasowe i trwała pamięć podręczna; ponowne połączenie zachowuje pozycję i filtry tej samej kamery.\n• Czytelniejsze błędy połączenia i listy plików, dziewięć języków oraz osobna wersja Play bez zewnętrznych aktualizacji.\n• Znany problem: czasem potrzebna jest druga próba połączenia.",
+  "aboutChangelog": "• Skaner QR Android zastąpiono lokalnym ZXing; usunięto Mobile Scanner, Google ML Kit i jego zależności telemetryczne.\n• Skanowanie QR działa bez Internetu; zapisane połączenia, dane Wi-Fi i historia pobierania pozostają zachowane.\n• Mniejsze pliki APK i AAB; podczas sprawdzonych sesji wersji Play nie zaobserwowano zewnętrznej telemetrii aplikacji.",
   "debugInformation": "Diagnostyka",
   "refresh": "Odśwież",
   "debugCopied": "Raport diagnostyczny skopiowano do schowka.",

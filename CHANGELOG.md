@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.4.1] - 2026-12-02
+
+### Changed
+- Replaced Android QR scanning with local ZXing; removed Mobile Scanner and Google ML Kit, including its telemetry dependencies.
+- QR scanning works without Internet access; saved camera connections, credentials and download history are preserved.
+- Smaller Android APK and AAB; no external app telemetry was observed in the tested Play release sessions.
+
+### Verification
+- OM-1 physical QA on the same ZXing code: 14 of 17 scenarios passed; three not run (unrelated QR, standard WIFI QR, manual connection). Offline QR, local connection, JPG/ORF downloads and existing credentials/history passed. 169 automated tests passed. No external app telemetry observed during the tested Play sessions; the LAN exchange and track coverage still need consideration in Data Safety.
+- Compared local Play release artifacts: APK 74.46 → 58.17 MB (-21.9%); AAB 65.98 → 56.81 MB (-13.9%). Actual Play delivery size varies by device.
+- Version **1.4.1+25**; package ID and signing keys unchanged.
+
 ## [1.4.0] - 2026-12-01
 
 This release includes the previously prepared v1.3.14 changes and the Android/Google Play readiness improvements. Camera WiFi Manager is the new name; the package and permanent production signing identity are unchanged.

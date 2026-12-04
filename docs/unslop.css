@@ -108,6 +108,23 @@ input:focus-visible, textarea:focus-visible {
   gap: clamp(48px, 6vw, 96px);
 }
 .hero-copy { min-width: 0; }
+.hero-testing {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 520px;
+  margin: 0 0 24px;
+}
+.hero-testing .testing-qr { display: block; flex: 0 0 123px; }
+.hero-testing .testing-qr img { display: block; width: 123px; height: 123px; }
+.hero-testing .testing-link { font-size: 16px; font-weight: 650; color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.hero-testing .testing-link:hover { color: var(--accent); }
+.hero .hero-testing p { margin: 6px 0 0; color: var(--text-muted); font-size: 13px; line-height: 1.45; }
+@media (max-width: 640px) {
+  .hero-testing { gap: 12px; }
+  .hero-testing .testing-qr { flex-basis: 123px; }
+  .hero-testing .testing-link { font-size: 15px; }
+}
 .hero p.hero-kicker {
   display: flex;
   align-items: center;

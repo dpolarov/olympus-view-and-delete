@@ -63,10 +63,7 @@ Unlike the official **OI.Share** app, Camera WiFi Manager can:
 
 ## Screenshots
 
-| Photo Gallery | QR Scan & Connect |
-|:---:|:---:|
-| ![Gallery](docs/img/gallery.png) | ![Connect](docs/img/connect.png) |
-| OM-1, 3788 files | WiFi connection screen |
+<img src="docs/img/gallery-om1.webp" width="480" alt="OM-1 gallery with download queue">
 
 ## Installation
 
@@ -234,10 +231,7 @@ sponsored by OM Digital Solutions, Olympus Corporation, or OM System.
 
 ## Скріншоти
 
-| Галерея фото | QR сканування |
-|:---:|:---:|
-| ![Gallery](docs/img/gallery.png) | ![Connect](docs/img/connect.png) |
-| OM-1, 3788 файлів | Підключення до WiFi |
+<img src="docs/img/gallery-om1.webp" width="480" alt="Галерея OM-1 із чергою завантажень">
 
 ## Встановлення
 
@@ -365,10 +359,7 @@ flutter build web --release
 
 ## Скриншоты
 
-| Галерея фото | QR сканирование |
-|:---:|:---:|
-| ![Gallery](docs/img/gallery.png) | ![Connect](docs/img/connect.png) |
-| OM-1, 3788 файлов | Подключение к WiFi |
+<img src="docs/img/gallery-om1.webp" width="480" alt="Галерея OM-1 с очередью загрузок">
 
 ## Установка
 

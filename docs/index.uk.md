@@ -7,7 +7,10 @@
 **Поточна версія вихідного коду:** v1.4.3+27 — 2 грудня 2026  
 **Вихідний код:** https://github.com/dpolarov/olympus-view-and-delete  
 **Останній реліз:** https://github.com/dpolarov/olympus-view-and-delete/releases/latest  
-**Android APK:** https://github.com/dpolarov/olympus-view-and-delete/releases/latest/download/OlympusView-Android.apk
+**Android APK:** https://github.com/dpolarov/olympus-view-and-delete/releases/latest/download/OlympusView-Android.apk  
+**[Приєднатися до закритого тестування Google Play](https://play.google.com/apps/testing/com.flynew.photomanager)**
+
+Увійдіть у запрошений обліковий запис Google, підтвердьте участь і встановіть застосунок із Google Play. Без камери можна спробувати демонстраційний режим. Якщо ви берете участь у внутрішньому тестуванні, спочатку вийдіть із нього.
 
 Camera WiFi Manager не пов'язаний з OM Digital Solutions, Olympus Corporation або OM System і не є офіційним застосунком цих компаній.
 

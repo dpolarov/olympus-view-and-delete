@@ -64,6 +64,10 @@ Unlike the official **OI.Share** app, Camera WiFi Manager can:
 
 ## Installation
 
+**[Join Google Play closed testing](https://play.google.com/apps/testing/com.flynew.photomanager)**
+
+Sign in with the Google account invited to the test, opt in and install from Google Play. You can try Demo mode without a camera. If you also joined internal testing, leave it first.
+
 ### Pre-built Releases
 
 Pre-built binaries are published with each GitHub Release:
@@ -227,6 +231,10 @@ sponsored by OM Digital Solutions, Olympus Corporation, or OM System.
 
 ## Встановлення
 
+**[Приєднатися до закритого тестування Google Play](https://play.google.com/apps/testing/com.flynew.photomanager)**
+
+Увійдіть у запрошений обліковий запис Google, підтвердьте участь і встановіть застосунок із Google Play. Без камери можна спробувати демонстраційний режим. Якщо ви берете участь у внутрішньому тестуванні, спочатку вийдіть із нього.
+
 ### Готові збірки
 
 Готові збірки публікуються в кожному GitHub Release:
@@ -349,6 +357,10 @@ flutter build web --release
 | OM-1, 3788 файлов | Подключение к WiFi |
 
 ## Установка
+
+**[Присоединиться к закрытому тестированию Google Play](https://play.google.com/apps/testing/com.flynew.photomanager)**
+
+Войдите в приглашённый аккаунт Google, подтвердите участие и установите приложение из Google Play. Без камеры можно попробовать демонстрационный режим. Если вы участвуете во внутреннем тестировании, сначала выйдите из него.
 
 ### Готовые сборки
 

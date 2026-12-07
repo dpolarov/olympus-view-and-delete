@@ -18,6 +18,7 @@ extension LocalizedContext on BuildContext {
         'cs' => 'Seznam souborů nelze načíst. Zkontrolujte paměťovou kartu a zkuste to znovu.',
         'sk' => 'Zoznam súborov sa nepodarilo načítať. Skontrolujte pamäťovú kartu a skúste to znova.',
         'ja' => 'ファイル一覧を読み込めません。カメラのメモリーカードを確認して再試行してください。',
+        'zh' => '无法读取文件列表。请检查相机的存储卡后重试。',
         _ => 'Could not read the file list. Check the camera memory card and retry.',
       };
 

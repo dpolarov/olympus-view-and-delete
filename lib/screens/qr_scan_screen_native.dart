@@ -181,6 +181,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
     'cs' => 'Uložit síť v Androidu (volitelné)',
     'sk' => 'Uložiť sieť v Androide (voliteľné)',
     'ja' => 'Android にネットワークを保存（任意）',
+    'zh' => '在 Android 中保存网络（可选）',
     _ => 'Save network in Android (optional)',
   };
 

@@ -22,12 +22,12 @@ void main() {
   final en = _readArb('en');
   final ru = _readArb('ru');
   final uk = _readArb('uk');
-  final extraLocales = {'de': _readArb('de'), 'fr': _readArb('fr'), 'pl': _readArb('pl'), 'cs': _readArb('cs'), 'sk': _readArb('sk'), 'ja': _readArb('ja')};
+  final extraLocales = {'de': _readArb('de'), 'fr': _readArb('fr'), 'pl': _readArb('pl'), 'cs': _readArb('cs'), 'sk': _readArb('sk'), 'ja': _readArb('ja'), 'zh': _readArb('zh')};
 
   test('all supported locales declared on AppLocalizations', () {
     final codes =
         AppLocalizations.supportedLocales.map((l) => l.languageCode).toSet();
-    expect(codes, containsAll(<String>{'en', 'ru', 'uk', 'de', 'fr', 'pl', 'cs', 'sk', 'ja'}));
+    expect(codes, containsAll(<String>{'en', 'ru', 'uk', 'de', 'fr', 'pl', 'cs', 'sk', 'ja', 'zh'}));
   });
 
   test('additional locales have every key and matching placeholders', () {

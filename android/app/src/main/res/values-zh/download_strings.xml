@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="native_downloading_title">Camera WiFi Manager — 正在下载</string>
+    <string name="native_complete_title">Camera WiFi Manager — 下载完成</string>
+    <string name="native_files_downloaded">已下载文件：%1$s</string>
+    <string name="native_download_failures">已下载：%1$s；失败：%2$s</string>
+    <string name="native_starting">正在开始下载…</string>
+    <string name="native_progress_channel">相机下载</string>
+    <string name="native_progress_description">照片和视频的下载进度</string>
+    <string name="native_complete_channel">下载完成</string>
+    <string name="native_complete_description">相机下载完成时提醒</string>
+    <string name="native_update_ready">Camera WiFi Manager 更新已就绪</string>
+    <string name="native_update_install">点按安装已下载的更新</string>
+    <string name="native_update_failed">Camera WiFi Manager 更新失败</string>
+    <string name="native_update_retry">联网后请打开应用重试</string>
+    <string name="native_update_channel">应用更新</string>
+    <string name="native_update_description">应用更新就绪时提醒</string>
+    <string name="native_updating">正在下载应用更新</string>
+    <string name="native_cancel_downloads">取消下载</string>
+</resources>

@@ -880,6 +880,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       'cs' => ('Zapomenout uloženou síť fotoaparátu?', 'Systémové nastavení Wi-Fi'),
       'sk' => ('Zabudnúť uloženú sieť fotoaparátu?', 'Systémové nastavenia Wi-Fi'),
       'ja' => ('保存したカメラのネットワークを削除しますか？', 'システムの Wi-Fi 設定'),
+      'zh' => ('删除已保存的相机网络？', '系统 Wi-Fi 设置'),
       _ => ('Forget saved camera network?', 'System Wi-Fi settings'),
     };
     return forget ? labels.$1 : labels.$2;
@@ -1055,6 +1056,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         return 'Slovenčina';
       case 'ja':
         return '日本語';
+      case 'zh':
+        return '简体中文';
       case 'en':
         return 'English';
       case 'ru':
@@ -1417,6 +1420,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         return;
       case 'lang_uk':
         unawaited(widget.localeController.setLocale(const Locale('uk')));
+        return;
+      case 'lang_zh':
+        unawaited(widget.localeController.setLocale(const Locale('zh')));
         return;
       case 'about':
         unawaited(_showAbout());

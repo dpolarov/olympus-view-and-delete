@@ -1,10 +1,10 @@
 # Camera WiFi Manager
 
-**[Join Google Play closed testing](https://play.google.com/apps/testing/com.flynew.photomanager)**
+**[Get it on Google Play](https://play.google.com/store/apps/details?id=com.flynew.photomanager&pli=1)**
 
-[<img src="docs/img/google-play-testing.svg" alt="Scan to join Google Play closed testing" width="164" height="164">](https://play.google.com/apps/testing/com.flynew.photomanager)
+[<img src="docs/img/google-play-testing.svg" alt="Scan to open Google Play" width="164" height="164">](https://play.google.com/store/apps/details?id=com.flynew.photomanager&pli=1)
 
-Invited Google accounts only. Demo mode works without a camera.
+Demo mode works without a camera.
 
 Formerly known as Olympus View. Existing package identity and download folder are unchanged.
 
@@ -67,7 +67,7 @@ Unlike the official **OI.Share** app, Camera WiFi Manager can:
 
 ## Installation
 
-Sign in with the Google account invited to the test, opt in and install from Google Play. You can try Demo mode without a camera. If you also joined internal testing, leave it first.
+Install from Google Play. You can try Demo mode without a camera.
 
 ### Pre-built Releases
 
@@ -170,11 +170,11 @@ sponsored by OM Digital Solutions, Olympus Corporation, or OM System.
 
 # Camera WiFi Manager (Українська)
 
-**[Приєднатися до закритого тестування Google Play](https://play.google.com/apps/testing/com.flynew.photomanager)**
+**[Завантажити з Google Play](https://play.google.com/store/apps/details?id=com.flynew.photomanager&pli=1)**
 
-[<img src="docs/img/google-play-testing.svg" alt="QR-код для участі в закритому тестуванні Google Play" width="164" height="164">](https://play.google.com/apps/testing/com.flynew.photomanager)
+[<img src="docs/img/google-play-testing.svg" alt="QR-код сторінки Google Play" width="164" height="164">](https://play.google.com/store/apps/details?id=com.flynew.photomanager&pli=1)
 
-Для запрошених облікових записів Google. Демо-режим працює без камери.
+Демо-режим працює без камери.
 
 Кросплатформний додаток для керування фотографіями на камерах Olympus / OM System через WiFi. Працює на Android, Windows, macOS та Web.
 
@@ -235,7 +235,7 @@ sponsored by OM Digital Solutions, Olympus Corporation, or OM System.
 
 ## Встановлення
 
-Увійдіть у запрошений обліковий запис Google, підтвердьте участь і встановіть застосунок із Google Play. Без камери можна спробувати демонстраційний режим. Якщо ви берете участь у внутрішньому тестуванні, спочатку вийдіть із нього.
+Встановіть застосунок із Google Play. Без камери можна спробувати демонстраційний режим.
 
 ### Готові збірки
 
@@ -298,11 +298,11 @@ flutter build web --release
 
 # Camera WiFi Manager (Русский)
 
-**[Присоединиться к закрытому тестированию Google Play](https://play.google.com/apps/testing/com.flynew.photomanager)**
+**[Скачать в Google Play](https://play.google.com/store/apps/details?id=com.flynew.photomanager&pli=1)**
 
-[<img src="docs/img/google-play-testing.svg" alt="QR-код для участия в закрытом тестировании Google Play" width="164" height="164">](https://play.google.com/apps/testing/com.flynew.photomanager)
+[<img src="docs/img/google-play-testing.svg" alt="QR-код страницы Google Play" width="164" height="164">](https://play.google.com/store/apps/details?id=com.flynew.photomanager&pli=1)
 
-Для приглашённых аккаунтов Google. Демо-режим работает без камеры.
+Демо-режим работает без камеры.
 
 Кроссплатформенное приложение для управления фотографиями на камерах Olympus / OM System через WiFi. Работает на Android, Windows, macOS и Web.
 
@@ -363,7 +363,7 @@ flutter build web --release
 
 ## Установка
 
-Войдите в приглашённый аккаунт Google, подтвердите участие и установите приложение из Google Play. Без камеры можно попробовать демонстрационный режим. Если вы участвуете во внутреннем тестировании, сначала выйдите из него.
+Установите приложение из Google Play. Без камеры можно попробовать демонстрационный режим.
 
 ### Готовые сборки
 

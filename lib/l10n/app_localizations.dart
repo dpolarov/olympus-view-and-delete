@@ -14,6 +14,7 @@ import 'app_localizations_pl.dart';
 import 'app_localizations_ru.dart';
 import 'app_localizations_sk.dart';
 import 'app_localizations_uk.dart';
+import 'app_localizations_zh.dart';
 
 // ignore_for_file: type=lint
 
@@ -110,6 +111,7 @@ abstract class AppLocalizations {
     Locale('ru'),
     Locale('sk'),
     Locale('uk'),
+    Locale('zh'),
   ];
 
   /// No description provided for @appTitle.
@@ -1441,6 +1443,7 @@ class _AppLocalizationsDelegate
     'ru',
     'sk',
     'uk',
+    'zh',
   ].contains(locale.languageCode);
 
   @override
@@ -1468,6 +1471,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsSk();
     case 'uk':
       return AppLocalizationsUk();
+    case 'zh':
+      return AppLocalizationsZh();
   }
 
   throw FlutterError(

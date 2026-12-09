@@ -1,10 +1,10 @@
 # Camera WiFi Manager — WiFi файловий менеджер для камер Olympus та OM System
 
-**[Приєднатися до закритого тестування Google Play](https://play.google.com/apps/testing/com.flynew.photomanager)**
+**[Завантажити з Google Play](https://play.google.com/store/apps/details?id=com.flynew.photomanager&pli=1)**
 
-[<img src="img/google-play-testing.svg" alt="QR-код для участі в закритому тестуванні Google Play" width="164" height="164">](https://play.google.com/apps/testing/com.flynew.photomanager)
+[<img src="img/google-play-testing.svg" alt="QR-код сторінки Google Play" width="164" height="164">](https://play.google.com/store/apps/details?id=com.flynew.photomanager&pli=1)
 
-Для запрошених облікових записів Google. Демо-режим працює без камери.
+Демо-режим працює без камери.
 
 Раніше застосунок називався Olympus View.
 
@@ -15,7 +15,7 @@
 **Останній реліз:** https://github.com/dpolarov/olympus-view-and-delete/releases/latest  
 **Android APK:** https://github.com/dpolarov/olympus-view-and-delete/releases/latest/download/OlympusView-Android.apk
 
-Увійдіть у запрошений обліковий запис Google, підтвердьте участь і встановіть застосунок із Google Play. Без камери можна спробувати демонстраційний режим. Якщо ви берете участь у внутрішньому тестуванні, спочатку вийдіть із нього.
+Встановіть застосунок із Google Play. Без камери можна спробувати демонстраційний режим.
 
 Camera WiFi Manager не пов'язаний з OM Digital Solutions, Olympus Corporation або OM System і не є офіційним застосунком цих компаній.
 

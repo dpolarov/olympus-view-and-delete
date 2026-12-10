@@ -1,9 +1,5 @@
 # Camera WiFi Manager
 
-**[Get it on Google Play](https://play.google.com/store/apps/details?id=com.flynew.photomanager&pli=1)**
-
-[<img src="docs/img/google-play-testing.svg" alt="Scan to open Google Play" width="164" height="164">](https://play.google.com/store/apps/details?id=com.flynew.photomanager&pli=1)
-
 Demo mode works without a camera.
 
 Formerly known as Olympus View. Existing package identity and download folder are unchanged.
@@ -67,7 +63,7 @@ Unlike the official **OI.Share** app, Camera WiFi Manager can:
 
 ## Installation
 
-Install from Google Play. You can try Demo mode without a camera.
+You can try Demo mode without a camera.
 
 ### Pre-built Releases
 
@@ -170,10 +166,6 @@ sponsored by OM Digital Solutions, Olympus Corporation, or OM System.
 
 # Camera WiFi Manager (Українська)
 
-**[Завантажити з Google Play](https://play.google.com/store/apps/details?id=com.flynew.photomanager&pli=1)**
-
-[<img src="docs/img/google-play-testing.svg" alt="QR-код сторінки Google Play" width="164" height="164">](https://play.google.com/store/apps/details?id=com.flynew.photomanager&pli=1)
-
 Демо-режим працює без камери.
 
 Кросплатформний додаток для керування фотографіями на камерах Olympus / OM System через WiFi. Працює на Android, Windows, macOS та Web.
@@ -235,7 +227,7 @@ sponsored by OM Digital Solutions, Olympus Corporation, or OM System.
 
 ## Встановлення
 
-Встановіть застосунок із Google Play. Без камери можна спробувати демонстраційний режим.
+Без камери можна спробувати демонстраційний режим.
 
 ### Готові збірки
 
@@ -298,10 +290,6 @@ flutter build web --release
 
 # Camera WiFi Manager (Русский)
 
-**[Скачать в Google Play](https://play.google.com/store/apps/details?id=com.flynew.photomanager&pli=1)**
-
-[<img src="docs/img/google-play-testing.svg" alt="QR-код страницы Google Play" width="164" height="164">](https://play.google.com/store/apps/details?id=com.flynew.photomanager&pli=1)
-
 Демо-режим работает без камеры.
 
 Кроссплатформенное приложение для управления фотографиями на камерах Olympus / OM System через WiFi. Работает на Android, Windows, macOS и Web.
@@ -363,7 +351,7 @@ flutter build web --release
 
 ## Установка
 
-Установите приложение из Google Play. Без камеры можно попробовать демонстрационный режим.
+Без камеры можно попробовать демонстрационный режим.
 
 ### Готовые сборки
 

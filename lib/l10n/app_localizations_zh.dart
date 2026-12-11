@@ -454,7 +454,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aboutChangelog =>
-      '• 可直接在 Android 通知中取消下载队列。\n• 全新的 Camera WiFi Manager 图标（Android 与 Web 应用）。\n• Android 二维码扫描改用本地 ZXing，移除 Mobile Scanner 与 Google ML Kit 及其遥测依赖。\n• 无需联网即可扫描二维码；已保存的相机连接、凭据和下载历史均会保留。\n• Android APK 与 AAB 体积更小；在测试的 Play 版本会话中未发现外部应用遥测。';
+      '• 新增简体中文界面和 Android 通知翻译。\n• 可在语言菜单中选择简体中文，也可跟随系统语言。';
 
   @override
   String get debugInformation => '诊断信息';

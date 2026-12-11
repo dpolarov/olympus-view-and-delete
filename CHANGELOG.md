@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.4] - 2026-12-11
+
+### Added
+- Added Simplified Chinese (简体中文) interface and Android notification translations.
+- Select Chinese in the language menu or follow the device language.
+- Translation contributed by @yoruuuchan (PR #46).
+- Version **1.4.4+28**; package ID, permissions and signing keys unchanged.
+
 ## [1.4.3] - 2026-12-02
 
 ### Added

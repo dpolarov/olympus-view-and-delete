@@ -456,7 +456,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get aboutChangelog =>
-      '• Android の通知から直接ダウンロードキューを中止できます。\n• Android と Web アプリの Camera WiFi Manager アイコンを刷新しました。\n• Android の QR スキャナーを端末内の ZXing に変更し、Mobile Scanner、Google ML Kit とそのテレメトリ関連の依存関係を削除しました。\n• インターネット接続なしで QR を読み取れます。保存済みカメラ接続、認証情報、ダウンロード履歴は維持されます。\n• APK と AAB を小型化しました。検証した Play 版のセッションでは外部へのアプリテレメトリは確認されませんでした。';
+      '• 簡体字中国語（简体中文）の画面表示と Android 通知を追加しました。\n• 言語メニューで中国語を選択するか、端末の言語設定に従います。';
 
   @override
   String get debugInformation => '診断情報';

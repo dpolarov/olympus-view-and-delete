@@ -469,7 +469,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get aboutChangelog =>
-      '• Anulowanie kolejki pobierania bezpośrednio z powiadomienia Androida.\n• Nowa ikona Camera WiFi Manager dla Androida i aplikacji webowej.\n• Skaner QR Android zastąpiono lokalnym ZXing; usunięto Mobile Scanner, Google ML Kit i jego zależności telemetryczne.\n• Skanowanie QR działa bez Internetu; zapisane połączenia, dane Wi-Fi i historia pobierania pozostają zachowane.\n• Mniejsze pliki APK i AAB; podczas sprawdzonych sesji wersji Play nie zaobserwowano zewnętrznej telemetrii aplikacji.';
+      '• Dodano język chiński uproszczony (简体中文) w interfejsie i powiadomieniach Androida.\n• Wybierz chiński w menu języków lub użyj języka urządzenia.';
 
   @override
   String get debugInformation => 'Diagnostyka';

@@ -134,7 +134,7 @@
   "nativeProgressDescription": "Progression des téléchargements photo et vidéo",
   "nativeCompleteChannel": "Téléchargement terminé",
   "nativeCompleteDescription": "Alertes de fin des téléchargements de l’appareil photo",
-  "aboutChangelog": "• Annulation de la file de téléchargements directement depuis la notification Android.\n• Nouvelle icône Camera WiFi Manager pour Android et l’application Web.\n• Le lecteur QR Android utilise désormais ZXing en local ; Mobile Scanner, Google ML Kit et ses dépendances de télémétrie ont été supprimés.\n• La lecture QR fonctionne sans Internet ; les connexions enregistrées, les identifiants Wi-Fi et l’historique des téléchargements sont conservés.\n• APK et AAB plus petits ; aucune télémétrie externe de l’application observée pendant les sessions Play testées.",
+  "aboutChangelog": "• Ajout du chinois simplifié (简体中文) pour l’interface et les notifications Android.\n• Choisissez le chinois dans le menu des langues ou suivez la langue de l’appareil.",
   "debugInformation": "Informations de diagnostic",
   "refresh": "Actualiser",
   "debugCopied": "Rapport de diagnostic copié.",

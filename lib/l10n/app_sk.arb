@@ -134,7 +134,7 @@
   "nativeProgressDescription": "Priebeh sťahovania fotografií a videí",
   "nativeCompleteChannel": "Sťahovanie dokončené",
   "nativeCompleteDescription": "Oznámenia po dokončení sťahovania z fotoaparátu",
-  "aboutChangelog": "• Zrušenie frontu sťahovania priamo z oznámenia Androidu.\n• Nová ikona Camera WiFi Manager pre Android a webovú aplikáciu.\n• Skenovanie QR v Androide teraz používa lokálny ZXing; Mobile Scanner, Google ML Kit a jeho telemetrické závislosti boli odstránené.\n• Skenovanie QR funguje bez internetu; uložené pripojenia, prihlasovacie údaje a história sťahovania zostávajú zachované.\n• Menšie APK a AAB; počas testovaných relácií verzie Play nebola zistená externá telemetria aplikácie.",
+  "aboutChangelog": "• Pridaná zjednodušená čínština (简体中文) pre rozhranie a oznámenia Androidu.\n• Čínštinu možno vybrať v ponuke jazykov alebo podľa jazyka zariadenia.",
   "debugInformation": "Diagnostika",
   "refresh": "Obnoviť",
   "debugCopied": "Diagnostická správa skopírovaná do schránky.",

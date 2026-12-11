@@ -1,4 +1,4 @@
-"""Generate Android notification resources from the same nine ARB catalogs."""
+"""Generate Android notification resources from the same ARB catalogs."""
 import argparse
 import json
 from pathlib import Path

@@ -51,4 +51,11 @@ for lang in ("en", "ru", "uk"):
           f"{lang} Android download link is missing")
 check('<!-- RELEASE_VERSION:' in (ROOT / "docs/current-release.html").read_text(encoding="utf-8"),
       "must retain current-release injection contract")
+check(html.count('<script src="particles.js" defer></script>') == 1,
+      "particle script must load once for all locales")
+check(html.count('<canvas id="site-particles" aria-hidden="true"></canvas>') == 1,
+      "decorative background must be hidden from assistive technology")
+check((ROOT / "docs/particles.js").is_file(), "particle script is missing")
+check("pointer-events: none" in css and "prefers-reduced-motion" in css,
+      "decorative background must not block interaction or reduced motion")
 print("Website design checks passed: EN/RU/UK, assets, downloads, release anchors, accessibility and responsive CSS")

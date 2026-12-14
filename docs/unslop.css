@@ -595,3 +595,21 @@ footer { border-top: 1px solid var(--line); background: var(--bg); padding: 36px
     transition-duration: .001ms !important;
   }
 }
+
+/* 09 — Quiet floating particles behind the page, never over controls. */
+body { isolation: isolate; }
+#site-particles {
+  display: none;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+body.particles-enabled #site-particles { display: block; }
+body.particles-enabled .hero { background: rgba(25, 28, 30, .32); }
+@media (prefers-reduced-motion: reduce) {
+  body.particles-enabled #site-particles { display: none; }
+  body.particles-enabled .hero { background: #191c1e; }
+}

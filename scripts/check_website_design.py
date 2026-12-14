@@ -58,4 +58,19 @@ check(html.count('<canvas id="site-particles" aria-hidden="true"></canvas>') == 
 check((ROOT / "docs/particles.js").is_file(), "particle script is missing")
 check("pointer-events: none" in css and "prefers-reduced-motion" in css,
       "decorative background must not block interaction or reduced motion")
+# The old release notes must remain complete inside one closed archive per locale.
+check(html.count('<details class="changelog-version changelog-archive">') == 3,
+      "each language must have one collapsed changelog archive")
+check("cl.querySelectorAll(':scope > div.changelog-version')" in html,
+      "recent release conversion must leave native archive details intact")
+for lang in ("en", "ru", "uk"):
+    loc = html.split(f'id="changelog-{lang}"', 1)[1].split(f'id="feedback-{lang}"', 1)[0]
+    archive = re.search(r'<details class="changelog-version changelog-archive">(.*?)</details>', loc, re.S)
+    check(archive is not None, f"{lang} archive is missing")
+    notes = archive.group(1)
+    check(len(re.findall(r'<h3>v[\d.]+ —', notes)) == 13,
+          f"{lang} archive has lost release notes")
+    check('<h3>v1.3.10 —' in notes and '<h3>v1.0.0 —' in notes,
+          f"{lang} archive range is incorrect")
+    check('<h3>v1.3.11 —' not in notes, f"{lang} recent release was archived")
 print("Website design checks passed: EN/RU/UK, assets, downloads, release anchors, accessibility and responsive CSS")

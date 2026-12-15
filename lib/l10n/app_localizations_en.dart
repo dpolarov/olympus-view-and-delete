@@ -88,6 +88,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savedCameras => 'Saved cameras';
 
   @override
+  String get noSavedCameras => 'No cameras saved yet.';
+
+  @override
   String get selectAll => 'Select all';
 
   @override
@@ -468,7 +471,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutChangelog =>
-      '• Added Simplified Chinese (简体中文) interface and Android notification translations.\n• Select Chinese in the language menu or follow the device language.';
+      '• Improved Demo Mode with swipeable previews, grid/list views and RAW/JPG/date filters.\n• Fixed home status messages when switching languages.\n• Added guidance and connection actions when no cameras are saved.';
 
   @override
   String get debugInformation => 'Debug information';

@@ -37,9 +37,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('DEMO_0001.JPG'), findsNothing);
     expect(find.text('DEMO_0002.ORF'), findsOneWidget);
-    await tester.tap(find.byTooltip('Filter by date'));
+    await tester.tap(find.byTooltip('Filter by Date'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('2026-12-01').last);
+    await tester.tap(find.descendant(
+      of: find.byWidgetPredicate((widget) =>
+          widget is PopupMenuItem<int> && widget.value == 1),
+      matching: find.text('2026-12-01'),
+    ));
     await tester.pumpAndSettle();
     expect(find.text('DEMO_0002.ORF'), findsOneWidget);
     expect(find.text('DEMO_0004.ORF'), findsNothing);

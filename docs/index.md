@@ -17,10 +17,10 @@ Camera WiFi Manager is not affiliated with, endorsed by, or sponsored by OM Digi
 
 ## Why Camera WiFi Manager instead of OI.Share?
 
-Camera WiFi Manager focuses on camera file management:
+OM Image Share also supports selecting multiple files and dates. Camera WiFi Manager focuses on direct camera file management:
 
 - Delete files directly from a compatible camera over WiFi.
-- Select and download groups of files instead of transferring them one by one.
+- Select and download groups of files by date.
 - Keep Android downloads running in the background while the app is minimized or the screen is off.
 - Remember successfully downloaded files with persistent green markers.
 - Select all currently visible files carrying the downloaded marker, making it easy to remove already-copied photos from the camera in one batch.
@@ -121,6 +121,8 @@ computer to the camera's WiFi network before opening it.
 https://github.com/dpolarov/olympus-view-and-delete/releases/latest/download/OlympusView-macOS.zip
 
 ### Web
+
+[Open the hosted Web app](https://dpolarov.github.io/olympus-view-and-delete/app/). A downloadable ZIP is also available for local hosting.
 
 Latest Web build ZIP. Extract it, serve the directory over local HTTP (the ZIP includes a README), and connect the computer to the camera's WiFi network before using Camera WiFi Manager.
 

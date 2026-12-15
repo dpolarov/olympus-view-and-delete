@@ -2,11 +2,11 @@
 
 Formerly known as Olympus View. Existing package identity and download folder are unchanged.
 
-> Camera WiFi Manager is a free, source-available cross-platform WiFi file manager for Olympus and OM System cameras. It can browse, download, and delete photos directly on compatible cameras over the local camera WiFi network. Android supports QR-code connection and background downloads; Windows and Web builds are also available.
+> Camera WiFi Manager is a free, source-available cross-platform WiFi file manager for Olympus and OM System cameras. It can browse, download, and delete photos directly on compatible cameras over the local camera WiFi network. Android supports QR-code connection and background downloads; Windows, macOS and Web builds are also available.
 
 Camera WiFi Manager is an unofficial community project and is not affiliated with, endorsed by, or sponsored by OM Digital Solutions, Olympus Corporation, or OM System.
 
-Latest verified published release before this source update: **v1.4.2 (build 26)**.
+Latest verified published release before this source update: **v1.4.3 (build 27)**.
 Current source release: **v1.4.4 (build 28), December 11, 2026**. Check the latest release link for published binaries; Google Play publication is separate.
 
 - Added Simplified Chinese (简体中文) interface and Android notification translations.
@@ -57,6 +57,7 @@ Important upgrade note: direct APK users already on v1.3.6 or newer can update n
 ## Web application
 
 - [Hosted Web app](https://dpolarov.github.io/olympus-view-and-delete/app/): Automatically built Flutter Web version. Connect the computer to the camera WiFi before opening/using camera functions. Direct access to the camera's local HTTP interface is browser-dependent and may require Local Network Access permission and compatible camera CORS behavior.
+- [Hosted Web app](https://dpolarov.github.io/olympus-view-and-delete/app/): Browser entry point (camera access depends on browser and network).
 - [Web ZIP](https://github.com/dpolarov/olympus-view-and-delete/releases/latest/download/OlympusView-Web.zip): Static Flutter Web build for local HTTP hosting when direct hosted-browser access is unsuitable.
 
 ## Releases and source
@@ -76,3 +77,11 @@ Important upgrade note: direct APK users already on v1.3.6 or newer can update n
 - [Windows x64 ZIP](https://github.com/dpolarov/olympus-view-and-delete/releases/latest/download/OlympusView-Windows.zip): Latest portable Windows desktop build.
 - [Human-readable website](https://dpolarov.github.io/olympus-view-and-delete/): Multilingual project landing page.
 - [HTML privacy policy](https://dpolarov.github.io/olympus-view-and-delete/privacy.html): Browser-oriented privacy policy.
+
+## Website languages
+
+- [English](https://dpolarov.github.io/olympus-view-and-delete/)
+- [Русский](https://dpolarov.github.io/olympus-view-and-delete/ru/)
+- [Українська](https://dpolarov.github.io/olympus-view-and-delete/uk/)
+- [Deutsch](https://dpolarov.github.io/olympus-view-and-delete/de/)
+- [简体中文](https://dpolarov.github.io/olympus-view-and-delete/zh-cn/)

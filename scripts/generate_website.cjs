@@ -63,7 +63,6 @@ function render(h,release,source,imageSizes={}) {
  assert(/^v\d+\.\d+\.\d+/.test(release.tag_name), 'Published release tag required');
  const style=h.match(/<style>[\s\S]*?<\/style>/)[0];
  const scripts=h.slice(h.indexOf('// Convert .changelog-version blocks'),h.lastIndexOf('</script>'));
- const cameras=section(h,'en').match(/<div class="cameras">[\s\S]*?<\/div>\s*<\/div>/); // use complete list, not first nested div
  const cameraList=section(h,'en').match(/<div class="cameras">[\s\S]*?<\/div>\s*(?=<h2>)/)[0];
  const pages={};
  for (const l of languages) {
@@ -102,12 +101,13 @@ function check(pages) {
   const title=h.match(/<title>(.*?)<\/title>/)[1], desc=h.match(/name="description" content="([^"]+)"/)[1];
   assert(!titles.has(title)&&!descriptions.has(desc)); titles.add(title);descriptions.add(desc);
   const schema=JSON.parse(h.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
-  assert(schema['@graph'].some(n=>n['@type']==='SoftwareApplication'));
+  assert(schema['@graph'].some(n=>n['@type']==='SoftwareApplication'&&n.softwareVersion&&n.releaseNotes));
   for(const id of ['features','cameras','guides','dl-'+l,'faq']) assert(h.includes('id="'+id+'"'),'missing '+l+' '+id);
   assert.equal((h.match(/class="download-card"/g)||[]).length,4);
   assert.equal((h.match(/class="camera-tag"/g)||[]).length,13);
   assert(h.includes('id="site-particles"')&&h.includes('class="contact-form"'));
-  assert(!h.includes('OlympusView-Web.zip') || ['en','ru','uk'].includes(l)); // historical notes may mention old downloads
+  for(const [,anchor] of h.matchAll(/href="#([^"]+)"/g)) assert(h.includes('id="'+anchor+'"'),'broken anchor '+l+' '+anchor);
+  assert(!h.includes('OlympusView-Web.zip'), 'stale Web ZIP landing link');
   assert(!h.includes('switchLang('));
   if(['en','ru','uk'].includes(l)) {
    assert.equal((h.match(/<details class="changelog-version changelog-archive">/g)||[]).length,1);
@@ -128,10 +128,10 @@ if(require.main===module){
  const pages=render(fs.readFileSync(path.join(dir,'index.html'),'utf8'),release,source,sizes);
  check(pages);
  for(const [name,html] of Object.entries(pages)){const dest=path.join(dir,name);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,html);}
- fs.writeFileSync(path.join(dir,'sitemap.xml'),sitemap(lastmod));
+ fs.writeFileSync(path.join(dir,'sitemap.xml'),sitemap([lastmod,release.published_at.slice(0,10)].sort().pop()));
  // Update published-release notices in machine-readable source without claiming Play availability.
  const llms=path.join(dir,'llms.txt');
- const llmsText=fs.readFileSync(llms,'utf8').replace(/^Latest verified published release before this source update:.*$/m,'Latest published GitHub release: **'+release.tag_name+'**.').replace(/https:\/\/github\.com\/dpolarov\/olympus-view-and-delete\/releases\/latest\/download\/OlympusView-Web\.zip/g,base+'app/');
+ const llmsText=fs.readFileSync(llms,'utf8').replace(/^Latest verified published release before this source update:.*$/m,'Latest published GitHub release: **'+release.tag_name+'**.');
  fs.writeFileSync(llms,llmsText);
  console.log('SEO checks passed: five standalone locales, canonical, hreflang, schema, download links and changelog archives.');
 }

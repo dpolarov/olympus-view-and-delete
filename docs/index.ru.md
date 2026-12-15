@@ -87,6 +87,8 @@ https://github.com/dpolarov/olympus-view-and-delete/releases/latest/download/Oly
 
 ### Web
 
+[Открыть Web-приложение](https://dpolarov.github.io/olympus-view-and-delete/app/). ZIP для локального запуска также доступен.
+
 Последняя Web-сборка ZIP. Распакуйте архив, запустите каталог через локальный HTTP-сервер (в архиве есть README) и подключите компьютер к WiFi камеры.
 
 https://github.com/dpolarov/olympus-view-and-delete/releases/latest/download/OlympusView-Web.zip

@@ -168,7 +168,7 @@ class _DemoGalleryScreenState extends State<DemoGalleryScreen> {
                 initialValue: _type,
                 onSelected: (value) => _filter(value, _day),
                 itemBuilder: (_) => [
-                  PopupMenuItem(value: 'both', child: Text('RAW + JPG')),
+                  const PopupMenuItem(value: 'both', child: Text('RAW + JPG')),
                   PopupMenuItem(value: 'jpg', child: Text(context.l10n.jpgOnly)),
                   PopupMenuItem(value: 'raw', child: Text(context.l10n.rawOnly)),
                 ],

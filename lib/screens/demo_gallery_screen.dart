@@ -164,11 +164,11 @@ class _DemoGalleryScreenState extends State<DemoGalleryScreen> {
                 icon: Icon(_grid ? Icons.view_list : Icons.grid_view),
               ),
               PopupMenuButton<String>(
-                tooltip: context.l10n.showRaw,
+                tooltip: 'RAW / JPG',
                 initialValue: _type,
                 onSelected: (value) => _filter(value, _day),
                 itemBuilder: (_) => [
-                  PopupMenuItem(value: 'both', child: Text(context.l10n.showRaw)),
+                  PopupMenuItem(value: 'both', child: Text('RAW + JPG')),
                   PopupMenuItem(value: 'jpg', child: Text(context.l10n.jpgOnly)),
                   PopupMenuItem(value: 'raw', child: Text(context.l10n.rawOnly)),
                 ],

@@ -88,6 +88,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get savedCameras => 'Zapisane aparaty';
 
   @override
+  String get noSavedCameras => 'Nie zapisano jeszcze aparatów.';
+
+  @override
   String get selectAll => 'Zaznacz wszystko';
 
   @override
@@ -469,7 +472,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get aboutChangelog =>
-      '• Dodano język chiński uproszczony (简体中文) w interfejsie i powiadomieniach Androida.\n• Wybierz chiński w menu języków lub użyj języka urządzenia.';
+      '• Ulepszono tryb demo: przesuwanie zdjęć, widok siatki/listy i filtry RAW/JPG/dat.\n• Poprawiono komunikaty stanu przy zmianie języka.\n• Dodano wskazówki i opcje połączenia, gdy brak zapisanych aparatów.';
 
   @override
   String get debugInformation => 'Diagnostyka';

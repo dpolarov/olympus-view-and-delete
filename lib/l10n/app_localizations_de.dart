@@ -88,6 +88,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get savedCameras => 'Gespeicherte Kameras';
 
   @override
+  String get noSavedCameras => 'Noch keine Kameras gespeichert.';
+
+  @override
   String get selectAll => 'Alle auswählen';
 
   @override
@@ -474,7 +477,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aboutChangelog =>
-      '• Vereinfachtes Chinesisch (简体中文) für die Oberfläche und Android-Benachrichtigungen hinzugefügt.\n• Chinesisch im Sprachmenü auswählen oder der Gerätesprache folgen.';
+      '• Verbesserter Demomodus mit Wischvorschau, Raster-/Listenansicht und RAW/JPG-/Datumsfiltern.\n• Statusmeldungen beim Sprachwechsel korrigiert.\n• Hinweise und Verbindungsaktionen bei fehlenden gespeicherten Kameras ergänzt.';
 
   @override
   String get debugInformation => 'Diagnoseinformationen';

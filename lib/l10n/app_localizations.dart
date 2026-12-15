@@ -264,6 +264,12 @@ abstract class AppLocalizations {
   /// **'Saved cameras'**
   String get savedCameras;
 
+  /// No description provided for @noSavedCameras.
+  ///
+  /// In en, this message translates to:
+  /// **'No cameras saved yet.'**
+  String get noSavedCameras;
+
   /// No description provided for @selectAll.
   ///
   /// In en, this message translates to:

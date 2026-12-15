@@ -87,6 +87,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get savedCameras => '保存済みカメラ';
 
   @override
+  String get noSavedCameras => '保存されたカメラはまだありません。';
+
+  @override
   String get selectAll => 'すべて選択';
 
   @override
@@ -456,7 +459,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get aboutChangelog =>
-      '• 簡体字中国語（简体中文）の画面表示と Android 通知を追加しました。\n• 言語メニューで中国語を選択するか、端末の言語設定に従います。';
+      '• デモモードにスワイプ、グリッド／リスト表示、RAW/JPG・日付フィルターを追加しました。\n• 言語切り替え時のステータス表示を修正しました。\n• 保存済みカメラがない場合の案内と接続操作を追加しました。';
 
   @override
   String get debugInformation => '診断情報';

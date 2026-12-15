@@ -87,6 +87,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get savedCameras => '已保存的相机';
 
   @override
+  String get noSavedCameras => '尚未保存相机。';
+
+  @override
   String get selectAll => '全选';
 
   @override
@@ -454,7 +457,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aboutChangelog =>
-      '• 新增简体中文界面和 Android 通知翻译。\n• 可在语言菜单中选择简体中文，也可跟随系统语言。';
+      '• 改进演示模式：滑动预览、网格/列表视图及 RAW/JPG/日期筛选。\n• 修复切换语言时的状态消息。\n• 没有已保存的相机时显示提示和连接操作。';
 
   @override
   String get debugInformation => '诊断信息';

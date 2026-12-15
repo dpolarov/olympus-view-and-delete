@@ -88,6 +88,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get savedCameras => 'Uložené fotoaparáty';
 
   @override
+  String get noSavedCameras => 'Zatím nejsou uloženy žádné fotoaparáty.';
+
+  @override
   String get selectAll => 'Vybrat vše';
 
   @override
@@ -468,7 +471,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get aboutChangelog =>
-      '• Přidána zjednodušená čínština (简体中文) pro rozhraní a oznámení Androidu.\n• Čínštinu lze vybrat v nabídce jazyků nebo podle jazyka zařízení.';
+      '• Vylepšen demo režim: listování snímky, mřížka/seznam a filtry RAW/JPG/data.\n• Opravena stavová hlášení při změně jazyka.\n• Přidány pokyny a možnosti připojení při prázdném seznamu fotoaparátů.';
 
   @override
   String get debugInformation => 'Diagnostika';

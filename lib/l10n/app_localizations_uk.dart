@@ -88,6 +88,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get savedCameras => 'Збережені камери';
 
   @override
+  String get noSavedCameras => 'Немає збережених камер.';
+
+  @override
   String get selectAll => 'Вибрати все';
 
   @override
@@ -470,7 +473,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get aboutChangelog =>
-      '• Додано локалізацію інтерфейсу та сповіщень Android спрощеною китайською (简体中文).\n• Китайську можна вибрати в меню мов або автоматично за мовою пристрою.';
+      '• Покращено деморежим: гортання прев’ю, сітка/список і фільтри RAW/JPG/за датами.\n• Виправлено оновлення статусних повідомлень при зміні мови.\n• Додано підказку та дії підключення за відсутності збережених камер.';
 
   @override
   String get debugInformation => 'Діагностика';

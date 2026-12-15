@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.5] - 2026-12-15
+
+### Changed
+- Improved Demo Mode with swipeable previews, grid/list views and RAW/JPG/date filters.
+- Fixed home status messages when switching languages.
+- Added guidance and connection actions when no cameras are saved.
+- Version **1.4.5+29**; no new dependencies or permissions.
+
 ## [1.4.4] - 2026-12-11
 
 ### Added

@@ -81,7 +81,7 @@ function render(h,release,source,imageSizes={}) {
    return 'src="'+root+'img/'+n+(size?'.webp':'.jpg')+'"'+attrs+'width="'+(size?size[0]:300)+'" height="'+(size?size[1]:533)+'"';
   }).replace(/(src|href)="(img\/[^"]+)"/g,'$1="'+root+'$2"');
   const links=languages.map(x=>'<a href="'+url(x)+'" hreflang="'+x+'" lang="'+x+'"'+(x===l?' aria-current="page"':'')+' data-analytics="language_change">'+esc(locales[x].label)+'</a>').join('');
-  const nav='<nav class="site-nav" aria-label="Camera WiFi Manager"><div class="site-nav-top"><a class="site-brand" href="'+url(l)+'">Camera WiFi Manager</a><div class="site-languages">'+links+'</div><a href="'+repo+'">GitHub</a></div><div class="site-nav-links">'+t.nav.map((n,i)=>'<a href="#'+['features','cameras','guides','dl-'+l,'faq'][i]+'">'+esc(n)+'</a>').join('')+'</div></nav>';
+  const nav='<nav class="site-nav" aria-label="Camera WiFi Manager"><div class="site-nav-top"><a class="site-brand" href="'+url(l)+'">Camera WiFi Manager</a><div class="site-languages">'+links+'</div><details class="site-language-menu"><summary aria-label="'+esc(t.languageMenu+' · '+t.label)+'"><span>'+esc(t.languageShort)+'</span><span class="site-language-chevron" aria-hidden="true"></span></summary><div class="site-language-options">'+links+'</div></details><a class="site-github" href="'+repo+'">GitHub</a></div><div class="site-nav-links">'+t.nav.map((n,i)=>'<a href="#'+['features','cameras','guides','dl-'+l,'faq'][i]+'">'+esc(n)+'</a>').join('')+'</div></nav>';
   const alternate=languages.map(x=>'<link rel="alternate" hreflang="'+x+'" href="'+url(x)+'">').join('\n')+'\n<link rel="alternate" hreflang="x-default" href="'+base+'">';
   const schema={'@context':'https://schema.org','@graph':[
    {'@type':'WebSite','@id':base+'#website',url:base,name:'Camera WiFi Manager',inLanguage:languages},
@@ -115,6 +115,12 @@ function check(pages) {
   for(const cmd of [...cloneCommands,'flutter run --flavor github',...buildCommands.map(([,cmd])=>cmd)]) assert(h.includes(esc(cmd)),'missing build instruction '+l+' '+cmd);
   assert.equal((h.match(/class="camera-tag"/g)||[]).length,13);
   assert(h.includes('id="site-particles"')&&h.includes('class="contact-form"'));
+  const mobileMenu=h.match(/<details class="site-language-menu">([\s\S]*?)<\/details>/);
+  assert(mobileMenu && mobileMenu[1].includes('<summary aria-label="'), 'missing accessible mobile language selector '+l);
+  assert.equal((mobileMenu[1].match(/data-analytics="language_change"/g)||[]).length, languages.length);
+  assert.equal((mobileMenu[1].match(/aria-current="page"/g)||[]).length,1);
+  for(const other of languages) assert(mobileMenu[1].includes('href="'+url(other)+'" hreflang="'+other+'"'), 'missing mobile language link '+other);
+
   for(const [,anchor] of h.matchAll(/href="#([^"]+)"/g)) assert(h.includes('id="'+anchor+'"'),'broken anchor '+l+' '+anchor);
   assert(!h.includes('OlympusView-Web.zip'), 'stale Web ZIP landing link');
   assert(!h.includes('switchLang('));

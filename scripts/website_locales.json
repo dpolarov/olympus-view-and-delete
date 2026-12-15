@@ -76,7 +76,9 @@
     "macBuild": "macOS (on macOS)",
     "webBuild": "Web",
     "signingNote": "The debug APK is for local testing. A signed Android release requires your own signing key in android/key.properties. It cannot replace the official APK unless the signatures match.",
-    "buildDocs": "Full build instructions on GitHub"
+    "buildDocs": "Full build instructions on GitHub",
+    "languageShort": "EN",
+    "languageMenu": "Choose language"
   },
   "ru": {
     "label": "Русский",
@@ -155,7 +157,9 @@
     "macBuild": "macOS (на macOS)",
     "webBuild": "Web",
     "signingNote": "Debug APK предназначен для локального тестирования. Для подписанной release-сборки Android нужен собственный ключ в android/key.properties. Заменить официальный APK можно только при совпадении подписей.",
-    "buildDocs": "Полная инструкция по сборке на GitHub"
+    "buildDocs": "Полная инструкция по сборке на GitHub",
+    "languageShort": "RU",
+    "languageMenu": "Выбрать язык"
   },
   "uk": {
     "label": "Українська",
@@ -234,7 +238,9 @@
     "macBuild": "macOS (на macOS)",
     "webBuild": "Web",
     "signingNote": "Debug APK призначено для локального тестування. Для підписаної release-збірки Android потрібен власний ключ в android/key.properties. Замінити офіційний APK можна лише за збігу підписів.",
-    "buildDocs": "Повна інструкція зі збірки на GitHub"
+    "buildDocs": "Повна інструкція зі збірки на GitHub",
+    "languageShort": "UK",
+    "languageMenu": "Вибрати мову"
   },
   "de": {
     "label": "Deutsch",
@@ -382,7 +388,9 @@
     "macBuild": "macOS (unter macOS)",
     "webBuild": "Web",
     "signingNote": "Das Debug-APK dient lokalen Tests. Für ein signiertes Android-Release ist ein eigener Schlüssel in android/key.properties erforderlich. Das offizielle APK kann nur bei übereinstimmenden Signaturen ersetzt werden.",
-    "buildDocs": "Vollständige Build-Anleitung auf GitHub"
+    "buildDocs": "Vollständige Build-Anleitung auf GitHub",
+    "languageShort": "DE",
+    "languageMenu": "Sprache wählen"
   },
   "zh-CN": {
     "label": "简体中文",
@@ -530,6 +538,8 @@
     "macBuild": "macOS（在 macOS 上）",
     "webBuild": "网页",
     "signingNote": "Debug APK 仅用于本地测试。构建已签名的 Android Release 版本需要在 android/key.properties 中配置自己的签名密钥；只有签名一致时才能覆盖安装官方 APK。",
-    "buildDocs": "GitHub 上的完整构建指南"
+    "buildDocs": "GitHub 上的完整构建指南",
+    "languageShort": "中文",
+    "languageMenu": "选择语言"
   }
 }

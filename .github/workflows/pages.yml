@@ -28,6 +28,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -183,6 +185,19 @@ jobs:
           page.write_text(text, encoding='utf-8')
           PY
 
+      - name: Generate localized SEO pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/${GITHUB_REPOSITORY}/releases/latest" > "$RUNNER_TEMP/site-release.json"
+          python3 -m pip install Pillow
+          python3 scripts/optimize_website_images.py _site
+          source_version="$(sed -n 's/^version: //p' pubspec.yaml | head -n 1)"
+          lastmod="$(git log -1 --format=%cs -- docs/index.html docs/current-release.html docs/unslop.css docs/particles.js scripts/generate_website.cjs scripts/website_locales.json scripts/optimize_website_images.py)"
+          node scripts/generate_website.cjs _site "$RUNNER_TEMP/site-release.json" "$source_version" "$lastmod"
+
       - name: Add Cloudflare Web Analytics
         shell: bash
         run: |
@@ -222,6 +237,8 @@ jobs:
           build="$(sed -n 's/^version: [^+]*+\([0-9][0-9]*\).*/\1/p' pubspec.yaml | head -n 1)"
           test -s _site/index.html
           test -s _site/llms.txt
+          for lang in ru uk de zh-cn; do test -s "_site/$lang/index.html"; done
+          test -s _site/sitemap.xml
           test -s _site/app/index.html
           test -s _site/app/main.dart.js
           grep -Fq '<base href="/olympus-view-and-delete/app/">' _site/app/index.html
@@ -229,8 +246,6 @@ jobs:
           ! grep -Fq 'releases/latest/download/OlympusView-Web.zip' _site/index.html
           grep -Fq "v${version}" _site/index.html
           grep -Fq "${version}+${build}" _site/index.html
-          grep -Fq "\"softwareVersion\": \"${version}\"" _site/index.html
-          grep -Fq "releases/tag/v${version}" _site/index.html
           grep -Fq 'G-W01S13EG7K' _site/index.html
           grep -Fq "$CLOUDFLARE_WEB_ANALYTICS_TOKEN" _site/index.html
           grep -Fq "$CLOUDFLARE_WEB_ANALYTICS_TOKEN" _site/app/index.html
@@ -239,6 +254,20 @@ jobs:
           test ! -d _site/docs
           echo "Landing page: _site/index.html"
           echo "Flutter Web: _site/app/index.html"
+
+      - name: Prepare isolated PR preview
+        if: github.event_name == 'pull_request'
+        run: python3 scripts/prepare_website_preview.py _site _preview
+
+      - name: Upload PR preview artifact
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: website-preview-pr-${{ github.event.pull_request.number }}
+          path: _preview/
+          retention-days: 7
+          if-no-files-found: error
+          include-hidden-files: true
 
       - name: Configure Pages
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
@@ -264,3 +293,48 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+  preview:
+    name: Cloudflare PR preview
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      CLOUDFLARE_PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+    steps:
+      - name: Check preview configuration
+        id: config
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          if [[ -z "$CLOUDFLARE_API_TOKEN" || -z "$CLOUDFLARE_ACCOUNT_ID" || -z "$CLOUDFLARE_PAGES_PROJECT" ]]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "Cloudflare preview not configured. Download the website-preview artifact from this run." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download verified preview
+        if: steps.config.outputs.enabled == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: website-preview-pr-${{ github.event.pull_request.number }}
+          path: _preview
+
+      - name: Deploy preview to Cloudflare Pages
+        if: steps.config.outputs.enabled == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@4 pages deploy _preview --project-name="$CLOUDFLARE_PAGES_PROJECT" --branch="pr-$PR_NUMBER"
+          echo "### Website preview" >> "$GITHUB_STEP_SUMMARY"
+          echo "https://pr-$PR_NUMBER.$CLOUDFLARE_PAGES_PROJECT.pages.dev/olympus-view-and-delete/" >> "$GITHUB_STEP_SUMMARY"

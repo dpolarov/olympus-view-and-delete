@@ -218,3 +218,9 @@ For **every release**:
 - Create and push tag `vX.Y.Z` on the intended `master` commit. The tag version must match the version in `pubspec.yaml`.
 - Publishing must be handled only by `.github/workflows/release.yml`, which is triggered by the `v*` tag push and rejects tags that do not point to a commit contained in `master`.
 - GitHub Release notes, `CHANGELOG.md`, the website, the in-app About changelog, and `docs/llms.txt` must describe the same version and changes.
+
+## Website SEO
+- Preserve the five generated language routes and the existing design. Keep camera compatibility on the landing page; do not generate model-specific or separate compatibility pages without approval.
+- Update scripts/website_locales.json and the source landing page together; the Pages generator checks unique metadata, canonical, hreflang, schema, archive, downloads and sitemap. Never invent camera test results, ratings or release availability. See docs/SEO.md.
+
+- For website PRs use the isolated preview artifact or Cloudflare PR preview before merging. Do not publish preview content to production or enable production analytics in previews.

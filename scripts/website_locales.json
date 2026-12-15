@@ -1,0 +1,485 @@
+{
+  "en": {
+    "label": "English",
+    "title": "Olympus WiFi App – OI.Share Alternative | Camera WiFi Manager",
+    "desc": "Download and delete photos, RAW files and videos over Wi-Fi from Olympus and OM System cameras. Free app for Android, Windows, macOS and Web.",
+    "h1": "Download and delete Olympus camera files",
+    "tail": "over Wi-Fi.",
+    "nav": [
+      "Features",
+      "Cameras",
+      "Guides",
+      "Download",
+      "FAQ"
+    ],
+    "compare": "Camera WiFi Manager vs OM Image Share (OI.Share)",
+    "comparison": "OM Image Share is the official mobile app for importing photos and remote shooting; it also supports selecting multiple files and dates. Camera WiFi Manager focuses on managing files directly on compatible cameras, with these features:",
+    "benefits": [
+      "Delete files directly from the camera",
+      "Select and download files by date",
+      "Android background queue and notifications",
+      "Persistent downloaded-file markers",
+      "RAW / JPG filters",
+      "Android, Windows, macOS and Web",
+      "Source code available on GitHub"
+    ],
+    "compat": "Models listed by the project; compatibility depends on firmware and OPC endpoints. The list is not a guarantee that every function has been tested on every model.",
+    "guide": "Transfer RAW files and safely free camera storage",
+    "guideText": "Connect to the camera Wi-Fi, choose RAW only or RAW + JPG and select the files or date. Download the files, verify the local copies open correctly, then select downloaded files and confirm deletion only if you no longer need the camera copies. If connection fails, check that the device is still connected to the camera Wi-Fi and retry; camera networks normally have no Internet access.",
+    "faq": "Frequently asked questions",
+    "questions": [
+      [
+        "Can I delete Olympus photos over Wi-Fi?",
+        "Yes, on compatible cameras Camera WiFi Manager can delete selected files directly from the memory card. Verify your backup first. Remote deletion is not described in the official OM Image Share import instructions."
+      ],
+      [
+        "Can I transfer RAW and video?",
+        "The app supports RAW/JPG filtering and compatible video files; actual transfer depends on the camera and firmware."
+      ],
+      [
+        "Can I try the app without a camera?",
+        "Yes, use demo mode. Open the hosted Web app or install the Android app; browser permissions and camera connectivity depend on your device."
+      ],
+      [
+        "Is macOS supported?",
+        "A portable macOS arm64 build is available through GitHub Releases. Connect your Mac to the camera Wi-Fi before using it."
+      ]
+    ],
+    "source": "Source code",
+    "sourceText": "The Flutter/Dart source code is available on GitHub.",
+    "version": "Published GitHub release",
+    "development": "Current source version",
+    "history": "Full release history",
+    "platforms": "Android · Windows · macOS · Web",
+    "free": "Free · Source available",
+    "privacy": "Privacy policy",
+    "disclaimer": "Unofficial community app. Not affiliated with or endorsed by OM Digital Solutions, Olympus or OM System.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "error": "Error",
+    "formError": "Unable to send. Please try again.",
+    "web": "Open in browser",
+    "direct": "Direct download",
+    "apk": "Latest release APK",
+    "mac": "Apple Silicon ZIP",
+    "windows": "Portable ZIP",
+    "download": "Download",
+    "demo": "Try demo mode without a camera.",
+    "releaseNotes": "Release notes",
+    "official": "Official OM Image Share documentation"
+  },
+  "ru": {
+    "label": "Русский",
+    "title": "Olympus WiFi — скачивание и удаление фото | Camera WiFi Manager",
+    "desc": "Скачивайте и удаляйте фото, RAW и видео с камер Olympus и OM System по Wi-Fi. Бесплатное приложение для Android, Windows, macOS и Web.",
+    "h1": "Скачивайте и удаляйте файлы камер Olympus",
+    "tail": "по Wi-Fi.",
+    "nav": [
+      "Возможности",
+      "Камеры",
+      "Инструкции",
+      "Скачать",
+      "FAQ"
+    ],
+    "compare": "Camera WiFi Manager и OM Image Share (OI.Share)",
+    "comparison": "OM Image Share — официальное мобильное приложение для импорта фотографий и дистанционной съёмки. Оно также поддерживает выбор нескольких файлов и дат. Camera WiFi Manager специализируется на управлении файлами совместимых камер:",
+    "benefits": [
+      "Удаление файлов прямо с камеры",
+      "Выбор и скачивание файлов по датам",
+      "Фоновая очередь и уведомления Android",
+      "Постоянные метки скачанных файлов",
+      "Фильтр RAW / JPG",
+      "Android, Windows, macOS и Web",
+      "Исходный код на GitHub"
+    ],
+    "compat": "Модели перечислены в проекте. Совместимость зависит от прошивки и команд OPC; не все функции проверены на каждой модели.",
+    "guide": "Как скачать RAW и безопасно освободить карту памяти",
+    "guideText": "Подключитесь к Wi-Fi камеры, выберите RAW или RAW + JPG и отметьте файлы либо дату. Скачайте их, убедитесь, что локальные копии открываются, затем выделите скачанные файлы и подтверждайте удаление только если оригиналы на камере больше не нужны. При ошибке подключения проверьте, что устройство осталось в сети камеры: обычно в ней нет интернета, и повторите попытку.",
+    "faq": "Часто задаваемые вопросы",
+    "questions": [
+      [
+        "Можно ли удалить фото Olympus по Wi-Fi?",
+        "Да, на совместимых камерах Camera WiFi Manager удаляет выбранные файлы с карты памяти. Сначала проверьте резервные копии. В официальной инструкции импорта OM Image Share удаление с камеры не описано."
+      ],
+      [
+        "Можно ли скачать RAW и видео?",
+        "Приложение поддерживает фильтры RAW/JPG и совместимые видеофайлы. Возможность передачи зависит от камеры и прошивки."
+      ],
+      [
+        "Можно ли попробовать без камеры?",
+        "Да, в демо-режиме. Откройте Web-приложение или установите Android-версию. Разрешения браузера и доступ к камере зависят от устройства."
+      ],
+      [
+        "Есть ли версия для macOS?",
+        "Да, сборка для Apple Silicon доступна на GitHub Releases. Перед запуском подключите Mac к Wi-Fi камеры."
+      ]
+    ],
+    "source": "Исходный код",
+    "sourceText": "Исходный код Flutter/Dart доступен на GitHub.",
+    "version": "Опубликованный релиз GitHub",
+    "development": "Версия исходного кода",
+    "history": "Полная история версий",
+    "platforms": "Android · Windows · macOS · Web",
+    "free": "Бесплатно · Исходный код доступен",
+    "privacy": "Конфиденциальность",
+    "disclaimer": "Неофициальное приложение сообщества. Не связано с OM Digital Solutions, Olympus или OM System.",
+    "copy": "Копировать",
+    "copied": "Скопировано",
+    "error": "Ошибка",
+    "formError": "Не удалось отправить. Попробуйте ещё раз.",
+    "web": "Открыть в браузере",
+    "direct": "Прямая загрузка",
+    "apk": "APK последнего релиза",
+    "mac": "ZIP для Apple Silicon",
+    "windows": "Portable ZIP",
+    "download": "Скачать",
+    "demo": "Демо-режим работает без камеры.",
+    "releaseNotes": "Описание релиза",
+    "official": "Официальная документация OM Image Share"
+  },
+  "uk": {
+    "label": "Українська",
+    "title": "Olympus WiFi — завантаження й видалення фото | Camera WiFi Manager",
+    "desc": "Завантажуйте й видаляйте фото, RAW та відео з камер Olympus і OM System через Wi-Fi. Безкоштовно для Android, Windows, macOS і Web.",
+    "h1": "Завантажуйте й видаляйте файли камер Olympus",
+    "tail": "через Wi-Fi.",
+    "nav": [
+      "Можливості",
+      "Камери",
+      "Інструкції",
+      "Завантажити",
+      "FAQ"
+    ],
+    "compare": "Camera WiFi Manager і OM Image Share (OI.Share)",
+    "comparison": "OM Image Share — офіційний мобільний застосунок для імпорту фото та дистанційної зйомки, що підтримує вибір кількох файлів і дат. Camera WiFi Manager спеціалізується на керуванні файлами сумісних камер:",
+    "benefits": [
+      "Видалення файлів безпосередньо з камери",
+      "Вибір і завантаження за датами",
+      "Фонова черга та сповіщення Android",
+      "Постійні позначки завантажених файлів",
+      "Фільтр RAW / JPG",
+      "Android, Windows, macOS і Web",
+      "Вихідний код на GitHub"
+    ],
+    "compat": "Моделі перелічені у проєкті. Сумісність залежить від прошивки та команд OPC; не всі функції перевірено на кожній моделі.",
+    "guide": "Як завантажити RAW і безпечно звільнити карту пам’яті",
+    "guideText": "Підключіться до Wi-Fi камери, виберіть RAW або RAW + JPG і позначте файли чи дату. Завантажте файли, перевірте локальні копії, а потім виділіть завантажені файли та підтвердіть видалення лише якщо оригінали на камері більше не потрібні. Якщо підключення не працює, перевірте мережу камери: зазвичай вона не має доступу до інтернету.",
+    "faq": "Часті запитання",
+    "questions": [
+      [
+        "Чи можна видалити фото Olympus через Wi-Fi?",
+        "Так, на сумісних камерах Camera WiFi Manager видаляє вибрані файли з карти пам’яті. Спочатку перевірте резервні копії. В офіційній інструкції імпорту OM Image Share видалення з камери не описано."
+      ],
+      [
+        "Чи можна передавати RAW і відео?",
+        "Застосунок підтримує фільтри RAW/JPG та сумісні відеофайли. Передача залежить від камери й прошивки."
+      ],
+      [
+        "Чи можна спробувати без камери?",
+        "Так, у деморежимі. Відкрийте Web-застосунок або встановіть Android-версію. Дозволи браузера залежать від пристрою."
+      ],
+      [
+        "Чи є версія для macOS?",
+        "Так, збірка для Apple Silicon доступна на GitHub Releases. Підключіть Mac до Wi-Fi камери."
+      ]
+    ],
+    "source": "Вихідний код",
+    "sourceText": "Вихідний код Flutter/Dart доступний на GitHub.",
+    "version": "Опублікований реліз GitHub",
+    "development": "Версія вихідного коду",
+    "history": "Повна історія версій",
+    "platforms": "Android · Windows · macOS · Web",
+    "free": "Безкоштовно · Вихідний код доступний",
+    "privacy": "Конфіденційність",
+    "disclaimer": "Неофіційний застосунок спільноти. Не пов’язаний з OM Digital Solutions, Olympus або OM System.",
+    "copy": "Копіювати",
+    "copied": "Скопійовано",
+    "error": "Помилка",
+    "formError": "Не вдалося надіслати. Спробуйте ще раз.",
+    "web": "Відкрити у браузері",
+    "direct": "Пряме завантаження",
+    "apk": "APK останнього релізу",
+    "mac": "ZIP для Apple Silicon",
+    "windows": "Portable ZIP",
+    "download": "Завантажити",
+    "demo": "Деморежим працює без камери.",
+    "releaseNotes": "Примітки до релізу",
+    "official": "Офіційна документація OM Image Share"
+  },
+  "de": {
+    "label": "Deutsch",
+    "title": "Olympus WLAN App – Fotos übertragen und löschen | Camera WiFi Manager",
+    "desc": "Fotos, RAW-Dateien und Videos von Olympus- und OM-System-Kameras per WLAN herunterladen und löschen. Kostenlos für Android, Windows, macOS und Web.",
+    "h1": "Olympus-Kameradateien herunterladen und löschen",
+    "tail": "per WLAN.",
+    "nav": [
+      "Funktionen",
+      "Kameras",
+      "Anleitung",
+      "Download",
+      "FAQ"
+    ],
+    "compare": "Camera WiFi Manager und OM Image Share (OI.Share)",
+    "comparison": "OM Image Share ist die offizielle mobile App für Fotoimport und Fernauslösung. Sie unterstützt auch die Auswahl mehrerer Dateien und Tage. Camera WiFi Manager konzentriert sich auf die Dateiverwaltung kompatibler Kameras:",
+    "benefits": [
+      "Dateien direkt auf der Kamera löschen",
+      "Dateien nach Datum auswählen und herunterladen",
+      "Android-Hintergrundwarteschlange und Benachrichtigungen",
+      "Dauerhafte Markierung heruntergeladener Dateien",
+      "RAW-/JPG-Filter",
+      "Android, Windows, macOS und Web",
+      "Quellcode auf GitHub"
+    ],
+    "compat": "Die Modelle sind im Projekt aufgeführt. Die Kompatibilität hängt von Firmware und OPC-Befehlen ab; nicht jede Funktion wurde auf jedem Modell getestet.",
+    "guide": "RAW-Dateien übertragen und Speicherplatz sicher freigeben",
+    "guideText": "Verbinde dich mit dem Kamera-WLAN, wähle RAW oder RAW + JPG und markiere Dateien oder ein Datum. Lade die Dateien herunter und prüfe, ob die lokalen Kopien geöffnet werden können. Wähle erst danach die heruntergeladenen Dateien aus und lösche sie nur, wenn die Originale nicht mehr benötigt werden. Bei Verbindungsproblemen prüfe, ob das Gerät weiterhin mit dem Kamera-WLAN ohne Internetzugang verbunden ist.",
+    "faq": "Häufig gestellte Fragen",
+    "questions": [
+      [
+        "Kann ich Olympus-Fotos per WLAN löschen?",
+        "Ja, Camera WiFi Manager kann ausgewählte Dateien auf kompatiblen Kameras löschen. Prüfe zuerst deine Sicherungskopien. Das Löschen von der Kamera wird in der offiziellen Importanleitung von OM Image Share nicht beschrieben."
+      ],
+      [
+        "Kann ich RAW-Dateien und Videos übertragen?",
+        "Die App unterstützt RAW-/JPG-Filter und kompatible Videodateien. Die Übertragung hängt von Kamera und Firmware ab."
+      ],
+      [
+        "Kann ich die App ohne Kamera ausprobieren?",
+        "Ja, im Demomodus. Öffne die Web-App oder installiere die Android-App. Browserberechtigungen und Kamerazugriff hängen vom Gerät ab."
+      ],
+      [
+        "Gibt es eine macOS-Version?",
+        "Ja, eine Version für Apple Silicon ist auf GitHub Releases verfügbar. Verbinde den Mac vor der Nutzung mit dem Kamera-WLAN."
+      ]
+    ],
+    "source": "Quellcode",
+    "sourceText": "Der Flutter-/Dart-Quellcode ist auf GitHub verfügbar.",
+    "version": "Veröffentlichte GitHub-Version",
+    "development": "Aktuelle Quellcode-Version",
+    "history": "Vollständiger Versionsverlauf (Englisch)",
+    "platforms": "Android · Windows · macOS · Web",
+    "free": "Kostenlos · Quellcode verfügbar",
+    "privacy": "Datenschutz",
+    "disclaimer": "Inoffizielle Community-App. Nicht mit OM Digital Solutions, Olympus oder OM System verbunden oder von ihnen unterstützt.",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "error": "Fehler",
+    "formError": "Senden fehlgeschlagen. Bitte erneut versuchen.",
+    "web": "Im Browser öffnen",
+    "direct": "Direkter Download",
+    "apk": "APK der aktuellen Veröffentlichung",
+    "mac": "ZIP für Apple Silicon",
+    "windows": "Portable ZIP",
+    "download": "Download",
+    "demo": "Der Demomodus funktioniert ohne Kamera.",
+    "releaseNotes": "Versionshinweise",
+    "official": "Offizielle OM Image Share-Dokumentation",
+    "kicker": "Für WLAN-Kameras von Olympus und OM System",
+    "description": "Fotos, RAW-Dateien und Videos ansehen, herunterladen und direkt auf der Kamera löschen – ganz ohne Kartenleser.",
+    "android": "Für Android herunterladen",
+    "other": "Weitere Plattformen",
+    "gallery": "OM-1-Fotogalerie",
+    "real": "Echter Screenshot von Camera WiFi Manager",
+    "cameraHeading": "Kompatible Kameras",
+    "featureHeading": "Funktionen",
+    "features": [
+      [
+        "QR-Code scannen",
+        "Unter Android den QR-Code der Kamera scannen. OIS1 und OIS3 werden unterstützt."
+      ],
+      [
+        "Dateien löschen",
+        "Nicht benötigte Dateien direkt von der Kamera löschen."
+      ],
+      [
+        "Nach Datum auswählen",
+        "Dateien desselben Tages gemeinsam auswählen."
+      ],
+      [
+        "RAW-/JPG-Filter",
+        "RAW, JPG oder beide Formate anzeigen; die Einstellung bleibt gespeichert."
+      ],
+      [
+        "Stapel-Download",
+        "Mehrere Fotos und Videos mit Fortschrittsanzeige herunterladen."
+      ],
+      [
+        "Hintergrund-Download",
+        "Android überträgt Dateien bei minimierter App oder ausgeschaltetem Bildschirm und zeigt Benachrichtigungen."
+      ],
+      [
+        "Bereits heruntergeladen",
+        "Erfolgreich übertragene Dateien behalten ihre grüne Markierung."
+      ],
+      [
+        "Mehrere Plattformen",
+        "Android, Windows, macOS und Web mit einheitlicher Oberfläche."
+      ]
+    ],
+    "screens": "Screenshots",
+    "captions": [
+      "Fotogalerie der OM-1",
+      "QR-Verbindung und gespeicherte Kameras",
+      "RAW-Vorschau im Vollbild"
+    ],
+    "how": "So funktioniert es",
+    "steps": [
+      "WLAN an der Olympus- oder OM-System-Kamera aktivieren.",
+      "Unter Android die App öffnen und den QR-Code der Kamera scannen.",
+      "Unter Windows oder macOS zuerst mit dem Kamera-WLAN verbinden.",
+      "Warten, bis Dateiliste und Vorschaubilder geladen sind.",
+      "Eine Datei lange drücken, um den Auswahlmodus zu öffnen.",
+      "Dateien auswählen und herunterladen; vor dem Löschen die Kopien überprüfen."
+    ],
+    "technical": "Technische Details",
+    "protocol": "Lokale HTTP-Verbindung über das Kamera-WLAN, üblicherweise 192.168.0.10; Olympus OPC und QR-Formate OIS1/OIS3.",
+    "changelog": "Versionsverlauf",
+    "feedback": "Kontakt",
+    "feedbackDesc": "Fehler, Fragen oder Vorschläge? Schreib uns.",
+    "form": [
+      "Name",
+      "E-Mail",
+      "Nachricht",
+      "Nachricht senden",
+      "Vielen Dank! Deine Nachricht wurde gesendet."
+    ]
+  },
+  "zh-CN": {
+    "label": "简体中文",
+    "title": "Olympus WiFi 相机文件管理器 – OI.Share 替代应用 | Camera WiFi Manager",
+    "desc": "通过 Wi-Fi 下载和删除 Olympus 与 OM System 相机中的照片、RAW 文件和视频。免费支持 Android、Windows、macOS 和网页。",
+    "h1": "下载和删除 Olympus 相机文件",
+    "tail": "通过 Wi-Fi。",
+    "nav": [
+      "功能",
+      "相机",
+      "使用指南",
+      "下载",
+      "常见问题"
+    ],
+    "compare": "Camera WiFi Manager 与 OM Image Share (OI.Share)",
+    "comparison": "OM Image Share 是用于照片导入和遥控拍摄的官方移动应用，也支持选择多个文件和日期。Camera WiFi Manager 专注于兼容相机的文件管理：",
+    "benefits": [
+      "直接删除相机中的文件",
+      "按日期选择和下载文件",
+      "Android 后台下载队列与通知",
+      "持久保存已下载标记",
+      "RAW / JPG 筛选",
+      "Android、Windows、macOS 和网页",
+      "GitHub 提供源代码"
+    ],
+    "compat": "以下型号由项目列出。兼容性取决于固件及 OPC 指令，并非每种型号的所有功能均已测试。",
+    "guide": "传输 RAW 文件并安全释放存储空间",
+    "guideText": "连接相机 Wi-Fi，选择仅 RAW 或 RAW + JPG，按文件或日期选择。下载后确认本地副本可以正常打开，再选择已下载的文件，仅在不再需要相机原件时确认删除。如果连接失败，请检查设备是否仍连接相机 Wi-Fi；相机网络通常无法访问互联网。",
+    "faq": "常见问题",
+    "questions": [
+      [
+        "可以通过 Wi-Fi 删除 Olympus 相机照片吗？",
+        "可以，Camera WiFi Manager 支持从兼容相机的存储卡删除选中文件。请先确认备份。OM Image Share 的官方导入说明未介绍相机端删除功能。"
+      ],
+      [
+        "支持传输 RAW 和视频吗？",
+        "应用支持 RAW/JPG 筛选和兼容的视频文件，实际传输能力取决于相机及固件。"
+      ],
+      [
+        "没有相机也可以体验吗？",
+        "可以使用演示模式。打开网页应用或安装 Android 版；浏览器权限及相机访问能力取决于设备。"
+      ],
+      [
+        "支持 macOS 吗？",
+        "支持，Apple Silicon 版本可从 GitHub Releases 下载。使用前请将 Mac 连接到相机 Wi-Fi。"
+      ]
+    ],
+    "source": "源代码",
+    "sourceText": "Flutter/Dart 源代码可在 GitHub 上查看。",
+    "version": "GitHub 已发布版本",
+    "development": "当前源代码版本",
+    "history": "完整版本历史（英文）",
+    "platforms": "Android · Windows · macOS · Web",
+    "free": "免费 · 提供源代码",
+    "privacy": "隐私政策",
+    "disclaimer": "非官方社区应用，与 OM Digital Solutions、Olympus 或 OM System 无关联，亦未获其认可。",
+    "copy": "复制",
+    "copied": "已复制",
+    "error": "错误",
+    "formError": "发送失败，请重试。",
+    "web": "在浏览器中打开",
+    "direct": "直接下载",
+    "apk": "最新发布版 APK",
+    "mac": "Apple Silicon ZIP",
+    "windows": "便携版 ZIP",
+    "download": "下载",
+    "demo": "无需相机即可体验演示模式。",
+    "releaseNotes": "发布说明",
+    "official": "OM Image Share 官方文档",
+    "kicker": "适用于 Olympus 和 OM System Wi-Fi 相机",
+    "description": "查看照片、RAW 文件和视频，直接从相机下载所需文件并删除不再需要的文件，无需读卡器。",
+    "android": "下载 Android 版",
+    "other": "其他平台",
+    "gallery": "OM-1 照片图库",
+    "real": "Camera WiFi Manager 真实截图",
+    "cameraHeading": "兼容相机",
+    "featureHeading": "功能",
+    "features": [
+      [
+        "扫描二维码",
+        "Android 可扫描相机屏幕上的二维码，支持 OIS1 和 OIS3。"
+      ],
+      [
+        "删除文件",
+        "直接从相机删除不需要的文件。"
+      ],
+      [
+        "按日期选择",
+        "批量选择同一天的文件。"
+      ],
+      [
+        "RAW / JPG 筛选",
+        "选择 RAW、JPG 或两者，应用会记住设置。"
+      ],
+      [
+        "批量下载",
+        "批量下载照片及视频并查看进度。"
+      ],
+      [
+        "后台下载",
+        "Android 在应用退到后台或屏幕关闭时继续传输，并显示通知。"
+      ],
+      [
+        "已下载标记",
+        "成功下载的文件会保留绿色标记。"
+      ],
+      [
+        "多平台支持",
+        "Android、Windows、macOS 和网页采用统一界面。"
+      ]
+    ],
+    "screens": "应用截图",
+    "captions": [
+      "OM-1 照片图库",
+      "二维码连接与已保存的相机",
+      "全屏 RAW 预览"
+    ],
+    "how": "使用方法",
+    "steps": [
+      "开启 Olympus 或 OM System 相机的 Wi-Fi。",
+      "在 Android 上打开应用并扫描相机二维码。",
+      "Windows 或 macOS 先连接相机 Wi-Fi。",
+      "等待文件列表和缩略图加载。",
+      "长按文件进入选择模式。",
+      "选择并下载文件，确认副本无误后再删除相机文件。"
+    ],
+    "technical": "技术信息",
+    "protocol": "通过相机 Wi-Fi 使用本地 HTTP（通常为 192.168.0.10），采用 Olympus OPC 协议和 OIS1/OIS3 二维码格式。",
+    "changelog": "版本历史",
+    "feedback": "反馈",
+    "feedbackDesc": "发现问题、有疑问或建议？欢迎联系我们。",
+    "form": [
+      "姓名",
+      "电子邮件",
+      "留言",
+      "发送留言",
+      "感谢！留言已发送。"
+    ]
+  }
+}

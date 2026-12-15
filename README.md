@@ -10,9 +10,9 @@ Cross-platform app to manage photos on Olympus / OM System cameras via WiFi. Wor
 
 ## Key Advantage
 
-Unlike the official **OI.Share** app, Camera WiFi Manager can:
+Camera WiFi Manager focuses on camera file management. The official **OI.Share** app also supports importing multiple files and selection by date. Camera WiFi Manager offers:
 
-- **Delete files from the camera** — OI.Share cannot do this
+- **Delete files from compatible cameras** — not described in the official OI.Share import instructions
 - **Select and download groups of files** by date in one tap
 - **Download in the background on Android** while the app is minimized or the screen is off
 - **Remember downloaded files** with persistent green markers across app restarts
@@ -174,9 +174,9 @@ sponsored by OM Digital Solutions, Olympus Corporation, or OM System.
 
 ## Ключова перевага
 
-На відміну від офіційного додатку **OI.Share**, Camera WiFi Manager вміє:
+Camera WiFi Manager спеціалізується на керуванні файлами. Офіційний **OI.Share** також підтримує імпорт кількох файлів і вибір за датою. Можливості Camera WiFi Manager:
 
-- **Видаляти файли з камери** — OI.Share цього не підтримує
+- **Видаляти файли із сумісних камер** — в офіційній інструкції імпорту OI.Share ця функція не описана
 - **Вибирати та завантажувати групи файлів** за датою одним натиском
 - **Завантажувати у фоні на Android** після згортання застосунку або вимкнення екрана
 - **Пам’ятати вже завантажені файли** та позначати їх зеленим між запусками
@@ -298,9 +298,9 @@ flutter build web --release
 
 ## Ключевое преимущество
 
-В отличие от официального приложения **OI.Share**, Camera WiFi Manager умеет:
+Camera WiFi Manager специализируется на управлении файлами. Официальное приложение **OI.Share** также поддерживает импорт нескольких файлов и выбор по датам. Возможности Camera WiFi Manager:
 
-- **Удалять файлы с камеры** — OI.Share этого не поддерживает
+- **Удалять файлы с совместимых камер** — в официальной инструкции импорта OI.Share эта функция не описана
 - **Выбирать и скачивать группы файлов** по дате одним нажатием
 - **Скачивать в фоне на Android** после сворачивания приложения или выключения экрана
 - **Помнить уже скачанные файлы** и отмечать их зелёным между запусками

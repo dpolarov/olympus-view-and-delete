@@ -88,6 +88,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get savedCameras => 'Appareils enregistrés';
 
   @override
+  String get noSavedCameras => 'Aucun appareil photo enregistré.';
+
+  @override
   String get selectAll => 'Tout sélectionner';
 
   @override
@@ -475,7 +478,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aboutChangelog =>
-      '• Ajout du chinois simplifié (简体中文) pour l’interface et les notifications Android.\n• Choisissez le chinois dans le menu des langues ou suivez la langue de l’appareil.';
+      '• Mode démo amélioré : aperçu par balayage, grille/liste et filtres RAW/JPG/date.\n• Correction des messages de statut lors du changement de langue.\n• Ajout de conseils et d’actions de connexion si aucun appareil photo n’est enregistré.';
 
   @override
   String get debugInformation => 'Informations de diagnostic';

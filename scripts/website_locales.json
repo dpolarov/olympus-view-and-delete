@@ -66,7 +66,17 @@
     "download": "Download",
     "demo": "Try demo mode without a camera.",
     "releaseNotes": "Release notes",
-    "official": "Official OM Image Share documentation"
+    "official": "Official OM Image Share documentation",
+    "buildRequirements": "Install Git and Flutter (CI uses Flutter 3.47.5 / Dart 3.13), plus the toolchain for your platform. Check your environment with flutter doctor.",
+    "cloneHeading": "Clone and install dependencies",
+    "runHeading": "Run on a connected Android device or emulator",
+    "buildHeading": "Build for your platform (choose one)",
+    "androidBuild": "Android test APK",
+    "windowsBuild": "Windows (on Windows)",
+    "macBuild": "macOS (on macOS)",
+    "webBuild": "Web",
+    "signingNote": "The debug APK is for local testing. A signed Android release requires your own signing key in android/key.properties. It cannot replace the official APK unless the signatures match.",
+    "buildDocs": "Full build instructions on GitHub"
   },
   "ru": {
     "label": "Русский",
@@ -135,7 +145,17 @@
     "download": "Скачать",
     "demo": "Демо-режим работает без камеры.",
     "releaseNotes": "Описание релиза",
-    "official": "Официальная документация OM Image Share"
+    "official": "Официальная документация OM Image Share",
+    "buildRequirements": "Установите Git и Flutter (в CI используется Flutter 3.47.5 / Dart 3.13), а также инструменты для нужной платформы. Проверьте окружение командой flutter doctor.",
+    "cloneHeading": "Клонирование и установка зависимостей",
+    "runHeading": "Запуск на подключённом Android-устройстве или эмуляторе",
+    "buildHeading": "Сборка для нужной платформы (выберите один вариант)",
+    "androidBuild": "Тестовый Android APK",
+    "windowsBuild": "Windows (на Windows)",
+    "macBuild": "macOS (на macOS)",
+    "webBuild": "Web",
+    "signingNote": "Debug APK предназначен для локального тестирования. Для подписанной release-сборки Android нужен собственный ключ в android/key.properties. Заменить официальный APK можно только при совпадении подписей.",
+    "buildDocs": "Полная инструкция по сборке на GitHub"
   },
   "uk": {
     "label": "Українська",
@@ -204,7 +224,17 @@
     "download": "Завантажити",
     "demo": "Деморежим працює без камери.",
     "releaseNotes": "Примітки до релізу",
-    "official": "Офіційна документація OM Image Share"
+    "official": "Офіційна документація OM Image Share",
+    "buildRequirements": "Встановіть Git і Flutter (у CI використовується Flutter 3.47.5 / Dart 3.13), а також інструменти для потрібної платформи. Перевірте середовище командою flutter doctor.",
+    "cloneHeading": "Клонування та встановлення залежностей",
+    "runHeading": "Запуск на підключеному Android-пристрої або емуляторі",
+    "buildHeading": "Збірка для потрібної платформи (виберіть один варіант)",
+    "androidBuild": "Тестовий Android APK",
+    "windowsBuild": "Windows (на Windows)",
+    "macBuild": "macOS (на macOS)",
+    "webBuild": "Web",
+    "signingNote": "Debug APK призначено для локального тестування. Для підписаної release-збірки Android потрібен власний ключ в android/key.properties. Замінити офіційний APK можна лише за збігу підписів.",
+    "buildDocs": "Повна інструкція зі збірки на GitHub"
   },
   "de": {
     "label": "Deutsch",
@@ -342,7 +372,17 @@
       "Nachricht",
       "Nachricht senden",
       "Vielen Dank! Deine Nachricht wurde gesendet."
-    ]
+    ],
+    "buildRequirements": "Installiere Git und Flutter (CI verwendet Flutter 3.47.5 / Dart 3.13) sowie die Werkzeuge für deine Zielplattform. Prüfe die Umgebung mit flutter doctor.",
+    "cloneHeading": "Repository klonen und Abhängigkeiten installieren",
+    "runHeading": "Auf einem verbundenen Android-Gerät oder Emulator starten",
+    "buildHeading": "Für die Zielplattform bauen (eine Option auswählen)",
+    "androidBuild": "Android-Test-APK",
+    "windowsBuild": "Windows (unter Windows)",
+    "macBuild": "macOS (unter macOS)",
+    "webBuild": "Web",
+    "signingNote": "Das Debug-APK dient lokalen Tests. Für ein signiertes Android-Release ist ein eigener Schlüssel in android/key.properties erforderlich. Das offizielle APK kann nur bei übereinstimmenden Signaturen ersetzt werden.",
+    "buildDocs": "Vollständige Build-Anleitung auf GitHub"
   },
   "zh-CN": {
     "label": "简体中文",
@@ -480,6 +520,16 @@
       "留言",
       "发送留言",
       "感谢！留言已发送。"
-    ]
+    ],
+    "buildRequirements": "安装 Git、Flutter（CI 使用 Flutter 3.47.5 / Dart 3.13）及目标平台的开发工具。使用 flutter doctor 检查环境。",
+    "cloneHeading": "克隆仓库并安装依赖",
+    "runHeading": "在已连接的 Android 设备或模拟器上运行",
+    "buildHeading": "为目标平台构建（选择一项）",
+    "androidBuild": "Android 测试 APK",
+    "windowsBuild": "Windows（在 Windows 上）",
+    "macBuild": "macOS（在 macOS 上）",
+    "webBuild": "网页",
+    "signingNote": "Debug APK 仅用于本地测试。构建已签名的 Android Release 版本需要在 android/key.properties 中配置自己的签名密钥；只有签名一致时才能覆盖安装官方 APK。",
+    "buildDocs": "GitHub 上的完整构建指南"
   }
 }

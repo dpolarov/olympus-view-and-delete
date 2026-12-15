@@ -32,7 +32,15 @@ const downloadCards = (t,l) => '<h2 id="dl-'+l+'">'+esc(t.download)+'</h2><p>'+e
  ['macOS',download+'OlympusView-macOS.zip',t.mac,t.direct,'download_macos'],
  ['Web',base+'app/',t.web,'','open_web_app']
 ].map(([n,link,a,b,event])=>'<a href="'+link+'" class="download-card" data-analytics="'+event+'"><h3>'+n+'</h3><p>'+esc(a)+(b?'<br>'+esc(b):'')+'</p></a>').join('')+'</div>';
-const sourceBlock = t => '<div class="opensource"><h2>'+esc(t.source)+'</h2><p>'+esc(t.sourceText)+'</p><p><a href="'+repo+'">GitHub</a></p><div class="code-block">flutter pub get<br>flutter run</div></div>';
+const codeBlock = commands => '<div class="code-block">'+commands.map(esc).join('<br>')+'</div>';
+const cloneCommands = ['git clone '+repo+'.git','cd olympus-view-and-delete','flutter doctor','flutter pub get'];
+const buildCommands = [
+ ['androidBuild','flutter build apk --flavor github --debug'],
+ ['windowsBuild','flutter build windows --release'],
+ ['macBuild','flutter build macos --release'],
+ ['webBuild','flutter build web --release']
+];
+const sourceBlock = t => '<div class="opensource"><h2>'+esc(t.source)+'</h2><p>'+esc(t.sourceText)+'</p><p><a href="'+repo+'">GitHub</a></p><p>'+esc(t.buildRequirements)+'</p><h3>'+esc(t.cloneHeading)+'</h3>'+codeBlock(cloneCommands)+'<h3>'+esc(t.runHeading)+'</h3>'+codeBlock(['flutter run --flavor github'])+'<h3>'+esc(t.buildHeading)+'</h3>'+buildCommands.map(([label,cmd])=>'<h4>'+esc(t[label])+'</h4>'+codeBlock([cmd])).join('')+'<p>'+esc(t.signingNote)+'</p><p><a href="'+repo+'#build-from-source">'+esc(t.buildDocs)+'</a></p></div>';
 function newLocale(t,l,cameras,release,source) {
  const images=['gallery','connect','preview'];
  const cards=t.features.map(([n,d],i)=>'<div class="feature-card"><div class="feature-icon" aria-hidden="true">0'+(i+1)+'</div><h3>'+esc(n)+'</h3><p>'+esc(d)+'</p></div>').join('');
@@ -48,7 +56,7 @@ function oldLocale(h,t,l,release,source) {
  s=replaceOne(s,/<h2>([^<]+)<\/h2>\s*<div class="cameras">/,m=>'<h2 id="cameras">'+m[1]+'</h2><p>'+esc(t.compat)+'</p><div class="cameras">');
  s=replaceOne(s,/<h2>([^<]+)<\/h2>\s*<div class="features">/,m=>'<h2 id="features">'+m[1]+'</h2><div class="features">');
  s=replaceOne(s,/<h2 id="dl-[^"]+">[\s\S]*?(?=<div class="opensource">)/,guide(t)+downloadCards(t,l)+releasePanel(t,release,source));
- s=replaceOne(s,/<div class="opensource">[\s\S]*?<\/div>\s*<\/div>/,sourceBlock(t));
+ s=replaceOne(s,/<div class="opensource">[\s\S]*?<\/div>\s*(?=<h2>)/,sourceBlock(t));
  if (s.includes('<div class="faq">')) {
    s=replaceOne(s,/<h2>[^<]+<\/h2>\s*<div class="faq">[\s\S]*?<\/div>\s*<\/div>\s*(?=<h2>)/,FAQ(t));
  } else {
@@ -104,6 +112,7 @@ function check(pages) {
   assert(schema['@graph'].some(n=>n['@type']==='SoftwareApplication'&&n.softwareVersion&&n.releaseNotes));
   for(const id of ['features','cameras','guides','dl-'+l,'faq']) assert(h.includes('id="'+id+'"'),'missing '+l+' '+id);
   assert.equal((h.match(/class="download-card"/g)||[]).length,4);
+  for(const cmd of [...cloneCommands,'flutter run --flavor github',...buildCommands.map(([,cmd])=>cmd)]) assert(h.includes(esc(cmd)),'missing build instruction '+l+' '+cmd);
   assert.equal((h.match(/class="camera-tag"/g)||[]).length,13);
   assert(h.includes('id="site-particles"')&&h.includes('class="contact-form"'));
   for(const [,anchor] of h.matchAll(/href="#([^"]+)"/g)) assert(h.includes('id="'+anchor+'"'),'broken anchor '+l+' '+anchor);

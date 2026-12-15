@@ -79,16 +79,21 @@ Pre-built binaries are published with each GitHub Release:
 ### Build from Source
 
 #### Requirements
-- Flutter SDK >= 3.0
+- Git, Flutter SDK (CI: 3.47.5 / Dart 3.13)
 - Android SDK (for Android)
 - Visual Studio with C++ (for Windows)
 - Xcode (for macOS)
 
 #### Run
 ```bash
+git clone https://github.com/dpolarov/olympus-view-and-delete.git
+cd olympus-view-and-delete
+flutter doctor
 flutter pub get
-flutter run
+flutter run --flavor github
 ```
+
+The run command targets Android. Use a connected device or emulator. For a local test APK, use `flutter build apk --flavor github --debug`. A signed Android release requires your own `android/key.properties`; do not use the maintainer's signing keys.
 
 #### Build
 ```bash
@@ -243,16 +248,21 @@ Camera WiFi Manager спеціалізується на керуванні фа�
 ### Збірка з вихідних кодів
 
 #### Вимоги
-- Flutter SDK >= 3.0
+- Git, Flutter SDK (CI: 3.47.5 / Dart 3.13)
 - Android SDK (для Android)
 - Visual Studio з C++ (для Windows)
 - Xcode (для macOS)
 
 #### Запуск
 ```bash
+git clone https://github.com/dpolarov/olympus-view-and-delete.git
+cd olympus-view-and-delete
+flutter doctor
 flutter pub get
-flutter run
+flutter run --flavor github
 ```
+
+Команда запуску призначена для Android. Використовуйте підключений пристрій або емулятор. Для локального тестового APK: `flutter build apk --flavor github --debug`. Для підписаної release-збірки Android потрібен власний `android/key.properties`.
 
 #### Збірка
 ```bash
@@ -367,16 +377,21 @@ Camera WiFi Manager специализируется на управлении �
 ### Сборка из исходников
 
 #### Требования
-- Flutter SDK >= 3.0
+- Git, Flutter SDK (CI: 3.47.5 / Dart 3.13)
 - Android SDK (для Android)
 - Visual Studio с C++ (для Windows)
 - Xcode (для macOS)
 
 #### Запуск
 ```bash
+git clone https://github.com/dpolarov/olympus-view-and-delete.git
+cd olympus-view-and-delete
+flutter doctor
 flutter pub get
-flutter run
+flutter run --flavor github
 ```
+
+Команда запуска предназначена для Android. Используйте подключённое устройство или эмулятор. Для локального тестового APK: `flutter build apk --flavor github --debug`. Для подписанной release-сборки Android нужен собственный `android/key.properties`.
 
 #### Сборка
 ```bash

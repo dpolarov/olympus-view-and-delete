@@ -7,7 +7,13 @@ Formerly known as Olympus View. Existing package identity and download folder ar
 Camera WiFi Manager is an unofficial community project and is not affiliated with, endorsed by, or sponsored by OM Digital Solutions, Olympus Corporation, or OM System.
 
 Latest verified published release before this source update: **v1.4.3 (build 27)**.
-Current source release: **v1.4.4 (build 28), December 11, 2026**. Check the latest release link for published binaries; Google Play publication is separate.
+Current source release: **v1.4.5 (build 29), December 15, 2026**. Check the latest release link for published binaries; Google Play publication is separate.
+
+- Improved Demo Mode with swipeable previews, grid/list views and RAW/JPG/date filters.
+- Fixed home status messages when switching languages.
+- Added guidance and connection actions when no cameras are saved.
+
+## Previous release v1.4.4
 
 - Added Simplified Chinese (简体中文) interface and Android notification translations.
 - Select Chinese in the language menu or follow the device language.

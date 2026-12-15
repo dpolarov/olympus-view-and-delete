@@ -16,12 +16,12 @@ Future<void> openDemo(WidgetTester tester) async {
 void main() {
   testWidgets('demo preview swipes between visible files', (tester) async {
     await openDemo(tester);
-    await tester.tap(find.byIcon(Icons.landscape).first);
+    await tester.tap(find.byIcon(Icons.wb_sunny).first);
     await tester.pumpAndSettle();
     expect(find.byType(PageView), findsOneWidget);
     final controller = tester.widget<PageView>(find.byType(PageView)).controller;
     final initial = controller?.page;
-    await tester.drag(find.byType(PageView), const Offset(600, 0));
+    await tester.drag(find.byType(PageView), const Offset(-600, 0));
     await tester.pumpAndSettle();
     expect(controller?.page, isNot(initial));
   });

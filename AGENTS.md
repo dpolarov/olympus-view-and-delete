@@ -224,3 +224,5 @@ For **every release**:
 - Update scripts/website_locales.json and the source landing page together; the Pages generator checks unique metadata, canonical, hreflang, schema, archive, downloads and sitemap. Never invent camera test results, ratings or release availability. See docs/SEO.md.
 
 - For website PRs use the isolated preview artifact or Cloudflare PR preview before merging. Do not publish preview content to production or enable production analytics in previews.
+
+- Website-only changes under `docs/**`, the five explicitly listed website scripts/data files, and `.github/workflows/pages.yml` must run GitHub Pages checks and PR preview, not full Flutter CI or Google Play compliance. Keep exclusions narrowly scoped: app code, native platform files, `web/**`, Flutter dependencies, app test/build scripts and CI workflow changes must retain their normal checks. Mixed website/app changes must run app CI. Manual Flutter CI and compliance dispatch remain available. Pages still builds the hosted Flutter Web application at `/app/`.

@@ -54,9 +54,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   List<CameraFile> _filteredFiles = [];
   bool _loading = false;
   bool _connected = false;
-  String? _error;
+  String Function(BuildContext)? _error;
   String _cameraModel = '';
-  String _statusMessage = '';
+  String Function(BuildContext)? _statusMessage;
 
   bool _selectionMode = false;
   final Set<String> _selectedPaths = {};
@@ -157,7 +157,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         }
         setState(() {
           _connected = false;
-          _error = context.l10n.cannotConnect;
+          _error = (ctx) => ctx.l10n.cannotConnect;
         });
       }
     } finally {
@@ -477,7 +477,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       _loading = true;
       _connected = false;
       _error = null;
-      _statusMessage = context.l10n.checkingCamera;
+      _statusMessage = (ctx) => ctx.l10n.checkingCamera;
     });
 
     final alreadyConnected = await _api.testConnection(
@@ -494,7 +494,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       if (history.isNotEmpty) {
         final last = history.first;
         final name = last.cameraName.isNotEmpty ? last.cameraName : last.ssid;
-        setState(() => _statusMessage = context.l10n.connectingTo(name));
+        setState(() => _statusMessage = (ctx) => ctx.l10n.connectingTo(name));
         try {
           await _ensureAndroidWifiPermission();
           final wifiOk = await WiFiForIoTPlugin.connect(
@@ -509,7 +509,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             withInternet: false,
           );
           if (wifiOk && mounted) {
-            setState(() => _statusMessage = context.l10n.wifiConnected);
+            setState(() => _statusMessage = (ctx) => ctx.l10n.wifiConnected);
             await CameraWifiConnection.bindConnected(last.ssid);
             await CameraWifiConnection.waitForCamera();
             await ConnectionHistory.save(
@@ -528,7 +528,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               return;
             }
           } else if (mounted) {
-            setState(() => _statusMessage = context.l10n.wifiFailed);
+            setState(() => _statusMessage = (ctx) => ctx.l10n.wifiFailed);
           }
         } catch (e, st) {
           AppLogger.warning(
@@ -544,7 +544,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (mounted) {
       setState(() {
         _loading = false;
-        _error = context.l10n.cannotConnect;
+        _error = (ctx) => ctx.l10n.cannotConnect;
       });
     }
   }
@@ -570,7 +570,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       bool ok = skipConnectionTest;
       if (!skipConnectionTest) {
         if (mounted) {
-          setState(() => _statusMessage = context.l10n.connecting);
+          setState(() => _statusMessage = (ctx) => ctx.l10n.connecting);
         }
         for (int attempt = 0; attempt < 3; attempt++) {
           ok = await _api.testConnection();
@@ -578,7 +578,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           if (mounted) {
             setState(
               () => _statusMessage =
-                  '${context.l10n.retrying} (${attempt + 1}/3)',
+                  (ctx) => '${ctx.l10n.retrying} (${attempt + 1}/3)',
             );
           }
           if (attempt < 2) {
@@ -590,14 +590,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       setState(() => _connected = ok);
       if (ok) _startCameraLinkMonitor();
       if (!ok) {
-        setState(() => _error = context.l10n.cannotConnect);
+        setState(() => _error = (ctx) => ctx.l10n.cannotConnect);
         return;
       }
 
       _releaseLostLinkPause();
       CameraWifiConnection.galleryReachable();
       if (mounted) {
-        setState(() => _statusMessage = context.l10n.loadingCameraInfo);
+        setState(() => _statusMessage = (ctx) => ctx.l10n.loadingCameraInfo);
       }
       try {
         final info = await _api.getCameraInfo();
@@ -630,7 +630,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       }
 
       if (mounted) {
-        setState(() => _statusMessage = context.l10n.loadingFileList);
+        setState(() => _statusMessage = (ctx) => ctx.l10n.loadingFileList);
       }
       final files = await _api.listAllFiles(
         onBatch: (batch) {
@@ -687,13 +687,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         _allFiles = [];
         _filteredFiles = [];
         _totalBytes = 0;
-        _error = reachable ? context.fileListReadFailed : context.l10n.cannotConnect;
+        _error = (ctx) => reachable ? ctx.fileListReadFailed : ctx.l10n.cannotConnect;
       });
     } catch (e) {
       if (!mounted || generation != _loadGeneration) return;
       setState(() {
         _connected = false;
-        _error = context.l10n.connectionFailed;
+        _error = (ctx) => ctx.l10n.connectionFailed;
       });
     } finally {
       if (mounted && generation == _loadGeneration) {
@@ -848,7 +848,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         } else if (mounted) {
           setState(() {
             _loading = false;
-            _error = context.l10n.connectionFailed;
+            _error = (ctx) => ctx.l10n.connectionFailed;
           });
         }
       } catch (e, st) {
@@ -861,7 +861,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         if (mounted) {
           setState(() {
             _loading = false;
-            _error = context.l10n.connectionFailed;
+            _error = (ctx) => ctx.l10n.connectionFailed;
           });
         }
       }
@@ -902,6 +902,28 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   children: [
                     if (snapshot.connectionState == ConnectionState.waiting)
                       const LinearProgressIndicator(),
+                    if (snapshot.connectionState == ConnectionState.done &&
+                        !snapshot.hasError && (snapshot.data?.isEmpty ?? false)) ...[
+                      Text(context.l10n.noSavedCameras),
+                      if (!kIsWeb)
+                        FilledButton.icon(
+                          onPressed: () {
+                            Navigator.pop(dialogContext);
+                            unawaited(_openQrScanner());
+                          },
+                          icon: Icon(_isMobilePlatform() ? Icons.qr_code_scanner : Icons.wifi),
+                          label: Text(_isMobilePlatform() ? context.l10n.scanQr : context.l10n.connectWifi),
+                        ),
+                      TextButton(
+                        onPressed: () {
+                          Navigator.pop(dialogContext);
+                          unawaited(Navigator.of(this.context).push<void>(
+                            MaterialPageRoute<void>(builder: (_) => const DemoGalleryScreen()),
+                          ));
+                        },
+                        child: Text(context.l10n.tryDemo),
+                      ),
+                    ],
                     for (final conn in snapshot.data ?? <SavedConnection>[])
                       ListTile(
                         title: Text(conn.ssid),
@@ -1513,9 +1535,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               const CircularProgressIndicator(color: kPrimaryColor),
               const SizedBox(height: 16),
               Text(
-                _statusMessage.isNotEmpty
-                    ? _statusMessage
-                    : context.l10n.connecting,
+                _statusMessage?.call(context) ?? context.l10n.connecting,
                 style: TextStyle(color: Colors.grey[500]),
               ),
             ],
@@ -1564,7 +1584,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      _error ?? context.l10n.cannotConnect,
+                      _error?.call(context) ?? context.l10n.cannotConnect,
                       textAlign: TextAlign.center,
                       style: const TextStyle(fontSize: 16),
                     ),

@@ -222,3 +222,5 @@ For **every release**:
 ## Website SEO
 - Preserve the five generated language routes and the existing design. Keep camera compatibility on the landing page; do not generate model-specific or separate compatibility pages without approval.
 - Update scripts/website_locales.json and the source landing page together; the Pages generator checks unique metadata, canonical, hreflang, schema, archive, downloads and sitemap. Never invent camera test results, ratings or release availability. See docs/SEO.md.
+
+- For website PRs use the isolated preview artifact or Cloudflare PR preview before merging. Do not publish preview content to production or enable production analytics in previews.

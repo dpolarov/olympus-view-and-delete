@@ -17,8 +17,8 @@
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const count = Math.min(coarse.matches ? 65 : 220,
-      Math.max(35, Math.round(width * height / 8500)));
+    const count = Math.min(coarse.matches ? 40 : 180,
+      Math.max(20, Math.round(width * height / 8500)));
     particles = Array.from({ length: count }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
@@ -32,7 +32,8 @@
   }
 
   function draw(now) {
-    const dt = previous ? Math.min((now - previous) / 1000, 0.04) : 0;
+    if (previous && now - previous < (coarse.matches ? 32 : 16)) { frame = requestAnimationFrame(draw); return; }
+    const dt = previous ? Math.min((now - previous) / 1000, 0.05) : 0;
     previous = now;
     ctx.clearRect(0, 0, width, height);
     const reach = 135;
@@ -105,5 +106,6 @@
   coarse.addEventListener('change', () => {
     if (!reduced.matches) resize();
   });
-  sync();
+  if (document.readyState === 'complete') sync();
+  else window.addEventListener('load', sync, { once: true });
 })();

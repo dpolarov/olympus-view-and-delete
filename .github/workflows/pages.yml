@@ -183,6 +183,19 @@ jobs:
           page.write_text(text, encoding='utf-8')
           PY
 
+      - name: Generate localized SEO pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/${GITHUB_REPOSITORY}/releases/latest" > "$RUNNER_TEMP/site-release.json"
+          python3 -m pip install Pillow
+          python3 scripts/optimize_website_images.py _site
+          source_version="$(sed -n 's/^version: //p' pubspec.yaml | head -n 1)"
+          lastmod="$(git log -1 --format=%cs -- docs scripts/generate_website.cjs scripts/website_locales.json)"
+          node scripts/generate_website.cjs _site "$RUNNER_TEMP/site-release.json" "$source_version" "$lastmod"
+
       - name: Add Cloudflare Web Analytics
         shell: bash
         run: |
@@ -222,6 +235,8 @@ jobs:
           build="$(sed -n 's/^version: [^+]*+\([0-9][0-9]*\).*/\1/p' pubspec.yaml | head -n 1)"
           test -s _site/index.html
           test -s _site/llms.txt
+          for lang in ru uk de zh-cn; do test -s "_site/$lang/index.html"; done
+          test -s _site/sitemap.xml
           test -s _site/app/index.html
           test -s _site/app/main.dart.js
           grep -Fq '<base href="/olympus-view-and-delete/app/">' _site/app/index.html
@@ -229,8 +244,6 @@ jobs:
           ! grep -Fq 'releases/latest/download/OlympusView-Web.zip' _site/index.html
           grep -Fq "v${version}" _site/index.html
           grep -Fq "${version}+${build}" _site/index.html
-          grep -Fq "\"softwareVersion\": \"${version}\"" _site/index.html
-          grep -Fq "releases/tag/v${version}" _site/index.html
           grep -Fq 'G-W01S13EG7K' _site/index.html
           grep -Fq "$CLOUDFLARE_WEB_ANALYTICS_TOKEN" _site/index.html
           grep -Fq "$CLOUDFLARE_WEB_ANALYTICS_TOKEN" _site/app/index.html

@@ -1,6 +1,14 @@
 name: Google Play compliance
 on:
   pull_request:
+    paths-ignore:
+      - "docs/**"
+      - "scripts/generate_website.cjs"
+      - "scripts/website_locales.json"
+      - "scripts/optimize_website_images.py"
+      - "scripts/check_website_design.py"
+      - "scripts/prepare_website_preview.py"
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
 permissions:
   contents: read

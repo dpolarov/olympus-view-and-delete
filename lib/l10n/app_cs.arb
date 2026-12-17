@@ -135,7 +135,7 @@
   "nativeProgressDescription": "Průběh stahování fotografií a videí",
   "nativeCompleteChannel": "Stahování dokončeno",
   "nativeCompleteDescription": "Oznámení po dokončení stahování z fotoaparátu",
-  "aboutChangelog": "• Vylepšen demo režim: listování snímky, mřížka/seznam a filtry RAW/JPG/data.\n• Opravena stavová hlášení při změně jazyka.\n• Přidány pokyny a možnosti připojení při prázdném seznamu fotoaparátů.",
+  "aboutChangelog": "• Přidána offline nápověda a FAQ, návod k připojení fotoaparátu a integrované zásady ochrany soukromí.",
   "debugInformation": "Diagnostika",
   "refresh": "Obnovit",
   "debugCopied": "Diagnostická zpráva zkopírována do schránky.",
@@ -217,5 +217,15 @@
   "diagnosticNo": "ne",
   "diagnosticGRANTED": "POVOLENO",
   "diagnosticDenied": "zamítnuto",
-  "diagnosticNone": "žádné"
+  "diagnosticNone": "žádné",
+  "helpTitle": "Nápověda a informace",
+  "helpConnectTitle": "Připojení fotoaparátu",
+  "helpConnectBody": "Zapněte Wi-Fi fotoaparátu a zobrazte jeho QR kód. V Androidu otevřete skener QR, povolte požadovaná oprávnění a postupujte podle pokynů. Na počítači nebo v prohlížeči se připojte k Wi-Fi fotoaparátu v nastavení systému a zkuste připojení znovu.",
+  "helpDemoBody": "V demo režimu si prohlédněte galerii bez fotoaparátu, listujte náhledy, měňte zobrazení a filtrujte podle formátu či data. Stahování a mazání jsou simulované.",
+  "helpDownloadBody": "Vyberte soubory ke stažení. V Androidu sledujte průběh v oznámení. Před smazáním originálů ověřte úplnost stažených souborů. Smazání z fotoaparátu je nevratné.",
+  "helpTroubleshootTitle": "Problémy s připojením",
+  "helpTroubleshootBody": "Nenechte fotoaparát usnout a ponechte Wi-Fi zapnutou. Ověřte připojení k síti fotoaparátu i bez internetu a oprávnění Wi-Fi. Zkuste připojení znovu. Pokud nelze načíst seznam souborů, zkontrolujte paměťovou kartu.",
+  "helpLinkFailed": "Obsah nelze otevřít.",
+  "helpPolicyEnglish": "Úplné přiložené zásady ochrany soukromí jsou v angličtině.",
+  "helpOnlinePolicy": "Otevřít zásady online"
 }

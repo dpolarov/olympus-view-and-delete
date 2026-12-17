@@ -30,6 +30,7 @@ import '../widgets/photo_grid.dart';
 import '../widgets/preview_download_progress.dart';
 import 'debug_info_screen.dart';
 import 'demo_gallery_screen.dart';
+import 'help_screen.dart';
 import 'photo_preview_screen.dart';
 import 'qr_scan_screen.dart';
 
@@ -989,6 +990,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
+  void _openHelp() {
+    unawaited(Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => const HelpScreen()),
+    ));
+  }
+
   Future<void> _showAbout() async {
     final installedVersion = await AppUpdateService.getInstalledVersion();
     if (!mounted) return;
@@ -1035,10 +1042,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         ),
         const SizedBox(height: 8),
         TextButton.icon(
-          onPressed: () => launchUrl(
-            Uri.parse(privacyPolicyUrl),
-            mode: LaunchMode.externalApplication,
-          ),
+          onPressed: () {
+            Navigator.of(context, rootNavigator: true).pop();
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) {
+                unawaited(Navigator.of(context).push<void>(
+                  MaterialPageRoute<void>(builder: (_) => const PrivacyPolicyScreen()),
+                ));
+              }
+            });
+          },
           icon: const Icon(Icons.privacy_tip_outlined, size: 18),
           label: Text(context.l10n.privacyPolicy),
         ),
@@ -1446,6 +1459,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       case 'lang_zh':
         unawaited(widget.localeController.setLocale(const Locale('zh')));
         return;
+      case 'help':
+        _openHelp();
+        return;
       case 'about':
         unawaited(_showAbout());
         return;
@@ -1497,6 +1513,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       const PopupMenuDivider(),
       ..._languageMenuItems(),
       const PopupMenuDivider(),
+      PopupMenuItem(value: 'help', child: Text(context.l10n.helpTitle)),
       PopupMenuItem(value: 'about', child: Text(context.l10n.aboutApp)),
     ];
   }
@@ -1555,6 +1572,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               itemBuilder: (_) => [
                 ..._languageMenuItems(),
                 const PopupMenuDivider(),
+                PopupMenuItem(value: 'help', child: Text(context.l10n.helpTitle)),
                 PopupMenuItem(
                   value: 'about',
                   child: Text(context.l10n.aboutApp),

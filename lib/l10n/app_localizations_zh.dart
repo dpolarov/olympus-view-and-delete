@@ -456,8 +456,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nativeCompleteDescription => '相机下载完成时提醒';
 
   @override
-  String get aboutChangelog =>
-      '• 改进演示模式：滑动预览、网格/列表视图及 RAW/JPG/日期筛选。\n• 修复切换语言时的状态消息。\n• 没有已保存的相机时显示提示和连接操作。';
+  String get aboutChangelog => '• 新增离线帮助与常见问题、相机连接指南及应用内隐私政策。';
 
   @override
   String get debugInformation => '诊断信息';
@@ -706,4 +705,33 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diagnosticNone => '无';
+  @override
+  String get helpTitle => '帮助与信息';
+
+  @override
+  String get helpConnectTitle => '连接相机';
+
+  @override
+  String get helpConnectBody => '开启相机 Wi-Fi 并显示连接二维码。在 Android 上打开二维码扫描器，授予所需权限并按提示操作。在电脑或浏览器上，通过系统设置连接相机 Wi-Fi 后重试。';
+
+  @override
+  String get helpDemoBody => '在演示模式中无需相机即可浏览图库、滑动预览、切换网格或列表，并按格式或日期筛选。下载和删除均为模拟操作。';
+
+  @override
+  String get helpDownloadBody => '选择要下载的文件。在 Android 上可通过通知查看进度。删除原始文件前，请确认下载完整。从相机删除文件后无法撤销。';
+
+  @override
+  String get helpTroubleshootTitle => '连接问题';
+
+  @override
+  String get helpTroubleshootBody => '保持相机唤醒并开启 Wi-Fi。即使没有互联网，也应确认设备已连接相机网络，检查 Wi-Fi 权限并重试。如果无法读取文件列表，请检查存储卡。';
+
+  @override
+  String get helpLinkFailed => '无法打开内容。';
+
+  @override
+  String get helpPolicyEnglish => '内置的完整隐私政策以英文提供。';
+
+  @override
+  String get helpOnlinePolicy => '打开在线隐私政策';
 }

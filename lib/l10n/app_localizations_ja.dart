@@ -458,8 +458,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get nativeCompleteDescription => 'カメラからのダウンロード完了時の通知';
 
   @override
-  String get aboutChangelog =>
-      '• デモモードにスワイプ、グリッド／リスト表示、RAW/JPG・日付フィルターを追加しました。\n• 言語切り替え時のステータス表示を修正しました。\n• 保存済みカメラがない場合の案内と接続操作を追加しました。';
+  String get aboutChangelog => '• オフラインヘルプと FAQ、カメラ接続ガイド、アプリ内プライバシーポリシーを追加しました。';
 
   @override
   String get debugInformation => '診断情報';
@@ -709,4 +708,33 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diagnosticNone => 'なし';
+  @override
+  String get helpTitle => 'ヘルプと情報';
+
+  @override
+  String get helpConnectTitle => 'カメラの接続';
+
+  @override
+  String get helpConnectBody => 'カメラの Wi-Fi を有効にし、接続用 QR コードを表示します。Android では QR スキャナーを開き、必要な権限を許可して案内に従います。パソコンやブラウザーではシステム設定からカメラの Wi-Fi に接続し、再試行してください。';
+
+  @override
+  String get helpDemoBody => 'デモモードではカメラなしでギャラリーを確認できます。プレビューをスワイプし、表示形式やファイル形式・日付のフィルターを変更できます。ダウンロードと削除はシミュレーションです。';
+
+  @override
+  String get helpDownloadBody => 'ダウンロードするファイルを選択します。Android では通知で進捗を確認できます。元のファイルを削除する前にダウンロードが完了していることを確認してください。カメラからの削除は元に戻せません。';
+
+  @override
+  String get helpTroubleshootTitle => '接続の問題';
+
+  @override
+  String get helpTroubleshootBody => 'カメラがスリープしないようにし、Wi-Fi を有効にしてください。インターネット接続がなくてもカメラのネットワークに接続されていることと権限を確認し、再試行してください。ファイル一覧が読み込めない場合はメモリーカードを確認してください。';
+
+  @override
+  String get helpLinkFailed => 'コンテンツを開けませんでした。';
+
+  @override
+  String get helpPolicyEnglish => '同梱のプライバシーポリシー全文は英語です。';
+
+  @override
+  String get helpOnlinePolicy => 'オンラインポリシーを開く';
 }

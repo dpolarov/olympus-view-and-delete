@@ -470,8 +470,7 @@ class AppLocalizationsCs extends AppLocalizations {
       'Oznámení po dokončení stahování z fotoaparátu';
 
   @override
-  String get aboutChangelog =>
-      '• Vylepšen demo režim: listování snímky, mřížka/seznam a filtry RAW/JPG/data.\n• Opravena stavová hlášení při změně jazyka.\n• Přidány pokyny a možnosti připojení při prázdném seznamu fotoaparátů.';
+  String get aboutChangelog => '• Přidána offline nápověda a FAQ, návod k připojení fotoaparátu a integrované zásady ochrany soukromí.';
 
   @override
   String get debugInformation => 'Diagnostika';
@@ -729,4 +728,33 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get diagnosticNone => 'žádné';
+  @override
+  String get helpTitle => 'Nápověda a informace';
+
+  @override
+  String get helpConnectTitle => 'Připojení fotoaparátu';
+
+  @override
+  String get helpConnectBody => 'Zapněte Wi-Fi fotoaparátu a zobrazte jeho QR kód. V Androidu otevřete skener QR, povolte požadovaná oprávnění a postupujte podle pokynů. Na počítači nebo v prohlížeči se připojte k Wi-Fi fotoaparátu v nastavení systému a zkuste připojení znovu.';
+
+  @override
+  String get helpDemoBody => 'V demo režimu si prohlédněte galerii bez fotoaparátu, listujte náhledy, měňte zobrazení a filtrujte podle formátu či data. Stahování a mazání jsou simulované.';
+
+  @override
+  String get helpDownloadBody => 'Vyberte soubory ke stažení. V Androidu sledujte průběh v oznámení. Před smazáním originálů ověřte úplnost stažených souborů. Smazání z fotoaparátu je nevratné.';
+
+  @override
+  String get helpTroubleshootTitle => 'Problémy s připojením';
+
+  @override
+  String get helpTroubleshootBody => 'Nenechte fotoaparát usnout a ponechte Wi-Fi zapnutou. Ověřte připojení k síti fotoaparátu i bez internetu a oprávnění Wi-Fi. Zkuste připojení znovu. Pokud nelze načíst seznam souborů, zkontrolujte paměťovou kartu.';
+
+  @override
+  String get helpLinkFailed => 'Obsah nelze otevřít.';
+
+  @override
+  String get helpPolicyEnglish => 'Úplné přiložené zásady ochrany soukromí jsou v angličtině.';
+
+  @override
+  String get helpOnlinePolicy => 'Otevřít zásady online';
 }

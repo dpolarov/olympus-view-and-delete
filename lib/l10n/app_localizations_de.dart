@@ -476,8 +476,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Meldungen nach Abschluss der Kamera-Downloads';
 
   @override
-  String get aboutChangelog =>
-      '• Verbesserter Demomodus mit Wischvorschau, Raster-/Listenansicht und RAW/JPG-/Datumsfiltern.\n• Statusmeldungen beim Sprachwechsel korrigiert.\n• Hinweise und Verbindungsaktionen bei fehlenden gespeicherten Kameras ergänzt.';
+  String get aboutChangelog => '• Offline-Hilfe und FAQ, Anleitung zur Kameraverbindung und integrierte Datenschutzerklärung hinzugefügt.';
 
   @override
   String get debugInformation => 'Diagnoseinformationen';
@@ -735,4 +734,33 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diagnosticNone => 'keine';
+  @override
+  String get helpTitle => 'Hilfe und Informationen';
+
+  @override
+  String get helpConnectTitle => 'Kamera verbinden';
+
+  @override
+  String get helpConnectBody => 'Aktivieren Sie WLAN an der Kamera und zeigen Sie den Verbindungs-QR-Code an. Wählen Sie unter Android den QR-Scanner, erlauben Sie die angeforderten Berechtigungen und folgen Sie den Hinweisen. Am Computer oder im Browser verbinden Sie sich in den Systemeinstellungen mit dem Kamera-WLAN und versuchen Sie es erneut.';
+
+  @override
+  String get helpDemoBody => 'Im Demomodus können Sie ohne Kamera blättern, Raster und Liste wechseln und nach Format oder Datum filtern. Downloads und Löschvorgänge werden simuliert.';
+
+  @override
+  String get helpDownloadBody => 'Wählen Sie Dateien zum Download aus. Unter Android zeigt die Benachrichtigung den Fortschritt. Prüfen Sie die Vollständigkeit der Downloads vor dem Löschen der Originale. Das Löschen auf der Kamera ist endgültig.';
+
+  @override
+  String get helpTroubleshootTitle => 'Verbindungsprobleme';
+
+  @override
+  String get helpTroubleshootBody => 'Halten Sie die Kamera wach und WLAN aktiv. Prüfen Sie die Verbindung zum Kamera-WLAN auch ohne Internet, die Berechtigungen und versuchen Sie es erneut. Prüfen Sie die Speicherkarte, falls die Dateiliste nicht lesbar ist.';
+
+  @override
+  String get helpLinkFailed => 'Inhalt konnte nicht geöffnet werden.';
+
+  @override
+  String get helpPolicyEnglish => 'Die vollständige integrierte Datenschutzerklärung ist auf Englisch.';
+
+  @override
+  String get helpOnlinePolicy => 'Online-Datenschutzerklärung öffnen';
 }

@@ -6,7 +6,7 @@
 
 > Camera WiFi Manager позволяет просматривать, скачивать и удалять фотографии и видео на совместимых камерах Olympus и OM System через локальную WiFi-сеть камеры. Это неофициальная кроссплатформенная альтернатива OI.Share для Android, Windows, macOS и Web.
 
-**Текущая версия исходного кода:** v1.4.5+29 — 15 декабря 2026  
+**Текущая версия исходного кода:** v1.4.6+30 — 17 декабря 2026  
 **Исходный код:** https://github.com/dpolarov/olympus-view-and-delete  
 **Последний релиз:** https://github.com/dpolarov/olympus-view-and-delete/releases/latest  
 **Android APK:** https://github.com/dpolarov/olympus-view-and-delete/releases/latest/download/OlympusView-Android.apk
@@ -133,6 +133,10 @@ Android не позволяет APK с другой подписью замен�
 Политика конфиденциальности:
 
 https://dpolarov.github.io/olympus-view-and-delete/privacy.md
+
+## Что нового в v1.4.6
+
+- Добавлены офлайн-справка и FAQ, инструкция подключения камеры и встроенная политика конфиденциальности.
 
 ## Что нового в v1.4.5
 

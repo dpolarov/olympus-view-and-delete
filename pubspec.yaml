@@ -1,7 +1,7 @@
 name: olympus_tg6_manager
 description: Olympus View - WiFi Camera Manager for Olympus cameras
 publish_to: 'none'
-version: 1.4.5+29
+version: 1.4.6+30
 environment:
   sdk: '>=3.13.0 <4.0.0'
 
@@ -30,3 +30,5 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+  assets:
+    - docs/privacy.md

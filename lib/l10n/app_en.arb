@@ -265,7 +265,7 @@
   "nativeProgressDescription": "Photo and video download progress",
   "nativeCompleteChannel": "Download completed",
   "nativeCompleteDescription": "Alerts when camera downloads finish",
-  "aboutChangelog": "• Improved Demo Mode with swipeable previews, grid/list views and RAW/JPG/date filters.\n• Fixed home status messages when switching languages.\n• Added guidance and connection actions when no cameras are saved.",
+  "aboutChangelog": "• Added offline Help and FAQ, camera connection guidance, and in-app privacy policy.",
   "debugInformation": "Debug information",
   "refresh": "Refresh",
   "debugCopied": "Debug report copied to clipboard.",
@@ -357,5 +357,15 @@
   "diagnosticNo": "no",
   "diagnosticGRANTED": "GRANTED",
   "diagnosticDenied": "denied",
-  "diagnosticNone": "none"
+  "diagnosticNone": "none",
+  "helpTitle": "Help & information",
+  "helpConnectTitle": "Connect a camera",
+  "helpConnectBody": "Enable Wi-Fi on your camera and display its connection QR code. On Android, select Scan QR and allow the requested permissions. Scan the camera screen and follow the connection prompts. On desktop or Web, connect to the camera Wi-Fi in system settings and retry the connection.",
+  "helpDemoBody": "Choose Try Demo to explore the gallery without a camera. Swipe previews, switch grid/list views and filter by format or date. Downloads and deletion are simulated.",
+  "helpDownloadBody": "Select files to download. On Android, follow the download progress in the notification. Before deleting originals, verify that your downloaded files are complete. Camera deletion cannot be undone.",
+  "helpTroubleshootTitle": "Connection problems",
+  "helpTroubleshootBody": "Keep the camera awake and Wi-Fi enabled. Check that the device is connected to the camera network, even if it has no Internet access. Check Wi-Fi permissions, retry the connection and check the memory card if the file list cannot be read.",
+  "helpLinkFailed": "Unable to open the requested content.",
+  "helpPolicyEnglish": "The complete bundled privacy policy is provided in English.",
+  "helpOnlinePolicy": "Open online policy"
 }

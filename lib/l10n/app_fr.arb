@@ -135,7 +135,7 @@
   "nativeProgressDescription": "Progression des téléchargements photo et vidéo",
   "nativeCompleteChannel": "Téléchargement terminé",
   "nativeCompleteDescription": "Alertes de fin des téléchargements de l’appareil photo",
-  "aboutChangelog": "• Mode démo amélioré : aperçu par balayage, grille/liste et filtres RAW/JPG/date.\n• Correction des messages de statut lors du changement de langue.\n• Ajout de conseils et d’actions de connexion si aucun appareil photo n’est enregistré.",
+  "aboutChangelog": "• Ajout de l’aide hors ligne et de la FAQ, du guide de connexion et de la politique de confidentialité intégrée.",
   "debugInformation": "Informations de diagnostic",
   "refresh": "Actualiser",
   "debugCopied": "Rapport de diagnostic copié.",
@@ -217,5 +217,15 @@
   "diagnosticNo": "non",
   "diagnosticGRANTED": "AUTORISÉ",
   "diagnosticDenied": "refusé",
-  "diagnosticNone": "aucun"
+  "diagnosticNone": "aucun",
+  "helpTitle": "Aide et informations",
+  "helpConnectTitle": "Connecter un appareil photo",
+  "helpConnectBody": "Activez le Wi-Fi de l’appareil photo et affichez son QR code de connexion. Sur Android, lancez le scanner QR, accordez les autorisations demandées et suivez les instructions. Sur ordinateur ou dans le navigateur, connectez-vous au Wi-Fi de l’appareil dans les paramètres système et réessayez.",
+  "helpDemoBody": "Essayez le mode démo sans appareil photo : balayez les aperçus, changez de vue et filtrez par format ou date. Les téléchargements et suppressions sont simulés.",
+  "helpDownloadBody": "Sélectionnez les fichiers à télécharger. Sur Android, suivez la progression dans la notification. Vérifiez que les téléchargements sont complets avant de supprimer les originaux. La suppression sur l’appareil est irréversible.",
+  "helpTroubleshootTitle": "Problèmes de connexion",
+  "helpTroubleshootBody": "Gardez l’appareil photo actif et le Wi-Fi activé. Vérifiez la connexion à son réseau même sans Internet, les autorisations Wi-Fi, puis réessayez. Vérifiez la carte mémoire si la liste des fichiers est illisible.",
+  "helpLinkFailed": "Impossible d’ouvrir le contenu.",
+  "helpPolicyEnglish": "La politique de confidentialité intégrée complète est en anglais.",
+  "helpOnlinePolicy": "Ouvrir la politique en ligne"
 }

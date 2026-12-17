@@ -472,8 +472,7 @@ class AppLocalizationsUk extends AppLocalizations {
       'Сповіщення про завершення завантажень з камери';
 
   @override
-  String get aboutChangelog =>
-      '• Покращено деморежим: гортання прев’ю, сітка/список і фільтри RAW/JPG/за датами.\n• Виправлено оновлення статусних повідомлень при зміні мови.\n• Додано підказку та дії підключення за відсутності збережених камер.';
+  String get aboutChangelog => '• Додано офлайн-довідку та FAQ, інструкцію підключення камери й вбудовану політику конфіденційності.';
 
   @override
   String get debugInformation => 'Діагностика';
@@ -732,4 +731,33 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get diagnosticNone => 'немає';
+  @override
+  String get helpTitle => 'Допомога та інформація';
+
+  @override
+  String get helpConnectTitle => 'Підключення камери';
+
+  @override
+  String get helpConnectBody => 'Увімкніть Wi-Fi на камері та відкрийте QR-код підключення. На Android виберіть сканування QR і надайте запитані дозволи. Відскануйте екран камери та дотримуйтеся підказок. На комп’ютері або у браузері підключіться до Wi-Fi камери в системних налаштуваннях і повторіть підключення.';
+
+  @override
+  String get helpDemoBody => 'Виберіть деморежим, щоб переглянути галерею без камери. Гортайте прев’ю, перемикайте сітку та список, фільтруйте за форматом і датою. Завантаження й видалення імітуються.';
+
+  @override
+  String get helpDownloadBody => 'Виберіть файли для завантаження. На Android стежте за прогресом у сповіщенні. Перед видаленням оригіналів перевірте повноту завантажених файлів. Видалення з камери незворотне.';
+
+  @override
+  String get helpTroubleshootTitle => 'Проблеми підключення';
+
+  @override
+  String get helpTroubleshootBody => 'Не допускайте засинання камери та вимкнення Wi-Fi. Переконайтеся, що пристрій підключений до мережі камери, навіть без Інтернету. Перевірте дозволи Wi-Fi, повторіть підключення та перевірте карту пам’яті, якщо список файлів не читається.';
+
+  @override
+  String get helpLinkFailed => 'Не вдалося відкрити вміст.';
+
+  @override
+  String get helpPolicyEnglish => 'Повний локальний текст політики наведено англійською мовою.';
+
+  @override
+  String get helpOnlinePolicy => 'Відкрити політику на сайті';
 }

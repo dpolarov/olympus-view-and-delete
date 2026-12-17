@@ -472,8 +472,7 @@ class AppLocalizationsSk extends AppLocalizations {
       'Oznámenia po dokončení sťahovania z fotoaparátu';
 
   @override
-  String get aboutChangelog =>
-      '• Vylepšený demo režim: listovanie snímkami, mriežka/zoznam a filtre RAW/JPG/dátumu.\n• Opravené stavové správy pri zmene jazyka.\n• Pridané pokyny a možnosti pripojenia pri prázdnom zozname fotoaparátov.';
+  String get aboutChangelog => '• Pridaná offline pomoc a FAQ, návod na pripojenie fotoaparátu a integrované zásady ochrany súkromia.';
 
   @override
   String get debugInformation => 'Diagnostika';
@@ -734,4 +733,33 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get diagnosticNone => 'žiadne';
+  @override
+  String get helpTitle => 'Pomoc a informácie';
+
+  @override
+  String get helpConnectTitle => 'Pripojenie fotoaparátu';
+
+  @override
+  String get helpConnectBody => 'Zapnite Wi-Fi fotoaparátu a zobrazte jeho QR kód. V Androide otvorte skener QR, povoľte požadované oprávnenia a postupujte podľa pokynov. Na počítači alebo v prehliadači sa pripojte k Wi-Fi fotoaparátu v nastaveniach systému a skúste pripojenie znova.';
+
+  @override
+  String get helpDemoBody => 'V demo režime si prezrite galériu bez fotoaparátu, listujte náhľadmi, meňte zobrazenie a filtrujte podľa formátu alebo dátumu. Sťahovanie a mazanie sú simulované.';
+
+  @override
+  String get helpDownloadBody => 'Vyberte súbory na stiahnutie. V Androide sledujte priebeh v oznámení. Pred vymazaním originálov overte úplnosť stiahnutých súborov. Vymazanie z fotoaparátu je nezvratné.';
+
+  @override
+  String get helpTroubleshootTitle => 'Problémy s pripojením';
+
+  @override
+  String get helpTroubleshootBody => 'Nenechajte fotoaparát zaspať a ponechajte Wi-Fi zapnutú. Overte pripojenie k sieti fotoaparátu aj bez internetu a oprávnenia Wi-Fi. Skúste pripojenie znova. Ak sa zoznam súborov nedá načítať, skontrolujte pamäťovú kartu.';
+
+  @override
+  String get helpLinkFailed => 'Obsah sa nepodarilo otvoriť.';
+
+  @override
+  String get helpPolicyEnglish => 'Úplné pribalené zásady ochrany súkromia sú v angličtine.';
+
+  @override
+  String get helpOnlinePolicy => 'Otvoriť zásady online';
 }

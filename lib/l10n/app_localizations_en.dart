@@ -470,8 +470,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nativeCompleteDescription => 'Alerts when camera downloads finish';
 
   @override
-  String get aboutChangelog =>
-      '• Improved Demo Mode with swipeable previews, grid/list views and RAW/JPG/date filters.\n• Fixed home status messages when switching languages.\n• Added guidance and connection actions when no cameras are saved.';
+  String get aboutChangelog => '• Added offline Help and FAQ, camera connection guidance, and in-app privacy policy.';
 
   @override
   String get debugInformation => 'Debug information';
@@ -730,4 +729,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diagnosticNone => 'none';
+  @override
+  String get helpTitle => 'Help & information';
+
+  @override
+  String get helpConnectTitle => 'Connect a camera';
+
+  @override
+  String get helpConnectBody => 'Enable Wi-Fi on your camera and display its connection QR code. On Android, select Scan QR and allow the requested permissions. Scan the camera screen and follow the connection prompts. On desktop or Web, connect to the camera Wi-Fi in system settings and retry the connection.';
+
+  @override
+  String get helpDemoBody => 'Choose Try Demo to explore the gallery without a camera. Swipe previews, switch grid/list views and filter by format or date. Downloads and deletion are simulated.';
+
+  @override
+  String get helpDownloadBody => 'Select files to download. On Android, follow the download progress in the notification. Before deleting originals, verify that your downloaded files are complete. Camera deletion cannot be undone.';
+
+  @override
+  String get helpTroubleshootTitle => 'Connection problems';
+
+  @override
+  String get helpTroubleshootBody => 'Keep the camera awake and Wi-Fi enabled. Check that the device is connected to the camera network, even if it has no Internet access. Check Wi-Fi permissions, retry the connection and check the memory card if the file list cannot be read.';
+
+  @override
+  String get helpLinkFailed => 'Unable to open the requested content.';
+
+  @override
+  String get helpPolicyEnglish => 'The complete bundled privacy policy is provided in English.';
+
+  @override
+  String get helpOnlinePolicy => 'Open online policy';
 }

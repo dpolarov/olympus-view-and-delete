@@ -471,8 +471,7 @@ class AppLocalizationsPl extends AppLocalizations {
       'Powiadomienia o zakończeniu pobierania z aparatu';
 
   @override
-  String get aboutChangelog =>
-      '• Ulepszono tryb demo: przesuwanie zdjęć, widok siatki/listy i filtry RAW/JPG/dat.\n• Poprawiono komunikaty stanu przy zmianie języka.\n• Dodano wskazówki i opcje połączenia, gdy brak zapisanych aparatów.';
+  String get aboutChangelog => '• Dodano pomoc i FAQ offline, instrukcję połączenia aparatu i wbudowaną politykę prywatności.';
 
   @override
   String get debugInformation => 'Diagnostyka';
@@ -731,4 +730,33 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get diagnosticNone => 'brak';
+  @override
+  String get helpTitle => 'Pomoc i informacje';
+
+  @override
+  String get helpConnectTitle => 'Połącz aparat';
+
+  @override
+  String get helpConnectBody => 'Włącz Wi-Fi w aparacie i wyświetl kod QR połączenia. Na Androidzie uruchom skaner QR, przyznaj wymagane uprawnienia i postępuj zgodnie z instrukcjami. Na komputerze lub w przeglądarce połącz się z Wi-Fi aparatu w ustawieniach systemu i ponów próbę.';
+
+  @override
+  String get helpDemoBody => 'Tryb demo pozwala przeglądać galerię bez aparatu, przewijać podglądy, zmieniać widok i filtrować według formatu lub daty. Pobieranie i usuwanie są symulowane.';
+
+  @override
+  String get helpDownloadBody => 'Wybierz pliki do pobrania. Na Androidzie śledź postęp w powiadomieniu. Przed usunięciem oryginałów sprawdź kompletność pobranych plików. Usuwanie z aparatu jest nieodwracalne.';
+
+  @override
+  String get helpTroubleshootTitle => 'Problemy z połączeniem';
+
+  @override
+  String get helpTroubleshootBody => 'Nie pozwól aparatowi zasnąć i pozostaw włączone Wi-Fi. Sprawdź połączenie z siecią aparatu nawet bez Internetu oraz uprawnienia Wi-Fi i ponów próbę. Sprawdź kartę pamięci, jeśli lista plików jest niedostępna.';
+
+  @override
+  String get helpLinkFailed => 'Nie można otworzyć zawartości.';
+
+  @override
+  String get helpPolicyEnglish => 'Pełna wbudowana polityka prywatności jest dostępna po angielsku.';
+
+  @override
+  String get helpOnlinePolicy => 'Otwórz politykę online';
 }

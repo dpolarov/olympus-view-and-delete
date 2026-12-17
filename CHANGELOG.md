@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.6] - 2026-12-17
+
+### Added
+- Added offline Help and FAQ, camera connection guidance, and in-app privacy policy.
+- Help is localized in all ten interface languages; the complete existing English privacy policy is bundled for offline reading, with an optional online link.
+- Version **1.4.6+30**; no new dependencies or permissions.
+
 ## [1.4.5] - 2026-12-15
 
 ### Changed

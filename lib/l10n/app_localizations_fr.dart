@@ -477,8 +477,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Alertes de fin des téléchargements de l’appareil photo';
 
   @override
-  String get aboutChangelog =>
-      '• Mode démo amélioré : aperçu par balayage, grille/liste et filtres RAW/JPG/date.\n• Correction des messages de statut lors du changement de langue.\n• Ajout de conseils et d’actions de connexion si aucun appareil photo n’est enregistré.';
+  String get aboutChangelog => '• Ajout de l’aide hors ligne et de la FAQ, du guide de connexion et de la politique de confidentialité intégrée.';
 
   @override
   String get debugInformation => 'Informations de diagnostic';
@@ -739,4 +738,33 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get diagnosticNone => 'aucun';
+  @override
+  String get helpTitle => 'Aide et informations';
+
+  @override
+  String get helpConnectTitle => 'Connecter un appareil photo';
+
+  @override
+  String get helpConnectBody => 'Activez le Wi-Fi de l’appareil photo et affichez son QR code de connexion. Sur Android, lancez le scanner QR, accordez les autorisations demandées et suivez les instructions. Sur ordinateur ou dans le navigateur, connectez-vous au Wi-Fi de l’appareil dans les paramètres système et réessayez.';
+
+  @override
+  String get helpDemoBody => 'Essayez le mode démo sans appareil photo : balayez les aperçus, changez de vue et filtrez par format ou date. Les téléchargements et suppressions sont simulés.';
+
+  @override
+  String get helpDownloadBody => 'Sélectionnez les fichiers à télécharger. Sur Android, suivez la progression dans la notification. Vérifiez que les téléchargements sont complets avant de supprimer les originaux. La suppression sur l’appareil est irréversible.';
+
+  @override
+  String get helpTroubleshootTitle => 'Problèmes de connexion';
+
+  @override
+  String get helpTroubleshootBody => 'Gardez l’appareil photo actif et le Wi-Fi activé. Vérifiez la connexion à son réseau même sans Internet, les autorisations Wi-Fi, puis réessayez. Vérifiez la carte mémoire si la liste des fichiers est illisible.';
+
+  @override
+  String get helpLinkFailed => 'Impossible d’ouvrir le contenu.';
+
+  @override
+  String get helpPolicyEnglish => 'La politique de confidentialité intégrée complète est en anglais.';
+
+  @override
+  String get helpOnlinePolicy => 'Ouvrir la politique en ligne';
 }

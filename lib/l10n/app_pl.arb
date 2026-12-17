@@ -135,7 +135,7 @@
   "nativeProgressDescription": "Postęp pobierania zdjęć i filmów",
   "nativeCompleteChannel": "Pobieranie zakończone",
   "nativeCompleteDescription": "Powiadomienia o zakończeniu pobierania z aparatu",
-  "aboutChangelog": "• Ulepszono tryb demo: przesuwanie zdjęć, widok siatki/listy i filtry RAW/JPG/dat.\n• Poprawiono komunikaty stanu przy zmianie języka.\n• Dodano wskazówki i opcje połączenia, gdy brak zapisanych aparatów.",
+  "aboutChangelog": "• Dodano pomoc i FAQ offline, instrukcję połączenia aparatu i wbudowaną politykę prywatności.",
   "debugInformation": "Diagnostyka",
   "refresh": "Odśwież",
   "debugCopied": "Raport diagnostyczny skopiowano do schowka.",
@@ -217,5 +217,15 @@
   "diagnosticNo": "nie",
   "diagnosticGRANTED": "DOZWOLONE",
   "diagnosticDenied": "odmowa",
-  "diagnosticNone": "brak"
+  "diagnosticNone": "brak",
+  "helpTitle": "Pomoc i informacje",
+  "helpConnectTitle": "Połącz aparat",
+  "helpConnectBody": "Włącz Wi-Fi w aparacie i wyświetl kod QR połączenia. Na Androidzie uruchom skaner QR, przyznaj wymagane uprawnienia i postępuj zgodnie z instrukcjami. Na komputerze lub w przeglądarce połącz się z Wi-Fi aparatu w ustawieniach systemu i ponów próbę.",
+  "helpDemoBody": "Tryb demo pozwala przeglądać galerię bez aparatu, przewijać podglądy, zmieniać widok i filtrować według formatu lub daty. Pobieranie i usuwanie są symulowane.",
+  "helpDownloadBody": "Wybierz pliki do pobrania. Na Androidzie śledź postęp w powiadomieniu. Przed usunięciem oryginałów sprawdź kompletność pobranych plików. Usuwanie z aparatu jest nieodwracalne.",
+  "helpTroubleshootTitle": "Problemy z połączeniem",
+  "helpTroubleshootBody": "Nie pozwól aparatowi zasnąć i pozostaw włączone Wi-Fi. Sprawdź połączenie z siecią aparatu nawet bez Internetu oraz uprawnienia Wi-Fi i ponów próbę. Sprawdź kartę pamięci, jeśli lista plików jest niedostępna.",
+  "helpLinkFailed": "Nie można otworzyć zawartości.",
+  "helpPolicyEnglish": "Pełna wbudowana polityka prywatności jest dostępna po angielsku.",
+  "helpOnlinePolicy": "Otwórz politykę online"
 }

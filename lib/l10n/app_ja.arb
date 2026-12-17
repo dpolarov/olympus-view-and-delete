@@ -135,7 +135,7 @@
   "nativeProgressDescription": "写真と動画のダウンロードの進行状況",
   "nativeCompleteChannel": "ダウンロード完了",
   "nativeCompleteDescription": "カメラからのダウンロード完了時の通知",
-  "aboutChangelog": "• デモモードにスワイプ、グリッド／リスト表示、RAW/JPG・日付フィルターを追加しました。\n• 言語切り替え時のステータス表示を修正しました。\n• 保存済みカメラがない場合の案内と接続操作を追加しました。",
+  "aboutChangelog": "• オフラインヘルプと FAQ、カメラ接続ガイド、アプリ内プライバシーポリシーを追加しました。",
   "debugInformation": "診断情報",
   "refresh": "更新",
   "debugCopied": "診断レポートをクリップボードにコピーしました。",
@@ -217,5 +217,15 @@
   "diagnosticNo": "いいえ",
   "diagnosticGRANTED": "許可",
   "diagnosticDenied": "拒否",
-  "diagnosticNone": "なし"
+  "diagnosticNone": "なし",
+  "helpTitle": "ヘルプと情報",
+  "helpConnectTitle": "カメラの接続",
+  "helpConnectBody": "カメラの Wi-Fi を有効にし、接続用 QR コードを表示します。Android では QR スキャナーを開き、必要な権限を許可して案内に従います。パソコンやブラウザーではシステム設定からカメラの Wi-Fi に接続し、再試行してください。",
+  "helpDemoBody": "デモモードではカメラなしでギャラリーを確認できます。プレビューをスワイプし、表示形式やファイル形式・日付のフィルターを変更できます。ダウンロードと削除はシミュレーションです。",
+  "helpDownloadBody": "ダウンロードするファイルを選択します。Android では通知で進捗を確認できます。元のファイルを削除する前にダウンロードが完了していることを確認してください。カメラからの削除は元に戻せません。",
+  "helpTroubleshootTitle": "接続の問題",
+  "helpTroubleshootBody": "カメラがスリープしないようにし、Wi-Fi を有効にしてください。インターネット接続がなくてもカメラのネットワークに接続されていることと権限を確認し、再試行してください。ファイル一覧が読み込めない場合はメモリーカードを確認してください。",
+  "helpLinkFailed": "コンテンツを開けませんでした。",
+  "helpPolicyEnglish": "同梱のプライバシーポリシー全文は英語です。",
+  "helpOnlinePolicy": "オンラインポリシーを開く"
 }

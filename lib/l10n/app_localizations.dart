@@ -264,6 +264,36 @@ abstract class AppLocalizations {
   /// **'Saved cameras'**
   String get savedCameras;
 
+  /// Help & information
+  String get helpTitle;
+
+  /// Connect a camera
+  String get helpConnectTitle;
+
+  /// Enable Wi-Fi on your camera and display its connection QR code. On Android, select Scan QR and allow the requested permissions. Scan the camera screen and follow the connection prompts. On desktop or Web, connect to the camera Wi-Fi in system settings and retry the connection.
+  String get helpConnectBody;
+
+  /// Choose Try Demo to explore the gallery without a camera. Swipe previews, switch grid/list views and filter by format or date. Downloads and deletion are simulated.
+  String get helpDemoBody;
+
+  /// Select files to download. On Android, follow the download progress in the notification. Before deleting originals, verify that your downloaded files are complete. Camera deletion cannot be undone.
+  String get helpDownloadBody;
+
+  /// Connection problems
+  String get helpTroubleshootTitle;
+
+  /// Keep the camera awake and Wi-Fi enabled. Check that the device is connected to the camera network, even if it has no Internet access. Check Wi-Fi permissions, retry the connection and check the memory card if the file list cannot be read.
+  String get helpTroubleshootBody;
+
+  /// Unable to open the requested content.
+  String get helpLinkFailed;
+
+  /// The complete bundled privacy policy is provided in English.
+  String get helpPolicyEnglish;
+
+  /// Open online policy
+  String get helpOnlinePolicy;
+
   /// No description provided for @noSavedCameras.
   ///
   /// In en, this message translates to:

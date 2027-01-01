@@ -47,6 +47,7 @@ class DebugSnapshot {
 }
 
 class DebugInfoService {
+  static Map<String, String> cameraCapabilities = const {};
   DebugInfoService._();
 
   static const MethodChannel _channel =
@@ -127,6 +128,7 @@ class DebugInfoService {
         'Camera endpoint': baseUrl,
         'Camera IP': cameraIp,
         'Saved cameras': savedCameras,
+        ...cameraCapabilities,
       }),
       DebugSection('Application state', <String, String>{
         'Background download running': backgroundRunning,
@@ -201,7 +203,7 @@ class DebugInfoService {
     try {
       final status = await BackgroundDownloadService.status();
       return {
-        for (final key in ['running', 'recoverable', 'total', 'done', 'failed', 'error'])
+        for (final key in ['running', 'recoverable', 'total', 'done', 'failed', 'error', 'slot', 'bytes', 'size', 'range'])
           key: _string(status[key]),
       };
     } catch (_) {

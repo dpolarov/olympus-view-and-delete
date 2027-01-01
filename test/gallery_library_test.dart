@@ -51,6 +51,35 @@ void main() {
     expect(library.visible(raw, FileTypeFilter.both), isTrue);
   });
 
+  test('a dual-slot body with an unreadable active slot blocks deletion', () async {
+    final api = CameraApi(client: MockClient((req) async {
+      if (req.url.path == '/switch_cammode.cgi') return http.Response('OK', 200);
+      return http.Response('', 404);
+    }));
+    final source = await api.discover({
+      'DoubleslotSupport': 'available',
+      'Serial1': 'camera-private-id',
+    });
+    expect(source.dual, isTrue);
+    expect(source.slot, isNull);
+    expect(source.canErase, isFalse);
+    expect(source.diagnostics.toString(), isNot(contains('camera-private-id')));
+  });
+
+  test('file information uses advertised metadata and excludes private tags', () async {
+    final api = CameraApi(client: MockClient((req) async {
+      expect(req.url.path, '/get_exif.cgi');
+      return http.Response(
+        '<data><ISO>400</ISO><FNumber>2.8</FNumber><Serial1>ID</Serial1></data>',
+        200,
+      );
+    }));
+    final source = CameraSource(network: 'test', commands: {'get_exif'});
+    api.networkIdentity = () async => 'test';
+    final file = photo(source, 'P1.JPG');
+    expect(await api.mediaInfo(file, video: false), {'ISO': '400', 'ƒ': '2.8'});
+  });
+
   test('slot switch is verified and stale files cannot be erased', () async {
     var slot = 1;
     var erased = false;

@@ -32,21 +32,15 @@ Future<List<CameraFile>?> chooseOriginals(
 
 Future<void> showCameraTools(BuildContext context, CameraApi api) {
   final source = api.source;
-  final commands = source?.commands;
   return showDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(
       title: Text(ctx.l10n.cameraTools),
       content: SingleChildScrollView(
         child: SelectableText([
-          'Wi-Fi · ${source?.mode ?? '—'}   SD ${source?.slot ?? '—'}',
-          'ID · ${source?.identified == true ? '✓' : '?'}',
-          '',
-          for (final name in [
-            'exec_erase', 'get_rsvimglist', 'get_playtargetslot',
-            'set_playtargetslot', 'get_movfileinfo', 'get_exif', 'set_timeout',
-          ])
-            '${commands == null ? '?' : commands.contains(name) ? '✓' : '–'}  $name',
+          if (source != null)
+            for (final item in source.diagnostics.entries)
+              '${item.key}  ·  ${item.value}',
           '',
           api.lastOperation,
         ].join('\n')),
@@ -68,10 +62,13 @@ Future<void> showFileDetails(
   GalleryLibrary library,
 ) {
   final pair = library.pairs[file.fullPath];
-  final extra = isVideoCameraFile(file.filename) &&
-      file.source?.commands?.contains('get_movfileinfo') == true
-      ? api.movieInfo(file)
-      : null;
+  final video = isVideoCameraFile(file.filename);
+  final commands = file.source?.commands;
+  final supported = video
+      ? commands?.contains('get_movfileinfo') == true
+      : commands?.contains('get_exif') == true ||
+          commands?.contains('get_imageinfo') == true;
+  final extra = supported ? api.mediaInfo(file, video: video) : null;
   return showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,

@@ -16,6 +16,7 @@ import '../services/background_download_service.dart';
 import '../services/camera_api.dart';
 import '../services/camera_wifi_connection.dart';
 import '../services/connection_history.dart';
+import '../services/debug_info_service.dart';
 import '../services/download_history.dart';
 import '../services/file_type_filter.dart';
 import '../services/gallery_library.dart';
@@ -565,6 +566,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _hasCompleteGallery = false;
     _galleryIdentity = null;
     _api.source = null;
+    DebugInfoService.cameraCapabilities = const {};
     _library.shared = {};
     _library.shareOnly = false;
     _library.pairs.clear();
@@ -653,6 +655,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       await _library.load();
       if (!mounted || generation != _loadGeneration) return;
       _api.source = source;
+      DebugInfoService.cameraCapabilities = source.diagnostics;
       final files = await _api.listAllFiles(
         onBatch: (batch) {
           if (!mounted || generation != _loadGeneration) return;
@@ -688,6 +691,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       if (source.network != null && identity != source.network) {
         throw const CameraListException('camera changed');
       }
+      if (source.slot != null && !await _api.matchesSource(source)) {
+        throw const CameraListException('SD changed');
+      }
+      if (!mounted || generation != _loadGeneration) return;
       _library.index(files);
       _galleryIdentity = identity;
       _hasCompleteGallery = true;
@@ -1311,7 +1318,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (!confirmed || !mounted) return;
 
     if (PreviewDownloadQueue.instance.isBusy ||
-        await BackgroundDownloadService.isRunning()) {
+        await BackgroundDownloadService.blocksDeletion()) {
       if (mounted) _showSnack(context.l10n.finishDownloads);
       return;
     }
@@ -1488,10 +1495,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _toggleGrouping() async {
-    await _library.toggleGrouping();
+    if (_grouping || !_library.group) await _library.toggleGrouping();
     if (!mounted) return;
     setState(() {
-      if (_library.group) _fileTypeFilter = FileTypeFilter.both;
+      if (_library.group) {
+        _library.shareOnly = false;
+        _fileTypeFilter = FileTypeFilter.both;
+      }
       _applyFilter();
     });
   }
@@ -1648,7 +1658,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         ),
       CheckedPopupMenuItem(
         value: 'pairs',
-        checked: _library.group,
+        checked: _grouping,
         child: Text(context.l10n.pairedShots),
       ),
       PopupMenuItem(value: 'saved_networks', child: Text(context.l10n.savedCameras)),

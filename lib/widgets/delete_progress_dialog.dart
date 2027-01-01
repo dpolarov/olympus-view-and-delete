@@ -72,44 +72,44 @@ class _DeleteProgressDialogState extends State<DeleteProgressDialog> {
     return PopScope(
       canPop: false,
       child: AlertDialog(
-      backgroundColor: kBackgroundColor,
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const SizedBox(height: 8),
-          SizedBox(
-            width: 60,
-            height: 60,
-            child: CircularProgressIndicator(
-              value: progress,
-              strokeWidth: 4,
-              color: kPrimaryColor,
-              backgroundColor: OlympusPalette.raised,
+        backgroundColor: kBackgroundColor,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 8),
+            SizedBox(
+              width: 60,
+              height: 60,
+              child: CircularProgressIndicator(
+                value: progress,
+                strokeWidth: 4,
+                color: kPrimaryColor,
+                backgroundColor: OlympusPalette.raised,
+              ),
             ),
-          ),
-          const SizedBox(height: 20),
-          Text(
-            context.l10n.deletingFiles, // TODO: локализация
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '$_done / $_total',
-            style: const TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: OlympusPalette.coral,
+            const SizedBox(height: 20),
+            Text(
+              context.l10n.deletingFiles, // TODO: локализация
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
             ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            _currentFile,
-            style: TextStyle(fontSize: 13, color: Colors.grey[500]),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
-      ),
+            const SizedBox(height: 8),
+            Text(
+              '$_done / $_total',
+              style: const TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: OlympusPalette.coral,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              _currentFile,
+              style: TextStyle(fontSize: 13, color: Colors.grey[500]),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
       ),
     );
   }

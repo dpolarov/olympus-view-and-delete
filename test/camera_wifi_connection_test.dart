@@ -63,6 +63,14 @@ void main() {
     expect(await CameraWifiConnection.restore('other-camera'), isFalse);
   });
 
+  test('a paused native queue protects the source from deletion', () async {
+    messenger.setMockMethodCallHandler(
+      native,
+      (call) async => call.method == 'hasPendingDownloads',
+    );
+    expect(await BackgroundDownloadService.blocksDeletion(), isTrue);
+  });
+
   test('native completion refreshes badges even when two queues have the same count', () async {
     var revision = 101;
     messenger.setMockMethodCallHandler(

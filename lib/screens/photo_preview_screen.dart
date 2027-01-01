@@ -286,7 +286,7 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
       ),
     );
     if (confirmed != true || !mounted) return;
-    if (_downloadQueue.isBusy || await BackgroundDownloadService.isRunning()) {
+    if (_downloadQueue.isBusy || await BackgroundDownloadService.blocksDeletion()) {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
@@ -327,21 +327,21 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
         }
         _loadAround(newIndex);
       } else {
-        setState(() => _busy = false);
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(_api.unverified > 0
-            ? context.l10n.resultUnknown
-            : '${context.l10n.deleteFailed}\n${_api.lastOperation}')));
+        _showDeleteError();
       }
     } catch (e) {
       if (mounted) {
-        setState(() => _busy = false);
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(_api.unverified > 0
-            ? context.l10n.resultUnknown
-            : '${context.l10n.deleteFailed}\n${_api.lastOperation}')));
+        _showDeleteError();
       }
     }
+  }
+
+  void _showDeleteError() {
+    setState(() => _busy = false);
+    final message = _api.unverified > 0
+        ? context.l10n.resultUnknown
+        : '${context.l10n.deleteFailed}\n${_api.lastOperation}';
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<Uint8List?> _fetchPreviewFromUrl(

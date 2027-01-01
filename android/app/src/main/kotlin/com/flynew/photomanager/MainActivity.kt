@@ -261,6 +261,11 @@ class MainActivity : FlutterActivity() {
                             )
                         }
                     }
+                    "hasPendingDownloads" -> {
+                        BackgroundDownloadService.restore(this)
+                        result.success(BackgroundDownloadService.status()["recoverable"] == true ||
+                            BackgroundDownloadService.isRunning)
+                    }
                     "start" -> {
                         if (
                             Build.VERSION.SDK_INT <= Build.VERSION_CODES.P &&

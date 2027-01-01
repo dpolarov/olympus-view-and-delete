@@ -88,6 +88,16 @@ class BackgroundDownloadService {
     _completionGraceUntil = null;
   }
 
+  static Future<bool> blocksDeletion() async {
+    if (!isSupported) return false;
+    try {
+      return await isRunning() ||
+          await _channel.invokeMethod<bool>('hasPendingDownloads') == true;
+    } catch (_) {
+      return true;
+    }
+  }
+
   static Future<bool> isRunning() async {
     if (!isSupported) return false;
     final nativeRunning =

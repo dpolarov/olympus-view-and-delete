@@ -17,6 +17,7 @@ class CameraSource {
   final int? slot;
   final Set<String>? commands;
   final String mode;
+  final bool doubleSlot;
   final String prefix;
 
   CameraSource({
@@ -25,6 +26,7 @@ class CameraSource {
     this.slot,
     this.commands,
     this.mode = '—',
+    this.doubleSlot = false,
   }) : prefix = 'v2|${_id(serial ?? network)}|${slot ?? 0}|';
 
   // Compact local cache namespace only. Live checks compare the full identity.
@@ -38,12 +40,27 @@ class CameraSource {
   }
 
   bool get identified => serial != null || network != null;
-  bool get dual => commands?.contains('get_playtargetslot') == true ||
+  bool get dual => doubleSlot || commands?.contains('get_playtargetslot') == true ||
       commands?.contains('set_playtargetslot') == true;
   bool get canSwitch => slot != null &&
       commands?.contains('set_playtargetslot') == true;
   bool get safe => identified && (!dual || slot != null);
   bool get canErase => safe && commands?.contains('exec_erase') != false;
+
+  Map<String, String> get diagnostics => {
+    'Wi-Fi': mode,
+    'SD': slot?.toString() ?? '—',
+    'ID': identified ? '✓' : '?',
+    for (final name in [
+      'exec_erase', 'get_rsvimglist', 'get_playtargetslot',
+      'set_playtargetslot', 'get_movfileinfo', 'get_exif', 'get_imageinfo',
+    ])
+      name: switch (commands?.contains(name)) {
+        true => '✓',
+        false => '–',
+        null => '?',
+      },
+  };
 
   static Set<String>? parseCommands(String? xml) {
     if (xml == null || !xml.contains('</oishare>')) return null;
@@ -94,7 +111,10 @@ extension CameraOperations on CameraApi {
     final network = await networkIdentity?.call();
     final list = CameraSource.parseCommands(await _read('get_commandlist.cgi'));
     final mode = _tag(await _read('get_connectmode.cgi') ?? '', 'connectmode');
-    final dual = list?.contains('get_playtargetslot') == true ||
+    final doubleSlot = info.entries.any((e) =>
+        e.key.toLowerCase() == 'doubleslotsupport' &&
+        e.value.trim().toLowerCase() == 'available');
+    final dual = doubleSlot || list?.contains('get_playtargetslot') == true ||
         list?.contains('set_playtargetslot') == true;
     if (dual) {
       try {
@@ -107,6 +127,7 @@ extension CameraOperations on CameraApi {
     return CameraSource(
       network: network,
       serial: _serial(info),
+      doubleSlot: doubleSlot,
       commands: list,
       mode: mode != null && RegExp(r'^[\w -]{1,32}$').hasMatch(mode) ? mode : '—',
       slot: dual ? await _slot() : null,
@@ -176,15 +197,43 @@ extension CameraOperations on CameraApi {
     }
   }
 
-  Future<Map<String, String>> movieInfo(CameraFile file) async {
+  Future<Map<String, String>> mediaInfo(CameraFile file, {required bool video}) async {
     if (!_validPath(file) || !await matchesSource(file.source)) return {};
-    final xml = await _read('get_movfileinfo.cgi?DIR=${file.fullPath}');
-    if (xml == null || _refused(xml)) return {};
-    return {
-      for (final name in ['moviesize', 'playtime', 'framerate'])
-        if (_tag(xml, name) case final String value) name: value,
-    };
+    final commands = file.source?.commands;
+    final options = video ? ['get_movfileinfo'] : ['get_exif', 'get_imageinfo'];
+    for (final name in options) {
+      if (commands?.contains(name) != true) continue;
+      final xml = await _read('$name.cgi?DIR=${file.fullPath}');
+      if (xml == null || _refused(xml)) continue;
+      final values = <String, String>{};
+      for (final entry in _mediaTags.entries) {
+        final value = _tag(xml, entry.key);
+        if (value != null && value.length <= 96) {
+          values.putIfAbsent(entry.value, () => value);
+        }
+      }
+      if (values.isNotEmpty) return values;
+    }
+    return {};
   }
+
+  static const _mediaTags = {
+    'moviesize': 'px',
+    'imagesize': 'px',
+    'playtime': '▶',
+    'framerate': 'FPS',
+    'isospeedvalue': 'ISO',
+    'isospeedratings': 'ISO',
+    'iso': 'ISO',
+    'focalvalue': 'ƒ',
+    'fnumber': 'ƒ',
+    'shutspeedvalue': 'Tv',
+    'exposuretime': 'Tv',
+    'focallength': 'FL',
+    'expcomp': 'EV',
+    'lensmodel': 'Lens',
+    'whitebalance': 'WB',
+  };
 
   bool _validDir(String dir) =>
       RegExp(r'^/DCIM(?:/[A-Za-z0-9_-]+)+$').hasMatch(dir);

@@ -225,6 +225,7 @@ class BackgroundDownloadService : Service() {
             } catch (e: IOException) {
                 throw CameraTransferInterrupted(e)
             }
+            if (from > 0) rangeStatus = "HTTP $status"
             val offset = CameraRange.offset(status, connection.getHeaderField("Content-Range"),
                 connection.contentLengthLong, from, expected)
             activeBytes = offset
@@ -517,6 +518,7 @@ class BackgroundDownloadService : Service() {
         @Volatile private var activeFilename: String? = null
 
         @Volatile private var activeBytes = 0L
+        @Volatile private var rangeStatus = "—"
 
         private fun partial(context: Context, item: JSONObject): File? {
             val id = item.optString("requestId")
@@ -629,7 +631,7 @@ class BackgroundDownloadService : Service() {
         fun status(): Map<String, Any?> = synchronized(lock) {
             mapOf("running" to isRunning, "recoverable" to (!isRunning && pending.isNotEmpty()), "total" to total, "done" to done,
                 "failed" to failed, "filename" to activeFilename, "error" to queueError,
-                "bytes" to activeBytes,
+                "bytes" to activeBytes, "range" to rangeStatus,
                 "size" to (activeItem ?: pending.peekFirst())?.optLong("size"),
                 "slot" to (activeItem ?: pending.peekFirst())?.optInt("slot"),
                 "historyRevision" to historyRevision)

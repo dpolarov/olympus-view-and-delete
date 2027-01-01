@@ -759,3 +759,16 @@ html { scroll-padding-top: 130px; }
   .site-brand { font-size: 14px; }
   .site-nav-links a { padding-inline: 6px; }
 }
+
+.play-install {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 1rem 0;
+  color: inherit;
+  font-weight: 600;
+  text-underline-offset: .25em;
+}
+.play-install img { border-radius: 6px; }
+.play-install:hover span { text-decoration: underline; }

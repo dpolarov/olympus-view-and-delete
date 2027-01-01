@@ -135,7 +135,7 @@
   "nativeProgressDescription": "写真と動画のダウンロードの進行状況",
   "nativeCompleteChannel": "ダウンロード完了",
   "nativeCompleteDescription": "カメラからのダウンロード完了時の通知",
-  "aboutChangelog": "• オフラインヘルプと FAQ、カメラ接続ガイド、アプリ内プライバシーポリシーを追加しました。",
+  "aboutChangelog": "• Google Play で Camera WiFi Manager を公開しました。ウェブサイトと README にダウンロードリンクと QR コードを追加しました。",
   "debugInformation": "診断情報",
   "refresh": "更新",
   "debugCopied": "診断レポートをクリップボードにコピーしました。",

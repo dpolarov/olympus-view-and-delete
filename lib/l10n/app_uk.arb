@@ -135,7 +135,7 @@
   "nativeProgressDescription": "Перебіг завантаження фото та відео",
   "nativeCompleteChannel": "Завантаження завершено",
   "nativeCompleteDescription": "Сповіщення про завершення завантажень з камери",
-  "aboutChangelog": "• Додано офлайн-довідку та FAQ, інструкцію підключення камери й вбудовану політику конфіденційності.",
+  "aboutChangelog": "• Camera WiFi Manager тепер у Google Play. На сайті та в README є посилання й QR-код для завантаження.",
   "debugInformation": "Діагностика",
   "refresh": "Оновити",
   "debugCopied": "Звіт скопійовано до буфера обміну.",

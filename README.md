@@ -1,5 +1,9 @@
 # Camera WiFi Manager
 
+**[Get it on Google Play](https://play.google.com/store/apps/details?id=com.flynew.photomanager)**
+
+<a href="https://play.google.com/store/apps/details?id=com.flynew.photomanager"><img src="docs/img/google-play.png" width="180" height="180" alt="Google Play QR — Camera WiFi Manager"></a>
+
 Demo mode works without a camera.
 
 Formerly known as Olympus View. Existing package identity and download folder are unchanged.
@@ -171,6 +175,10 @@ sponsored by OM Digital Solutions, Olympus Corporation, or OM System.
 
 # Camera WiFi Manager (Українська)
 
+**[Завантажити з Google Play](https://play.google.com/store/apps/details?id=com.flynew.photomanager)**
+
+<a href="https://play.google.com/store/apps/details?id=com.flynew.photomanager"><img src="docs/img/google-play.png" width="180" height="180" alt="Google Play QR — Camera WiFi Manager"></a>
+
 Демо-режим працює без камери.
 
 Кросплатформний додаток для керування фотографіями на камерах Olympus / OM System через WiFi. Працює на Android, Windows, macOS та Web.
@@ -299,6 +307,10 @@ flutter build web --release
 ---
 
 # Camera WiFi Manager (Русский)
+
+**[Скачать в Google Play](https://play.google.com/store/apps/details?id=com.flynew.photomanager)**
+
+<a href="https://play.google.com/store/apps/details?id=com.flynew.photomanager"><img src="docs/img/google-play.png" width="180" height="180" alt="Google Play QR — Camera WiFi Manager"></a>
 
 Демо-режим работает без камеры.
 

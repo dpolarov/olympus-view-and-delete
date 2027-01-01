@@ -265,7 +265,7 @@
   "nativeProgressDescription": "Photo and video download progress",
   "nativeCompleteChannel": "Download completed",
   "nativeCompleteDescription": "Alerts when camera downloads finish",
-  "aboutChangelog": "• Added offline Help and FAQ, camera connection guidance, and in-app privacy policy.",
+  "aboutChangelog": "• Camera WiFi Manager is now on Google Play. The website and README include a download link and QR code.",
   "debugInformation": "Debug information",
   "refresh": "Refresh",
   "debugCopied": "Debug report copied to clipboard.",

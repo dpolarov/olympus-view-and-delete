@@ -147,6 +147,22 @@ jobs:
           }
           echo "APK version matches pubspec: $expected_name ($expected_code)"
 
+      # Exercise the same certificate reader on PRs without using signing secrets.
+      - name: Verify CI APK signature and read signer certificate
+        shell: bash
+        env:
+          APK_PATH: build/app/outputs/flutter-apk/app-github-release.apk
+        run: &verify-apk-signer |
+          set -euo pipefail
+          signer="$(find "${ANDROID_HOME:?}/build-tools" -type f -name apksigner | sort -V | tail -1)"
+          # Hash the certificate itself. The human-readable signer label varies by SDK.
+          certs="$("$signer" verify --print-certs-pem "$APK_PATH")"
+          count="$(awk '/^-----BEGIN CERTIFICATE-----$/{n++} END{print n+0}' <<< "$certs")"
+          [[ "$count" == 1 ]] || { echo "::error::Expected one APK certificate, found $count"; exit 1; }
+          digest="$(openssl x509 -outform DER <<< "$certs" | sha256sum | cut -d' ' -f1)"
+          [[ "$digest" =~ ^[0-9a-f]{64}$ ]]
+          echo "sha256=$digest" >> "$GITHUB_OUTPUT"
+
       - name: Verify Android 16 KB page-size compatibility
         shell: bash
         run: bash scripts/check_android_16kb.sh build/app/outputs/flutter-apk/app-github-release.apk
@@ -411,6 +427,8 @@ jobs:
   signed-qa:
     name: Sign physical QA APK (manual, no release)
     needs: android
+    env:
+      PINNED_SHA256: '0d4e347b38ed19a5152f165facc3ba479e29d8c3a61c38d810f938357ace2d25'
     if: >-
       github.event_name == 'workflow_dispatch' &&
       github.repository == 'dpolarov/olympus-view-and-delete' &&
@@ -447,12 +465,18 @@ jobs:
           "$tools/apksigner" verify "$apk"
           badging="$("$tools/aapt" dump badging "$apk")"
           [[ "$badging" == "package: name='com.flynew.photomanager' "* ]]
-          pinned=0d4e347b38ed19a5152f165facc3ba479e29d8c3a61c38d810f938357ace2d25
-          [[ "$(printf '%s' "$CERT_SHA256" | tr -d ':[:space:]' | tr A-F a-f)" == "$pinned" ]]
+          [[ "$(printf '%s' "$CERT_SHA256" | tr -d ':[:space:]' | tr A-F a-f)" == "$PINNED_SHA256" ]] || {
+            echo "::error::Configured signing certificate does not match the QA pin"; exit 1;
+          }
           key="$(mktemp "$RUNNER_TEMP/qa-signing.XXXXXX")"
           trap 'rm -f -- "$key"' EXIT
           printf '%s' "$KEYSTORE_B64" | base64 --decode > "$key"
           unset KEYSTORE_B64
+          key_digest="$(keytool -exportcert -storetype PKCS12 -keystore "$key" -alias "$KEY_ALIAS" \
+            -storepass:env STORE_PASSWORD | sha256sum | cut -d' ' -f1)"
+          [[ "$key_digest" == "$PINNED_SHA256" ]] || {
+            echo "::error::Keystore certificate does not match the QA pin"; exit 1;
+          }
           mkdir qa
           cd qa
           out=CameraWiFiManager-Test.apk
@@ -460,9 +484,26 @@ jobs:
             --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD \
             --v4-signing-enabled false --out "$out" "../$apk"
           unset STORE_PASSWORD KEY_PASSWORD KEY_ALIAS
-          actual="$("$tools/apksigner" verify --print-certs "$out" | sed -n 's/^Signer #[0-9]* certificate SHA-256 digest: //p')"
-          [[ "$actual" == "$pinned" ]] || { echo "Unexpected signing certificate"; exit 1; }
           "$tools/zipalign" -c -P 16 4 "$out"
+
+      - name: Verify signed QA APK and read signer certificate
+        id: qa_signer
+        shell: bash
+        env:
+          APK_PATH: qa/CameraWiFiManager-Test.apk
+        run: *verify-apk-signer
+
+      - name: Require pinned APK certificate before packaging
+        shell: bash
+        env:
+          ACTUAL_SHA256: ${{ steps.qa_signer.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "${ACTUAL_SHA256:?}" == "${PINNED_SHA256:?}" ]] || {
+            echo "::error::Verified APK certificate does not match the QA pin"; exit 1;
+          }
+          cd qa
+          out=CameraWiFiManager-Test.apk
           printf '%s\n' "$GITHUB_SHA" > "$out.commit"
           sha256sum "$out" > "$out.sha256"
           echo "Physical QA only — $GITHUB_SHA — no release or Play upload." >> "$GITHUB_STEP_SUMMARY"

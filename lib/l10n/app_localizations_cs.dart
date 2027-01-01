@@ -793,4 +793,25 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get shareMarked => 'Označeno ve fotoaparátu';
+
+  @override
+  String get bleSearch => 'Hledání fotoaparátu přes Bluetooth…';
+
+  @override
+  String get bleWake => 'Probouzení fotoaparátu…';
+
+  @override
+  String get bleConnect => 'Připojování přes Bluetooth…';
+
+  @override
+  String get bleStartWifi => 'Zapínání Wi-Fi fotoaparátu…';
+
+  @override
+  String get bleFallback => 'Bluetooth není k dispozici. Zkouším Wi-Fi…';
+
+  @override
+  String get bleDenied => 'Kód Bluetooth byl odmítnut. Znovu načtěte QR kód fotoaparátu.';
+
+  @override
+  String get bleStandby => 'Zkontrolujte Bluetooth a pohotovostní režim při vypnutí nebo zapněte Wi-Fi fotoaparátu ručně.';
 }

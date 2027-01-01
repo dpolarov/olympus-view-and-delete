@@ -239,5 +239,12 @@
   "queueBusy": "Terminez ou annulez les transferts",
   "rawFavorites": "Télécharger les RAW favoris",
   "selectedOnly": "Seuls les fichiers affichés seront supprimés.",
-  "shareMarked": "Marqués sur la caméra"
+  "shareMarked": "Marqués sur la caméra",
+  "bleSearch": "Recherche de l’appareil via Bluetooth…",
+  "bleWake": "Réveil de l’appareil…",
+  "bleConnect": "Connexion Bluetooth…",
+  "bleStartWifi": "Activation du Wi-Fi de l’appareil…",
+  "bleFallback": "Bluetooth indisponible. Essai en Wi-Fi…",
+  "bleDenied": "Code Bluetooth refusé. Scannez à nouveau le code QR de l’appareil.",
+  "bleStandby": "Vérifiez le Bluetooth et la veille hors tension ou activez le Wi-Fi de l’appareil manuellement."
 }

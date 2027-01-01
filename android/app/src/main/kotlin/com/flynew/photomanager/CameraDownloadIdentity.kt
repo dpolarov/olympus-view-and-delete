@@ -28,6 +28,10 @@ data class CameraDownloadIdentity(val fingerprint: String, val network: Network)
         private fun fingerprint(value: String): String = MessageDigest.getInstance("SHA-256")
             .digest(value.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
 
+        fun isCurrentSsid(context: Context, ssid: String): Boolean =
+            ssid.isNotBlank() && runCatching { capture(context).fingerprint == fingerprint(ssid) }
+                .getOrDefault(false)
+
         fun capture(context: Context): CameraDownloadIdentity {
             val manager = context.getSystemService(ConnectivityManager::class.java)
             val network = cameraNetwork(manager)

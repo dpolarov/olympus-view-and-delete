@@ -239,5 +239,12 @@
   "queueBusy": "Zuerst Übertragung beenden oder abbrechen",
   "rawFavorites": "RAW-Favoriten laden",
   "selectedOnly": "Nur die angezeigten Dateien werden gelöscht.",
-  "shareMarked": "Auf der Kamera markiert"
+  "shareMarked": "Auf der Kamera markiert",
+  "bleSearch": "Kamera per Bluetooth suchen…",
+  "bleWake": "Kamera aufwecken…",
+  "bleConnect": "Bluetooth-Verbindung herstellen…",
+  "bleStartWifi": "Kamera-WLAN starten…",
+  "bleFallback": "Bluetooth nicht verfügbar. WLAN wird versucht…",
+  "bleDenied": "Bluetooth-Code abgelehnt. QR-Code der Kamera erneut scannen.",
+  "bleStandby": "Bluetooth und Ausschalt-Standby prüfen oder Kamera-WLAN manuell starten."
 }

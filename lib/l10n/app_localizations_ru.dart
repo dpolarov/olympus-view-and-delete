@@ -793,4 +793,25 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get shareMarked => 'Отмечено на камере';
+
+  @override
+  String get bleSearch => 'Ищем камеру по Bluetooth…';
+
+  @override
+  String get bleWake => 'Пробуждаем камеру…';
+
+  @override
+  String get bleConnect => 'Подключаемся по Bluetooth…';
+
+  @override
+  String get bleStartWifi => 'Включаем Wi-Fi камеры…';
+
+  @override
+  String get bleFallback => 'Bluetooth недоступен. Пробуем Wi-Fi…';
+
+  @override
+  String get bleDenied => 'Камера отклонила код Bluetooth. Отсканируйте QR-код камеры заново.';
+
+  @override
+  String get bleStandby => 'Проверьте Bluetooth и режим ожидания при выключенном питании на камере или включите её Wi-Fi вручную.';
 }

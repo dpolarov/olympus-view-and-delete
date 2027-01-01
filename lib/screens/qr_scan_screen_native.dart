@@ -6,8 +6,10 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:wifi_iot/wifi_iot.dart';
 
 import '../constants.dart';
+import '../l10n/ble_labels.dart';
 import '../l10n/l10n.dart';
 import '../services/app_logger.dart';
+import '../services/camera_ble_wake.dart';
 import '../services/camera_wifi_connection.dart';
 import '../services/connection_history.dart';
 import '../services/local_qr_scanner.dart';
@@ -25,6 +27,7 @@ class QrScanScreen extends StatefulWidget {
 }
 
 class _QrScanScreenState extends State<QrScanScreen> {
+  final _wake = CameraBleWake();
   final _ssid = TextEditingController();
   final _password = TextEditingController();
   List<SavedConnection> _history = [];
@@ -100,7 +103,8 @@ class _QrScanScreenState extends State<QrScanScreen> {
     );
   }
 
-  Future<void> _connect(WifiCredentials credentials) async {
+  Future<void> _connect(WifiCredentials credentials, {bool saved = false}) async {
+    var outcome = 'skip';
     if (_busy) return;
     setState(() {
       _busy = true;
@@ -127,6 +131,29 @@ class _QrScanScreenState extends State<QrScanScreen> {
         // Local camera connection must not depend on Android's optional
         // persistent-network confirmation dialog.
         await _ensureAndroidWifiPermission();
+        if (!mounted) return;
+        if (saved) {
+          outcome = await _wake.prepare(
+            ssid: credentials.ssid,
+            name: credentials.btName,
+            passcode: credentials.btPasscode,
+            onStage: (stage) {
+              if (mounted) setState(() => _status = context.l10n.wakeStage(stage));
+            },
+          );
+          if (!mounted) return;
+          if (outcome == 'cancelled' || outcome == 'busy') {
+            setState(() {
+              _status = '';
+              _busy = false;
+            });
+            return;
+          }
+          setState(() => _status = switch (outcome) {
+            'skip' || 'connected' || 'accepted' => context.l10n.connecting,
+            _ => context.l10n.bleFallback,
+          });
+        }
         final connected = await WiFiForIoTPlugin.connect(
           credentials.ssid,
           password: credentials.password,
@@ -165,7 +192,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
       if (mounted) {
         setState(() {
           _busy = false;
-          _status = context.l10n.connectionFailed;
+          _status = context.l10n.wakeFailure(outcome);
         });
         // Keep the scanned credentials available for an explicit retry.
       }
@@ -221,6 +248,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
 
   @override
   void dispose() {
+    unawaited(_wake.cancel());
     _ssid.dispose();
     _password.dispose();
     super.dispose();
@@ -260,7 +288,8 @@ class _QrScanScreenState extends State<QrScanScreen> {
             ),
             ..._history.map(
               (item) => ListTile(
-                leading: const Icon(Icons.wifi),
+                leading: Icon(CameraBleWake.supported(item.btName, item.btPasscode)
+                    ? Icons.bluetooth : Icons.wifi),
                 title: Text(item.ssid),
                 subtitle: Text(item.lastConnectedStr),
                 onTap: _busy || _scanning ? null : () {
@@ -275,13 +304,14 @@ class _QrScanScreenState extends State<QrScanScreen> {
                         btName: item.btName,
                         btPasscode: item.btPasscode,
                       ),
+                      saved: true,
                     ),
                   );
                 },
                 trailing: IconButton(
                   tooltip: '${context.l10n.deleteTooltip} ${item.ssid}',
                   icon: const Icon(Icons.delete_outline),
-                  onPressed: () async {
+                  onPressed: _busy || _scanning ? null : () async {
                     await ConnectionHistory.delete(item.ssid);
                     await _loadHistory();
                   },
@@ -315,6 +345,8 @@ class _QrScanScreenState extends State<QrScanScreen> {
           if (_busy) ...[
             const SizedBox(height: 16),
             const Center(child: CircularProgressIndicator()),
+            if (_wake.active)
+              TextButton(onPressed: _wake.cancel, child: Text(context.l10n.cancel)),
           ],
           if (_status.isNotEmpty) ...[
             const SizedBox(height: 16),

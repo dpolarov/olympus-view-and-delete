@@ -9,11 +9,13 @@ import 'package:wifi_iot/wifi_iot.dart';
 
 import '../constants.dart';
 import '../l10n/app_localizations.dart';
+import '../l10n/ble_labels.dart';
 import '../l10n/l10n.dart';
 import '../services/app_logger.dart';
 import '../services/app_update_service.dart';
 import '../services/background_download_service.dart';
 import '../services/camera_api.dart';
+import '../services/camera_ble_wake.dart';
 import '../services/camera_wifi_connection.dart';
 import '../services/connection_history.dart';
 import '../services/debug_info_service.dart';
@@ -55,6 +57,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   final CameraApi _api = CameraApi();
 
   final _library = GalleryLibrary();
+  final _wake = CameraBleWake();
   bool _changingCard = false;
   bool get _grouping => _library.group && !_library.shareOnly &&
       _fileTypeFilter == FileTypeFilter.both;
@@ -109,6 +112,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    unawaited(_wake.cancel());
     WidgetsBinding.instance.removeObserver(this);
     PreviewDownloadQueue.instance.removeListener(_onPreviewDownloadsChanged);
     BackgroundDownloadService.historyRevision.removeListener(
@@ -207,7 +211,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       return;
     }
 
-    if (mounted) unawaited(_initLoad());
+    if (mounted) unawaited(_initLoad(userInitiated: false));
   }
 
   void _onPreviewDownloadsChanged() {
@@ -403,7 +407,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       _appUpdateStatus = null;
       _updateInstallIntentOpened = false;
     });
-    unawaited(_initLoad());
+    unawaited(_initLoad(userInitiated: false));
   }
 
   Future<void> _retryAppUpdate() async {
@@ -482,7 +486,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (mounted) await _loadFiles(skipConnectionTest: true);
   }
 
-  Future<void> _initLoad() async {
+  Future<void> _initLoad({bool userInitiated = true}) async {
     final reuseGallery = !_connected && _hasCompleteGallery;
     setState(() {
       _loading = true;
@@ -502,53 +506,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
     if (_isMobilePlatform()) {
       final history = await ConnectionHistory.load();
+      if (!mounted) return;
       if (history.isNotEmpty) {
-        final last = history.first;
-        final name = last.cameraName.isNotEmpty ? last.cameraName : last.ssid;
-        setState(() => _statusMessage = (ctx) => ctx.l10n.connectingTo(name));
-        try {
-          await _ensureAndroidWifiPermission();
-          final wifiOk = await WiFiForIoTPlugin.connect(
-            last.ssid,
-            password: last.password,
-            security: last.security == 'NONE'
-                ? NetworkSecurity.NONE
-                : last.security == 'WEP'
-                ? NetworkSecurity.WEP
-                : NetworkSecurity.WPA,
-            joinOnce: false,
-            withInternet: false,
-          );
-          if (wifiOk && mounted) {
-            setState(() => _statusMessage = (ctx) => ctx.l10n.wifiConnected);
-            await CameraWifiConnection.bindConnected(last.ssid);
-            await CameraWifiConnection.waitForCamera();
-            await ConnectionHistory.save(
-              SavedConnection(
-                ssid: last.ssid,
-                password: last.password,
-                security: last.security,
-                cameraName: last.cameraName,
-                btName: last.btName,
-                btPasscode: last.btPasscode,
-                lastConnected: DateTime.now(),
-              ),
-            );
-            if (mounted) {
-              await _finishConnection(reuseGallery: reuseGallery);
-              return;
-            }
-          } else if (mounted) {
-            setState(() => _statusMessage = (ctx) => ctx.l10n.wifiFailed);
-          }
-        } catch (e, st) {
-          AppLogger.warning(
-            'auto-connect attempt failed',
-            name: 'home_screen',
-            error: e,
-            stackTrace: st,
-          );
-        }
+        await _connectFromSaved(history.first, allowWake: userInitiated);
+        return;
       }
     }
 
@@ -841,64 +802,87 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _connectFromSaved(SavedConnection conn) async {
+  Future<void> _connectFromSaved(
+    SavedConnection conn, {
+    bool allowWake = true,
+  }) async {
+    if (!_isMobilePlatform()) return _loadFiles();
+    if (_wake.active) return;
     final reuseGallery = !_connected && _hasCompleteGallery;
-    if (_isMobilePlatform()) {
-      setState(() {
-        _loading = true;
-        _connected = false;
-        _error = null;
-      });
-      try {
-        await _ensureAndroidWifiPermission();
-        final connected = await WiFiForIoTPlugin.connect(
-          conn.ssid,
-          password: conn.password,
-          security: conn.security == 'NONE'
-              ? NetworkSecurity.NONE
-              : conn.security == 'WEP'
-              ? NetworkSecurity.WEP
-              : NetworkSecurity.WPA,
-          joinOnce: false,
-          withInternet: false,
+    final name = conn.cameraName.isNotEmpty ? conn.cameraName : conn.ssid;
+    var outcome = 'skip';
+    setState(() {
+      _loading = true;
+      _connected = false;
+      _error = null;
+      _statusMessage = (ctx) => ctx.l10n.connectingTo(name);
+    });
+    try {
+      await _ensureAndroidWifiPermission();
+      if (!mounted) return;
+      if (allowWake) {
+        outcome = await _wake.prepare(
+          ssid: conn.ssid,
+          name: conn.btName,
+          passcode: conn.btPasscode,
+          onStage: (stage) {
+            if (mounted) {
+              setState(() => _statusMessage = (ctx) => ctx.l10n.wakeStage(stage));
+            }
+          },
         );
-        if (connected) {
-          await CameraWifiConnection.bindConnected(conn.ssid);
-          await CameraWifiConnection.waitForCamera();
-          await ConnectionHistory.save(
-            SavedConnection(
-              ssid: conn.ssid,
-              password: conn.password,
-              security: conn.security,
-              cameraName: conn.cameraName,
-              btName: conn.btName,
-              btPasscode: conn.btPasscode,
-              lastConnected: DateTime.now(),
-            ),
-          );
-          if (mounted) await _finishConnection(reuseGallery: reuseGallery);
-        } else if (mounted) {
-          setState(() {
-            _loading = false;
-            _error = (ctx) => ctx.l10n.connectionFailed;
-          });
-        }
-      } catch (e, st) {
-        AppLogger.warning(
-          'connectFromSaved failed',
-          name: 'home_screen',
-          error: e,
-          stackTrace: st,
-        );
-        if (mounted) {
-          setState(() {
-            _loading = false;
-            _error = (ctx) => ctx.l10n.connectionFailed;
-          });
-        }
       }
-    } else {
-      unawaited(_loadFiles());
+      if (!mounted) return;
+      if (outcome == 'cancelled' || outcome == 'busy') {
+        setState(() {
+          _loading = false;
+          _error = (ctx) => ctx.l10n.cannotConnect;
+        });
+        return;
+      }
+      setState(() {
+        _statusMessage = (ctx) => switch (outcome) {
+          'skip' || 'connected' || 'accepted' => ctx.l10n.connectingTo(name),
+          _ => ctx.l10n.bleFallback,
+        };
+      });
+      final connected = await WiFiForIoTPlugin.connect(
+        conn.ssid,
+        password: conn.password,
+        security: switch (conn.security) {
+          'NONE' => NetworkSecurity.NONE,
+          'WEP' => NetworkSecurity.WEP,
+          _ => NetworkSecurity.WPA,
+        },
+        joinOnce: false,
+        withInternet: false,
+      );
+      if (!connected) throw StateError('wifi_failed');
+      if (!mounted) return;
+      setState(() => _statusMessage = (ctx) => ctx.l10n.wifiConnected);
+      await CameraWifiConnection.bindConnected(conn.ssid);
+      await CameraWifiConnection.waitForCamera();
+      await ConnectionHistory.save(
+        SavedConnection(
+          ssid: conn.ssid,
+          password: conn.password,
+          security: conn.security,
+          cameraName: conn.cameraName,
+          btName: conn.btName,
+          btPasscode: conn.btPasscode,
+          lastConnected: DateTime.now(),
+        ),
+      );
+      if (mounted) await _finishConnection(reuseGallery: reuseGallery);
+    } catch (_) {
+      AppLogger.warning('Saved camera connection failed', name: 'home_screen');
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _error = (ctx) => ctx.l10n.wakeFailure(outcome);
+        });
+        if (_allFiles.isNotEmpty) _showSnack(context.l10n.wakeFailure(outcome));
+      }
     }
   }
 
@@ -958,6 +942,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     ],
                     for (final conn in snapshot.data ?? <SavedConnection>[])
                       ListTile(
+                        onTap: _loading || _connected ? null : () {
+                          Navigator.pop(dialogContext);
+                          unawaited(_connectFromSaved(conn));
+                        },
                         title: Text(conn.ssid),
                         subtitle: Text(conn.cameraName),
                         trailing: IconButton(
@@ -1721,8 +1709,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               const SizedBox(height: 16),
               Text(
                 _statusMessage?.call(context) ?? context.l10n.connecting,
+                textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.grey[500]),
               ),
+              if (_wake.active)
+                TextButton(onPressed: _wake.cancel, child: Text(context.l10n.cancel)),
             ],
           ),
         ),
@@ -1876,8 +1867,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                   ),
                                   child: Row(
                                     children: [
-                                      const Icon(
-                                        Icons.wifi,
+                                      Icon(
+                                        CameraBleWake.supported(conn.btName, conn.btPasscode)
+                                            ? Icons.bluetooth
+                                            : Icons.wifi,
                                         color: kAccentColor,
                                         size: 22,
                                       ),
@@ -2047,7 +2040,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         child: Text(context.l10n.retry),
                       ),
                     ],
-                    if (_allFiles.isNotEmpty) ...[
+                    if (_wake.active) ...[
+                      Expanded(child: Text(_statusMessage?.call(context) ?? '',
+                          maxLines: 1, overflow: TextOverflow.ellipsis)),
+                      IconButton(
+                        tooltip: context.l10n.cancel,
+                        icon: const Icon(Icons.close),
+                        onPressed: _wake.cancel,
+                      ),
+                    ] else if (_allFiles.isNotEmpty) ...[
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(

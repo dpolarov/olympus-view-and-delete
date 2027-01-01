@@ -770,4 +770,25 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get shareMarked => '相机已标记';
+
+  @override
+  String get bleSearch => '正在通过蓝牙搜索相机…';
+
+  @override
+  String get bleWake => '正在唤醒相机…';
+
+  @override
+  String get bleConnect => '正在连接蓝牙…';
+
+  @override
+  String get bleStartWifi => '正在开启相机 Wi-Fi…';
+
+  @override
+  String get bleFallback => '蓝牙不可用，正在尝试 Wi-Fi…';
+
+  @override
+  String get bleDenied => '蓝牙验证失败，请重新扫描相机上的二维码。';
+
+  @override
+  String get bleStandby => '请检查相机的蓝牙和关机待机设置，或手动开启相机 Wi-Fi。';
 }

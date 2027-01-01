@@ -803,4 +803,25 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shareMarked => 'Marqués sur la caméra';
+
+  @override
+  String get bleSearch => 'Recherche de l’appareil via Bluetooth…';
+
+  @override
+  String get bleWake => 'Réveil de l’appareil…';
+
+  @override
+  String get bleConnect => 'Connexion Bluetooth…';
+
+  @override
+  String get bleStartWifi => 'Activation du Wi-Fi de l’appareil…';
+
+  @override
+  String get bleFallback => 'Bluetooth indisponible. Essai en Wi-Fi…';
+
+  @override
+  String get bleDenied => 'Code Bluetooth refusé. Scannez à nouveau le code QR de l’appareil.';
+
+  @override
+  String get bleStandby => 'Vérifiez le Bluetooth et la veille hors tension ou activez le Wi-Fi de l’appareil manuellement.';
 }

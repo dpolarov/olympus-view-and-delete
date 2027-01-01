@@ -239,5 +239,12 @@
   "queueBusy": "先に転送を完了またはキャンセルしてください",
   "rawFavorites": "お気に入りのRAWを保存",
   "selectedOnly": "表示されたファイルのみ削除します。",
-  "shareMarked": "カメラで選択済み"
+  "shareMarked": "カメラで選択済み",
+  "bleSearch": "Bluetooth でカメラを検索中…",
+  "bleWake": "カメラを起動中…",
+  "bleConnect": "Bluetooth で接続中…",
+  "bleStartWifi": "カメラの Wi-Fi を起動中…",
+  "bleFallback": "Bluetooth を利用できません。Wi-Fi で接続します…",
+  "bleDenied": "Bluetooth 認証に失敗しました。カメラの QR コードを再度読み取ってください。",
+  "bleStandby": "カメラの Bluetooth とバックグラウンド通信を確認するか、手動で Wi-Fi をオンにしてください。"
 }

@@ -239,5 +239,12 @@
   "queueBusy": "Сначала завершите или отмените загрузки",
   "rawFavorites": "Скачать RAW из избранного",
   "selectedOnly": "Удалятся только показанные файлы.",
-  "shareMarked": "Отмечено на камере"
+  "shareMarked": "Отмечено на камере",
+  "bleSearch": "Ищем камеру по Bluetooth…",
+  "bleWake": "Пробуждаем камеру…",
+  "bleConnect": "Подключаемся по Bluetooth…",
+  "bleStartWifi": "Включаем Wi-Fi камеры…",
+  "bleFallback": "Bluetooth недоступен. Пробуем Wi-Fi…",
+  "bleDenied": "Камера отклонила код Bluetooth. Отсканируйте QR-код камеры заново.",
+  "bleStandby": "Проверьте Bluetooth и режим ожидания при выключенном питании на камере или включите её Wi-Fi вручную."
 }

@@ -795,4 +795,25 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get shareMarked => 'Oznaczone w aparacie';
+
+  @override
+  String get bleSearch => 'Wyszukiwanie aparatu przez Bluetooth…';
+
+  @override
+  String get bleWake => 'Wybudzanie aparatu…';
+
+  @override
+  String get bleConnect => 'Łączenie przez Bluetooth…';
+
+  @override
+  String get bleStartWifi => 'Włączanie Wi-Fi aparatu…';
+
+  @override
+  String get bleFallback => 'Bluetooth niedostępny. Próba połączenia przez Wi-Fi…';
+
+  @override
+  String get bleDenied => 'Odrzucono kod Bluetooth. Zeskanuj ponownie kod QR aparatu.';
+
+  @override
+  String get bleStandby => 'Sprawdź Bluetooth i tryb czuwania po wyłączeniu lub włącz Wi-Fi aparatu ręcznie.';
 }

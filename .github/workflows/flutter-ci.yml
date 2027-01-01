@@ -62,6 +62,16 @@ jobs:
       - name: Test
         run: flutter test
 
+      - name: Check Android Bluetooth frames and download ranges
+        shell: bash
+        run: |
+          set -euo pipefail
+          classes="$(mktemp -d)"
+          src=android/app/src/main/java/com/flynew/photomanager
+          javac --release 17 -d "$classes" "$src"/{OmBleProtocol,CameraRange}.java android/checks/*.java
+          java -ea -cp "$classes" com.flynew.photomanager.OmBleProtocolCheck
+          java -ea -cp "$classes" CameraRangeCheck
+
   android:
     name: Android APK and AAB
     needs: quality

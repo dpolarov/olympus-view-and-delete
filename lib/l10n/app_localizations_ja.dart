@@ -773,4 +773,25 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get shareMarked => 'カメラで選択済み';
+
+  @override
+  String get bleSearch => 'Bluetooth でカメラを検索中…';
+
+  @override
+  String get bleWake => 'カメラを起動中…';
+
+  @override
+  String get bleConnect => 'Bluetooth で接続中…';
+
+  @override
+  String get bleStartWifi => 'カメラの Wi-Fi を起動中…';
+
+  @override
+  String get bleFallback => 'Bluetooth を利用できません。Wi-Fi で接続します…';
+
+  @override
+  String get bleDenied => 'Bluetooth 認証に失敗しました。カメラの QR コードを再度読み取ってください。';
+
+  @override
+  String get bleStandby => 'カメラの Bluetooth とバックグラウンド通信を確認するか、手動で Wi-Fi をオンにしてください。';
 }

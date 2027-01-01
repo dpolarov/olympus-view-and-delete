@@ -1482,6 +1482,20 @@ abstract class AppLocalizations {
 
   String get shareMarked;
 
+  String get bleSearch;
+
+  String get bleWake;
+
+  String get bleConnect;
+
+  String get bleStartWifi;
+
+  String get bleFallback;
+
+  String get bleDenied;
+
+  String get bleStandby;
+
 }
 
 class _AppLocalizationsDelegate

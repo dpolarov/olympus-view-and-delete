@@ -239,5 +239,12 @@
   "queueBusy": "Najpierw zakończ lub anuluj przesyłanie",
   "rawFavorites": "Pobierz ulubione RAW",
   "selectedOnly": "Usunięte zostaną tylko widoczne pliki.",
-  "shareMarked": "Oznaczone w aparacie"
+  "shareMarked": "Oznaczone w aparacie",
+  "bleSearch": "Wyszukiwanie aparatu przez Bluetooth…",
+  "bleWake": "Wybudzanie aparatu…",
+  "bleConnect": "Łączenie przez Bluetooth…",
+  "bleStartWifi": "Włączanie Wi-Fi aparatu…",
+  "bleFallback": "Bluetooth niedostępny. Próba połączenia przez Wi-Fi…",
+  "bleDenied": "Odrzucono kod Bluetooth. Zeskanuj ponownie kod QR aparatu.",
+  "bleStandby": "Sprawdź Bluetooth i tryb czuwania po wyłączeniu lub włącz Wi-Fi aparatu ręcznie."
 }

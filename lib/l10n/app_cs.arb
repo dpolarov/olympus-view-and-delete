@@ -239,5 +239,12 @@
   "queueBusy": "Nejprve dokončete nebo zrušte přenosy",
   "rawFavorites": "Stáhnout oblíbené RAW",
   "selectedOnly": "Smažou se jen zobrazené soubory.",
-  "shareMarked": "Označeno ve fotoaparátu"
+  "shareMarked": "Označeno ve fotoaparátu",
+  "bleSearch": "Hledání fotoaparátu přes Bluetooth…",
+  "bleWake": "Probouzení fotoaparátu…",
+  "bleConnect": "Připojování přes Bluetooth…",
+  "bleStartWifi": "Zapínání Wi-Fi fotoaparátu…",
+  "bleFallback": "Bluetooth není k dispozici. Zkouším Wi-Fi…",
+  "bleDenied": "Kód Bluetooth byl odmítnut. Znovu načtěte QR kód fotoaparátu.",
+  "bleStandby": "Zkontrolujte Bluetooth a pohotovostní režim při vypnutí nebo zapněte Wi-Fi fotoaparátu ručně."
 }

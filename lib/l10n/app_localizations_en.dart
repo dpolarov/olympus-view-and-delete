@@ -794,4 +794,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareMarked => 'Marked on camera';
+
+  @override
+  String get bleSearch => 'Looking for the camera via Bluetooth…';
+
+  @override
+  String get bleWake => 'Waking the camera…';
+
+  @override
+  String get bleConnect => 'Connecting via Bluetooth…';
+
+  @override
+  String get bleStartWifi => 'Starting camera Wi-Fi…';
+
+  @override
+  String get bleFallback => 'Bluetooth unavailable. Trying Wi-Fi…';
+
+  @override
+  String get bleDenied => 'Bluetooth authentication failed. Scan the camera QR code again.';
+
+  @override
+  String get bleStandby => 'Check Bluetooth and Power-off Standby on the camera, or start its Wi-Fi manually.';
 }

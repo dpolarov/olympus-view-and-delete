@@ -26,7 +26,7 @@ if not exist "%APK%" (
 )
 
 if /I "%INSTALL_MODE%"=="test" (
-  powershell -NoProfile -Command "$ErrorActionPreference='Stop'; Set-Location -LiteralPath $env:PROJECT; $actual=git rev-parse --short HEAD; if ($LASTEXITCODE -ne 0) { throw 'Git HEAD unavailable' }; $built=(Get-Content -LiteralPath ($env:APK+'.commit') -Raw).Trim(); if ($actual -ne $built) { throw 'Test APK is stale. Run build_release.cmd --test again.' }; Write-Host ('[verify] Test APK commit: '+$built)"
+  powershell -NoProfile -Command "$ErrorActionPreference='Stop'; Set-Location -LiteralPath $env:PROJECT; $actual=git rev-parse --short HEAD; if ($LASTEXITCODE -ne 0) { throw 'Git HEAD unavailable' }; $built=(Get-Content -LiteralPath ($env:APK+'.commit') -Raw).Trim(); if ($built.Length -eq 40) { $actual=git rev-parse HEAD; if ($LASTEXITCODE -ne 0) { throw 'Git HEAD unavailable' } }; if ($actual -ne $built) { throw 'Test APK is stale. Run build_release.cmd --test again.' }; if ($built.Length -eq 40) { $line=(Get-Content -LiteralPath ($env:APK+'.sha256') -Raw).Trim(); $hash=(Get-FileHash -LiteralPath $env:APK -Algorithm SHA256).Hash; if ($line -ne ($hash+'  CameraWiFiManager-Test.apk')) { throw 'Test APK checksum mismatch' } }; Write-Host ('[verify] Test APK commit: '+$built)"
   if errorlevel 1 goto :end
 )
 

@@ -167,7 +167,8 @@ class BackgroundDownloadService : Service() {
             try {
                 if (probe.responseCode != 200) throw SourceChanged()
                 val xml = probe.inputStream.bufferedReader().use { it.readText() }
-                val match = Regex("<targetslot>\\s*([12])\\s*</targetslot>", RegexOption.IGNORE_CASE)
+                val match = Regex("<(?:playtargetslot|targetslot|slot)>\\s*([12])\\s*</(?:playtargetslot|targetslot|slot)>",
+                    RegexOption.IGNORE_CASE)
                 if (match.find(xml)?.groupValues?.get(1)?.toInt() != slot) throw SourceChanged()
             } finally {
                 probe.disconnect()

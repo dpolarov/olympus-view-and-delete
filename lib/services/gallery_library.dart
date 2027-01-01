@@ -41,14 +41,15 @@ class GalleryLibrary {
     for (final group in byStem.values) {
       if (group.length != 2 ||
           isRawCameraFile(group.first.filename) ==
-              isRawCameraFile(group.last.filename)) continue;
+              isRawCameraFile(group.last.filename)) {
+        continue;
+      }
       pairs[group.first.fullPath] = group.last;
       pairs[group.last.fullPath] = group.first;
     }
   }
 
-  bool starred(CameraFile f) => stars.contains(f.downloadHistoryKey) ||
-      stars.contains(pairs[f.fullPath]?.downloadHistoryKey);
+  bool starred(CameraFile f) => stars.contains(f.downloadHistoryKey);
 
   Future<void> toggleStar(CameraFile file) async {
     final prefs = await SharedPreferences.getInstance();
@@ -70,12 +71,6 @@ class GalleryLibrary {
     if (!fileMatchesTypeFilter(f.filename, type)) return false;
     return !(type == FileTypeFilter.both && group && !shareOnly &&
         pairs.containsKey(f.fullPath) && isRawCameraFile(f.filename));
-  }
-
-  CameraFile? rawFor(CameraFile file) {
-    if (isRawCameraFile(file.filename)) return file;
-    final pair = pairs[file.fullPath];
-    return pair != null && isRawCameraFile(pair.filename) ? pair : null;
   }
 
   List<CameraFile> expand(List<CameraFile> selection, FileTypeFilter choice) {

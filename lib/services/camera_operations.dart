@@ -84,7 +84,9 @@ extension CameraOperations on CameraApi {
   Future<int?> _slot() async {
     final xml = await _read('get_playtargetslot.cgi');
     if (xml == null || _refused(xml)) return null;
-    final n = int.tryParse(_tag(xml, 'targetslot') ?? '');
+    final value = _tag(xml, 'targetslot') ?? _tag(xml, 'playtargetslot') ??
+        _tag(xml, 'slot');
+    final n = int.tryParse(value ?? '');
     return n == 1 || n == 2 ? n : null;
   }
 
@@ -115,9 +117,13 @@ extension CameraOperations on CameraApi {
     if (expected == null || !expected.safe) return false;
     try {
       if (expected.network != null &&
-          await networkIdentity?.call() != expected.network) return false;
+          await networkIdentity?.call() != expected.network) {
+        return false;
+      }
       if (expected.serial != null &&
-          _serial(await getCameraInfo()) != expected.serial) return false;
+          _serial(await getCameraInfo()) != expected.serial) {
+        return false;
+      }
       return expected.slot == null || await _slot() == expected.slot;
     } catch (_) {
       return false;
@@ -138,23 +144,36 @@ extension CameraOperations on CameraApi {
   }
 
   Future<Set<String>> shareOrder(Iterable<CameraFile> files) async {
+    if (!await matchesSource(source)) {
+      throw const CameraListException('camera changed');
+    }
     final result = <String>{};
     final paths = files.map((f) => f.fullPath).toSet();
     final folders = files.map((f) => f.directory).toSet();
+    final global = await _read('get_rsvimglist.cgi');
+    if (global != null && global.trimLeft().startsWith('VER')) {
+      _collectMarked(global, paths, result);
+      if (result.isNotEmpty) return result;
+    }
     for (final dir in folders) {
       if (!_validDir(dir)) continue;
       final data = await _read('get_rsvimglist.cgi?DIR=$dir');
       if (data == null || !data.trimLeft().startsWith('VER')) {
+        if (global != null && global.trimLeft().startsWith('VER')) continue;
         throw const CameraListException('Share Order');
       }
-      for (final row in data.split('\n')) {
-        final fields = row.trim().split(',');
-        if (fields.length < 2) continue;
-        final path = '${fields[0].trim()}/${fields[1].trim()}';
-        if (paths.contains(path)) result.add(path);
-      }
+      _collectMarked(data, paths, result);
     }
     return result;
+  }
+
+  void _collectMarked(String data, Set<String> paths, Set<String> result) {
+    for (final row in data.split('\n')) {
+      final fields = row.trim().split(',');
+      if (fields.length < 2) continue;
+      final path = '${fields[0].trim()}/${fields[1].trim()}';
+      if (paths.contains(path)) result.add(path);
+    }
   }
 
   Future<Map<String, String>> movieInfo(CameraFile file) async {
@@ -239,7 +258,9 @@ extension CameraOperations on CameraApi {
     }
     final groups = <String, List<CameraFile>>{};
     for (final file in files) {
-      if (file.source != current || file.isProtected || !_validPath(file)) continue;
+      if (file.source != current || file.isProtected || !_validPath(file)) {
+        continue;
+      }
       (groups[file.directory] ??= []).add(file);
     }
     var deleted = 0;
@@ -255,7 +276,10 @@ extension CameraOperations on CameraApi {
       for (final f in group.value) {
         progress?.call(++index, files.length, f.filename);
         final expected = '${f.size}|${f.attributes}|${f.dateRaw}|${f.timeRaw}';
-        if (before[f.filename] != expected || sent.contains(f.filename)) continue;
+        if (before[f.filename] != expected || sent.contains(f.filename)) {
+          lastOperation = 'get_imglist • ≠';
+          continue;
+        }
         if (!await matchesSource(current)) {
           lastOperation = 'SD / Wi-Fi ≠';
           stop = true;

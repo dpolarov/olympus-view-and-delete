@@ -11,12 +11,14 @@ import '../services/background_download_service.dart';
 import '../services/camera_api.dart';
 import '../services/camera_image_validator.dart';
 import '../services/download_history.dart';
+import '../services/gallery_library.dart';
 import '../services/image_cache.dart';
 import '../services/preview_download_queue.dart';
 import '../services/preview_preload_plan.dart';
 import '../services/service_config.dart';
 import '../services/thumbnail_manager.dart';
 import '../theme/olympus_theme.dart';
+import '../widgets/gallery_actions.dart';
 import '../widgets/preview_download_progress.dart';
 
 /// Full-screen photo preview prefers the camera's screennail image and falls
@@ -26,6 +28,8 @@ class PhotoPreviewScreen extends StatefulWidget {
   final List<CameraFile> files;
   final int initialIndex;
   final CameraApi? api;
+  final GalleryLibrary? library;
+  final bool grouped;
   final http.Client? httpClient;
   final PreviewDownloadQueue? downloadQueue;
 
@@ -35,6 +39,8 @@ class PhotoPreviewScreen extends StatefulWidget {
     required this.files,
     required this.initialIndex,
     this.api,
+    this.library,
+    this.grouped = false,
     this.httpClient,
     this.downloadQueue,
   });
@@ -221,12 +227,22 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
 
   Future<void> _downloadCurrent() async {
     final file = _files[_currentIndex];
+    final library = widget.library;
+    final files = widget.grouped && library != null &&
+        library.pairs.containsKey(file.fullPath)
+        ? await chooseOriginals(context, library, [file])
+        : [file];
+    if (!mounted || files == null) return;
     try {
       if (widget.downloadQueue == null &&
           BackgroundDownloadService.isSupported) {
-        await BackgroundDownloadService.enqueue([file]);
-      } else if (!_downloadQueue.enqueue(file)) {
-        return;
+        await BackgroundDownloadService.enqueue(files);
+      } else {
+        var queued = false;
+        for (final chosen in files) {
+          if (_downloadQueue.enqueue(chosen)) queued = true;
+        }
+        if (!queued) return;
       }
     } catch (error) {
       if (mounted) {
@@ -239,7 +255,7 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
     if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(context.l10n.queuedFile(file.filename))),
+      SnackBar(content: Text(context.l10n.queuedFile(files.map((f) => f.filename).join(', ')))),
     );
   }
 
@@ -253,7 +269,8 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
         content: Text(
           context.l10n.deleteConfirmFile(
             "${file.filename} (${file.sizeHuman})",
-          ),
+          ) + eraseWarnings(context, [file], _downloadedKeys) +
+              (widget.grouped ? '\n${context.l10n.selectedOnly}' : ''),
         ),
         actions: [
           TextButton(
@@ -285,6 +302,10 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
       if (!mounted) return;
       if (ok) {
         _deletedPaths.add(file.fullPath);
+        if (widget.library?.pairs.containsKey(file.fullPath) == true) {
+          Navigator.pop(context, true);
+          return;
+        }
         final key = _cacheKey(file);
         _imageCache.remove(key);
         _loading.remove(key);
@@ -308,13 +329,17 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
       } else {
         setState(() => _busy = false);
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(context.l10n.deleteFailed)));
+            .showSnackBar(SnackBar(content: Text(_api.unverified > 0
+            ? context.l10n.resultUnknown
+            : '${context.l10n.deleteFailed}\n${_api.lastOperation}')));
       }
     } catch (e) {
       if (mounted) {
         setState(() => _busy = false);
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(context.l10n.deleteFailed)));
+            .showSnackBar(SnackBar(content: Text(_api.unverified > 0
+            ? context.l10n.resultUnknown
+            : '${context.l10n.deleteFailed}\n${_api.lastOperation}')));
       }
     }
   }
@@ -516,7 +541,7 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
             tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-            onPressed: () => Navigator.pop(context, _deletedPaths.isNotEmpty),
+            onPressed: _busy ? null : () => Navigator.pop(context, _deletedPaths.isNotEmpty),
           ),
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -585,12 +610,13 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
                 onPressed: queued ? null : _downloadCurrent,
               ),
               IconButton(
-                icon: const Icon(
-                  Icons.delete_outline_rounded,
-                  color: kErrorColor,
-                ),
-                tooltip: context.l10n.deleteTooltip,
-                onPressed: _deleteCurrent,
+                icon: Icon(file.isProtected
+                    ? Icons.lock_outline
+                    : Icons.delete_outline_rounded),
+                color: kErrorColor,
+                tooltip: file.isProtected ? context.l10n.lockedShots : context.l10n.deleteTooltip,
+                onPressed: file.isProtected || file.source?.canErase == false
+                    ? null : _deleteCurrent,
               ),
             ],
             const SizedBox(width: 4),
@@ -598,9 +624,38 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
         ),
         bottomNavigationBar: SafeArea(
           top: false,
-          child: PreviewDownloadProgress(queue: widget.downloadQueue),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (widget.library case final GalleryLibrary library)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    IconButton(
+                      tooltip: context.l10n.favoriteShots,
+                      icon: Icon(library.starred(file) ? Icons.star : Icons.star_border),
+                      color: OlympusPalette.coral,
+                      onPressed: _busy ? null : () async {
+                        await library.toggleStar(file);
+                        if (mounted) setState(() {});
+                      },
+                    ),
+                    if (widget.grouped && library.pairs.containsKey(file.fullPath))
+                      const Text('JPEG + RAW'),
+                    IconButton(
+                      tooltip: context.l10n.fileDetails,
+                      icon: const Icon(Icons.info_outline),
+                      onPressed: _busy ? null :
+                          () => showFileDetails(context, _api, file, library),
+                    ),
+                  ],
+                ),
+              PreviewDownloadProgress(queue: widget.downloadQueue),
+            ],
+          ),
         ),
         body: PageView.builder(
+          physics: _busy ? const NeverScrollableScrollPhysics() : null,
           controller: _pageController,
           itemCount: _files.length,
           onPageChanged: _onPageChanged,

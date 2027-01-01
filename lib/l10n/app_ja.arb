@@ -227,5 +227,17 @@
   "helpTroubleshootBody": "カメラがスリープしないようにし、Wi-Fi を有効にしてください。インターネット接続がなくてもカメラのネットワークに接続されていることと権限を確認し、再試行してください。ファイル一覧が読み込めない場合はメモリーカードを確認してください。",
   "helpLinkFailed": "コンテンツを開けませんでした。",
   "helpPolicyEnglish": "同梱のプライバシーポリシー全文は英語です。",
-  "helpOnlinePolicy": "オンラインポリシーを開く"
+  "helpOnlinePolicy": "オンラインポリシーを開く",
+  "cameraTools": "カメラの機能",
+  "favoriteShots": "お気に入り",
+  "pairedShots": "RAW + JPEGをまとめる",
+  "fileDetails": "ファイル情報",
+  "lockedShots": "保護済み",
+  "missingCopy": "ダウンロード記録なし",
+  "resultUnknown": "未確認",
+  "cardChanged": "カメラとSDカードを確認して更新してください",
+  "queueBusy": "先に転送を完了またはキャンセルしてください",
+  "rawFavorites": "お気に入りのRAWを保存",
+  "selectedOnly": "表示されたファイルのみ削除します。",
+  "shareMarked": "カメラで選択済み"
 }

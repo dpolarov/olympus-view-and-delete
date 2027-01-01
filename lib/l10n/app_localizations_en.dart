@@ -758,4 +758,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpOnlinePolicy => 'Open online policy';
+
+  @override
+  String get cameraTools => 'Camera capabilities';
+
+  @override
+  String get favoriteShots => 'Favorites';
+
+  @override
+  String get pairedShots => 'Group RAW + JPEG';
+
+  @override
+  String get fileDetails => 'File details';
+
+  @override
+  String get lockedShots => 'Protected';
+
+  @override
+  String get missingCopy => 'No download record';
+
+  @override
+  String get resultUnknown => 'Unverified';
+
+  @override
+  String get cardChanged => 'Check camera and SD card, then refresh';
+
+  @override
+  String get queueBusy => 'Finish or cancel transfers first';
+
+  @override
+  String get rawFavorites => 'Download favorite RAWs';
+
+  @override
+  String get selectedOnly => 'Only the displayed files will be deleted.';
+
+  @override
+  String get shareMarked => 'Marked on camera';
 }

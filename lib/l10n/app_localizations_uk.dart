@@ -760,4 +760,40 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get helpOnlinePolicy => 'Відкрити політику на сайті';
+
+  @override
+  String get cameraTools => 'Можливості камери';
+
+  @override
+  String get favoriteShots => 'Вибране';
+
+  @override
+  String get pairedShots => 'Об’єднувати RAW + JPEG';
+
+  @override
+  String get fileDetails => 'Відомості про файл';
+
+  @override
+  String get lockedShots => 'Захищено';
+
+  @override
+  String get missingCopy => 'Немає запису про завантаження';
+
+  @override
+  String get resultUnknown => 'Не підтверджено';
+
+  @override
+  String get cardChanged => 'Перевірте камеру й SD-карту та оновіть список';
+
+  @override
+  String get queueBusy => 'Спершу завершіть або скасуйте завантаження';
+
+  @override
+  String get rawFavorites => 'Завантажити вибрані RAW';
+
+  @override
+  String get selectedOnly => 'Буде видалено лише показані файли.';
+
+  @override
+  String get shareMarked => 'Позначено на камері';
 }

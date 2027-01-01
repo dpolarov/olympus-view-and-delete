@@ -18,6 +18,7 @@ import '../services/camera_wifi_connection.dart';
 import '../services/connection_history.dart';
 import '../services/download_history.dart';
 import '../services/file_type_filter.dart';
+import '../services/gallery_library.dart';
 import '../services/locale_controller.dart';
 import '../services/preview_download_queue.dart';
 import '../services/thumbnail_manager.dart';
@@ -25,6 +26,7 @@ import '../theme/olympus_theme.dart';
 import '../version.dart';
 import '../widgets/date_filter_sheet.dart';
 import '../widgets/delete_progress_dialog.dart';
+import '../widgets/gallery_actions.dart';
 import '../widgets/permission_explanation.dart';
 import '../widgets/photo_grid.dart';
 import '../widgets/preview_download_progress.dart';
@@ -50,6 +52,11 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   final CameraApi _api = CameraApi();
+
+  final _library = GalleryLibrary();
+  bool _changingCard = false;
+  bool get _grouping => _library.group && !_library.shareOnly &&
+      _fileTypeFilter == FileTypeFilter.both;
 
   List<CameraFile> _allFiles = [];
   List<CameraFile> _filteredFiles = [];
@@ -88,6 +95,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    _api.networkIdentity = _verifiedGalleryIdentity;
     WidgetsBinding.instance.addObserver(this);
     PreviewDownloadQueue.instance.addListener(_onPreviewDownloadsChanged);
     BackgroundDownloadService.historyRevision.addListener(
@@ -457,7 +465,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final identity = await _verifiedGalleryIdentity();
     if (!mounted) return;
     if (reuseGallery && _hasCompleteGallery && identity != null &&
-        identity == _galleryIdentity) {
+        identity == _galleryIdentity && await _api.matchesSource(_api.source)) {
+      if (!mounted) return;
       setState(() {
         _connected = true;
         _loading = false;
@@ -469,7 +478,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       CameraWifiConnection.galleryReachable();
       return;
     }
-    await _loadFiles(skipConnectionTest: true);
+    if (mounted) await _loadFiles(skipConnectionTest: true);
   }
 
   Future<void> _initLoad() async {
@@ -555,6 +564,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final generation = _loadGeneration;
     _hasCompleteGallery = false;
     _galleryIdentity = null;
+    _api.source = null;
+    _library.shared = {};
+    _library.shareOnly = false;
+    _library.pairs.clear();
+    _selectionMode = false;
+    _selectedPaths.clear();
 
     setState(() {
       _loading = true;
@@ -600,8 +615,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       if (mounted) {
         setState(() => _statusMessage = (ctx) => ctx.l10n.loadingCameraInfo);
       }
+      var info = <String, String>{};
       try {
-        final info = await _api.getCameraInfo();
+        info = await _api.getCameraInfo();
         if (mounted && generation == _loadGeneration) {
           final model = info['model'] ?? 'Olympus Camera';
           setState(() => _cameraModel = model);
@@ -633,6 +649,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       if (mounted) {
         setState(() => _statusMessage = (ctx) => ctx.l10n.loadingFileList);
       }
+      final source = await _api.discover(info);
+      await _library.load();
+      if (!mounted || generation != _loadGeneration) return;
+      _api.source = source;
       final files = await _api.listAllFiles(
         onBatch: (batch) {
           if (!mounted || generation != _loadGeneration) return;
@@ -665,6 +685,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       _pendingBatch.clear();
       final identity = await _verifiedGalleryIdentity();
       if (!mounted || generation != _loadGeneration) return;
+      if (source.network != null && identity != source.network) {
+        throw const CameraListException('camera changed');
+      }
+      _library.index(files);
       _galleryIdentity = identity;
       _hasCompleteGallery = true;
       ThumbnailManager.instance.recordDiagnostic('camera list completed files=${files.length}');
@@ -713,7 +737,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       files = List.from(_allFiles);
     }
     files = files
-        .where((f) => fileMatchesTypeFilter(f.filename, _fileTypeFilter))
+        .where((f) => _library.visible(f, _fileTypeFilter))
         .toList();
     _filteredFiles = files;
   }
@@ -1202,7 +1226,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _handleDownload() async {
-    final toDownload = _filteredFiles
+    var toDownload = _filteredFiles
         .where((f) => _selectedPaths.contains(f.fullPath))
         .toList();
 
@@ -1211,6 +1235,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       return;
     }
 
+    if (_grouping && toDownload.any((f) => _library.pairs.containsKey(f.fullPath))) {
+      final chosen = await chooseOriginals(context, _library, toDownload);
+      if (!mounted || chosen == null) return;
+      toDownload = chosen;
+    }
+    await _queueFiles(toDownload);
+  }
+
+  Future<void> _queueFiles(List<CameraFile> toDownload) async {
     final totalSize = toDownload.fold<int>(0, (sum, f) => sum + f.size);
     final sizeStr = CameraFile.formatSize(totalSize);
 
@@ -1245,10 +1278,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _handleDelete() async {
-    final toDelete = _filteredFiles
+    final selection = _filteredFiles
         .where((f) => _selectedPaths.contains(f.fullPath))
         .toList();
 
+    final toDelete = selection.where((f) => !f.isProtected).toList();
+    final skipped = selection.length - toDelete.length;
+    if (skipped > 0 && toDelete.isEmpty) {
+      _showSnack('🔒 ${context.l10n.lockedShots} · $skipped');
+      return;
+    }
     if (toDelete.isEmpty) {
       _showSnack(context.l10n.deleteFirst);
       return;
@@ -1262,7 +1301,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       message: context.l10n.deleteConfirmCount(
         toDelete.length.toString(),
         sizeStr,
-      ),
+      ) + eraseWarnings(context, toDelete, _downloadedKeys) +
+          (skipped > 0 ? '\n🔒 ${context.l10n.lockedShots} · $skipped' : '') +
+          (_grouping ? '\n${context.l10n.selectedOnly}' : ''),
       confirmLabel: context.l10n.delete,
       confirmColor: kErrorColor,
     );
@@ -1276,6 +1317,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
     if (!mounted) return;
 
+    if (!identical(_api.source, toDelete.first.source)) {
+      _showSnack(context.l10n.cardChanged);
+      return;
+    }
     final result = await showDialog<({int success, int failed})>(
       context: context,
       barrierDismissible: false,
@@ -1290,7 +1335,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         context.l10n.deleteResults(
           result.success.toString(),
           result.failed.toString(),
-        ),
+        ) + (_api.unverified > 0
+            ? '\n${context.l10n.resultUnknown} · ${_api.unverified}'
+            : '') + (result.failed > 0 ? '\n${_api.lastOperation}' : ''),
       );
       unawaited(_loadFiles());
     }
@@ -1394,8 +1441,87 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
+  Future<void> _changeCard(int slot) async {
+    if (_loading || _changingCard || slot == _api.source?.slot) return;
+    setState(() => _changingCard = true);
+    try {
+      if (PreviewDownloadQueue.instance.isBusy ||
+          await BackgroundDownloadService.isRunning()) {
+        if (mounted) _showSnack(context.l10n.queueBusy);
+        return;
+      }
+      if (!mounted) return;
+      ThumbnailManager.instance.clear();
+      var changed = false;
+      try {
+        changed = await _api.selectSlot(slot);
+      } finally {
+        if (mounted) await _loadFiles();
+      }
+      if (mounted && (!changed || _api.source?.slot != slot)) {
+        _showSnack(context.l10n.cardChanged);
+      }
+    } catch (_) {
+      if (mounted) _showSnack(context.l10n.cardChanged);
+    } finally {
+      if (mounted) setState(() => _changingCard = false);
+    }
+  }
+
+  Future<void> _toggleShareOrder() async {
+    final generation = _loadGeneration;
+    if (!_library.shareOnly) {
+      try {
+        final shared = await _api.shareOrder(_allFiles);
+        if (!mounted || generation != _loadGeneration) return;
+        _library.shared = shared;
+      } catch (_) {
+        if (mounted) _showSnack(context.fileListReadFailed);
+        return;
+      }
+    }
+    setState(() {
+      _library.shareOnly = !_library.shareOnly;
+      if (_library.shareOnly) _fileTypeFilter = FileTypeFilter.both;
+      _applyFilter();
+    });
+  }
+
+  Future<void> _toggleGrouping() async {
+    await _library.toggleGrouping();
+    if (!mounted) return;
+    setState(() {
+      if (_library.group) _fileTypeFilter = FileTypeFilter.both;
+      _applyFilter();
+    });
+  }
+
   void _onToolbarAction(String action) {
     switch (action) {
+      case 'tools':
+        unawaited(showCameraTools(context, _api));
+        return;
+      case 'sd1':
+      case 'sd2':
+        unawaited(_changeCard(action == 'sd1' ? 1 : 2));
+        return;
+      case 'starred':
+        setState(() {
+          _library.favoritesOnly = !_library.favoritesOnly;
+          _applyFilter();
+        });
+        return;
+      case 'star_raw':
+        final raws = _allFiles.where((f) =>
+            _library.starred(f) && isRawCameraFile(f.filename)).toList();
+        if (raws.isNotEmpty) unawaited(_queueFiles(raws));
+        return;
+      case 'share':
+        unawaited(_toggleShareOrder());
+        return;
+      case 'pairs':
+        unawaited(_toggleGrouping());
+        return;
       case 'select_all':
         _selectAll();
         return;
@@ -1493,6 +1619,38 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         child: Text(_gridView ? context.l10n.listView : context.l10n.gridView),
       ),
       PopupMenuItem(value: 'refresh', child: Text(context.l10n.refreshGallery)),
+      PopupMenuItem(value: 'tools', child: Text(context.l10n.cameraTools)),
+      if (_api.source?.canSwitch == true)
+        for (final slot in [1, 2])
+          CheckedPopupMenuItem(
+            value: 'sd$slot',
+            checked: _api.source?.slot == slot,
+            enabled: !_loading,
+            child: Text('SD $slot'),
+          ),
+      CheckedPopupMenuItem(
+        value: 'starred',
+        checked: _library.favoritesOnly,
+        child: Text('★ ${context.l10n.favoriteShots}'),
+      ),
+      PopupMenuItem(
+        value: 'star_raw',
+        enabled: !_loading && _allFiles.any((f) =>
+            isRawCameraFile(f.filename) && _library.starred(f)),
+        child: Text(context.l10n.rawFavorites),
+      ),
+      if (_api.source?.commands?.contains('get_rsvimglist') == true)
+        CheckedPopupMenuItem(
+          value: 'share',
+          enabled: !_loading,
+          checked: _library.shareOnly,
+          child: Text(context.l10n.shareMarked),
+        ),
+      CheckedPopupMenuItem(
+        value: 'pairs',
+        checked: _library.group,
+        child: Text(context.l10n.pairedShots),
+      ),
       PopupMenuItem(value: 'saved_networks', child: Text(context.l10n.savedCameras)),
       const PopupMenuDivider(),
       CheckedPopupMenuItem(
@@ -1543,7 +1701,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       return _buildAppUpdateScreen(appUpdate);
     }
 
-    if (_loading && _allFiles.isEmpty) {
+    if (_changingCard || (_loading && _allFiles.isEmpty)) {
       return Scaffold(
         body: Center(
           child: Column(
@@ -1779,7 +1937,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           _selectionMode
               ? context.l10n.selectedCount(_selectedPaths.length.toString())
               : (_cameraModel.isNotEmpty
-                    ? _cameraModel
+                    ? _cameraModel + (_api.source?.slot == null ? '' : ' · SD${_api.source?.slot}')
                     : 'Camera WiFi Manager'),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -1804,7 +1962,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 color: OlympusPalette.danger,
               ),
               tooltip: context.l10n.deleteSelected,
-              onPressed: _handleDelete,
+              onPressed: !_loading && _api.source?.canErase == true ? _handleDelete : null,
             ),
           ] else
             IconButton(
@@ -1824,6 +1982,21 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       body: Column(
         children: [
           const PreviewDownloadProgress(),
+          if (_library.favoritesOnly || _library.shareOnly)
+            Wrap(
+              children: [
+                if (_library.favoritesOnly)
+                  InputChip(
+                    label: Text('★ ${context.l10n.favoriteShots}'),
+                    onDeleted: () => _onToolbarAction('starred'),
+                  ),
+                if (_library.shareOnly)
+                  InputChip(
+                    label: Text(context.l10n.shareMarked),
+                    onDeleted: () => _onToolbarAction('share'),
+                  ),
+              ],
+            ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: const BoxDecoration(
@@ -1958,6 +2131,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     color: OlympusPalette.coral,
                     child: PhotoGrid(
                       files: _filteredFiles,
+                      library: _library,
+                      grouped: _grouping,
                       gridView: _gridView,
                       selectionMode: _selectionMode,
                       selectedPaths: _selectedPaths,
@@ -1972,11 +2147,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                               file: file,
                               files: _filteredFiles,
                               initialIndex: index,
+                              api: _api,
+                              library: _library,
+                              grouped: _grouping,
                             ),
                           ),
                         );
                         if (!mounted) return;
                         await _refreshDownloadedHistory();
+                        if (mounted) setState(_applyFilter);
                         if (deleted == true && mounted) {
                           unawaited(_loadFiles());
                         }

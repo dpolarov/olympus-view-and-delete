@@ -149,7 +149,12 @@ class ThumbnailManager {
       return bytes;
     }
     recordDiagnostic('thumbnail fallback ${Uri.parse(fallbackUrl).path}');
-    return load(fallbackUrl, index, isNeeded: isNeeded);
+    return load(
+      fallbackUrl,
+      index,
+      imagePath: imagePath.startsWith('v2|') ? '$imagePath|fallback' : '',
+      isNeeded: isNeeded,
+    );
   }
 
   /// Request a thumbnail. Returns cached data immediately if available.

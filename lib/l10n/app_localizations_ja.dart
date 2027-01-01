@@ -737,4 +737,40 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get helpOnlinePolicy => 'オンラインポリシーを開く';
+
+  @override
+  String get cameraTools => 'カメラの機能';
+
+  @override
+  String get favoriteShots => 'お気に入り';
+
+  @override
+  String get pairedShots => 'RAW + JPEGをまとめる';
+
+  @override
+  String get fileDetails => 'ファイル情報';
+
+  @override
+  String get lockedShots => '保護済み';
+
+  @override
+  String get missingCopy => 'ダウンロード記録なし';
+
+  @override
+  String get resultUnknown => '未確認';
+
+  @override
+  String get cardChanged => 'カメラとSDカードを確認して更新してください';
+
+  @override
+  String get queueBusy => '先に転送を完了またはキャンセルしてください';
+
+  @override
+  String get rawFavorites => 'お気に入りのRAWを保存';
+
+  @override
+  String get selectedOnly => '表示されたファイルのみ削除します。';
+
+  @override
+  String get shareMarked => 'カメラで選択済み';
 }

@@ -759,4 +759,40 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get helpOnlinePolicy => 'Otwórz politykę online';
+
+  @override
+  String get cameraTools => 'Funkcje aparatu';
+
+  @override
+  String get favoriteShots => 'Ulubione';
+
+  @override
+  String get pairedShots => 'Grupuj RAW + JPEG';
+
+  @override
+  String get fileDetails => 'Szczegóły pliku';
+
+  @override
+  String get lockedShots => 'Chronione';
+
+  @override
+  String get missingCopy => 'Brak zapisu pobrania';
+
+  @override
+  String get resultUnknown => 'Niepotwierdzone';
+
+  @override
+  String get cardChanged => 'Sprawdź aparat i kartę SD, a następnie odśwież';
+
+  @override
+  String get queueBusy => 'Najpierw zakończ lub anuluj przesyłanie';
+
+  @override
+  String get rawFavorites => 'Pobierz ulubione RAW';
+
+  @override
+  String get selectedOnly => 'Usunięte zostaną tylko widoczne pliki.';
+
+  @override
+  String get shareMarked => 'Oznaczone w aparacie';
 }

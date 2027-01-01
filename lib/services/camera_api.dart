@@ -9,6 +9,8 @@ import 'service_config.dart';
 
 export 'filename_sanitizer.dart' show sanitizeFilename;
 
+part 'camera_operations.dart';
+
 const String cameraIp = '192.168.0.10';
 const String baseUrl = 'http://$cameraIp';
 
@@ -40,6 +42,8 @@ class CameraFile {
   final int dateRaw;
   final int timeRaw;
   final DateTime date;
+  final CameraSource? source;
+  bool get isProtected => (attributes & 1) != 0;
   bool selected;
 
   CameraFile({
@@ -50,6 +54,7 @@ class CameraFile {
     required this.dateRaw,
     required this.timeRaw,
     required this.date,
+    this.source,
     this.selected = false,
   });
 
@@ -59,7 +64,8 @@ class CameraFile {
   String resizeImgUrl([int size = kPreviewImageSize]) =>
       '$_cameraBase/get_resizeimg.cgi?DIR=$fullPath&size=$size';
   String get downloadUrl => '$_cameraBase$fullPath';
-  String get downloadHistoryKey => '$fullPath|$size|$dateRaw|$timeRaw';
+  String get downloadHistoryKey =>
+      '${source?.prefix ?? ''}$fullPath|$size|$dateRaw|$timeRaw';
 
   String get sizeHuman {
     if (size < 1024) return '$size B';
@@ -124,6 +130,10 @@ class CameraApi {
   CameraApi({http.Client? client}) : _client = client ?? http.Client();
 
   final http.Client _client;
+  CameraSource? source;
+  Future<String?> Function()? networkIdentity;
+  int unverified = 0;
+  String lastOperation = '—';
 
   Map<String, String> get _headers => {
     'User-Agent': 'OI.Share v2',
@@ -155,6 +165,7 @@ class CameraApi {
     final resp = await _client
         .get(Uri.parse('$_cameraBase/get_caminfo.cgi'), headers: _headers)
         .timeout(timeout);
+    if (resp.statusCode != 200) throw const CameraListException('caminfo');
     final info = <String, String>{};
     // Parse simple XML tags
     final regex = RegExp(r'<(\w+)>([^<]*)</\1>');
@@ -166,12 +177,15 @@ class CameraApi {
 
   /// Switch camera mode: play, rec, shutter
   Future<void> switchMode(String mode) async {
-    await _client
+    final reply = await _client
         .get(
           Uri.parse('$_cameraBase/switch_cammode.cgi?mode=$mode'),
           headers: _headers,
         )
         .timeout(timeout);
+    if (reply.statusCode != 200 || _refused(reply.body)) {
+      throw const CameraListException('mode rejected');
+    }
   }
 
   /// Recursively list images starting from a directory (like olympus-wifi)
@@ -244,6 +258,7 @@ class CameraApi {
           if (date == null) continue; // skip corrupt date records
           // Regular file
           final file = CameraFile(
+            source: source,
             directory: dirName,
             filename: fileName,
             size: size,
@@ -326,50 +341,15 @@ class CameraApi {
     }
   }
 
-  /// Delete a single file. Returns `true` only on HTTP 200.
-  Future<bool> deleteFile(CameraFile file) async {
-    try {
-      final resp = await _client
-          .get(
-            Uri.parse('$_cameraBase/exec_erase.cgi?DIR=${file.fullPath}'),
-            headers: _headers,
-          )
-          .timeout(timeout);
-      // Olympus returns 200 on success; 403/500 etc on failure.
-      if (resp.statusCode != 200) return false;
-      // Some firmware responds with a body containing error text — treat as failure.
-      final body = resp.body.toLowerCase();
-      if (body.contains('error') || body.contains('fail')) return false;
-      return true;
-    } catch (e) {
-      AppLogger.warning(
-        'deleteFile(${file.fullPath}) failed: $e',
-        name: 'camera_api',
-      );
-      return false;
-    }
-  }
+  Future<bool> deleteFile(CameraFile file) async =>
+      (await deleteFiles([file])).success == 1;
 
-  /// Delete multiple files with progress callback
   Future<({int success, int failed})> deleteFiles(
     List<CameraFile> files, {
     void Function(int done, int total, String filename)? onProgress,
   }) async {
-    int success = 0;
-    int failed = 0;
-    for (int i = 0; i < files.length; i++) {
-      onProgress?.call(i + 1, files.length, files[i].filename);
-      final ok = await deleteFile(files[i]);
-      if (ok) {
-        success++;
-      } else {
-        failed++;
-      }
-      if (i < files.length - 1) {
-        await Future.delayed(const Duration(milliseconds: 200));
-      }
-    }
-    return (success: success, failed: failed);
+    final deleted = await _eraseSelection(files, onProgress);
+    return (success: deleted, failed: files.length - deleted - unverified);
   }
 
   /// Download file bytes

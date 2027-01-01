@@ -757,4 +757,40 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get helpOnlinePolicy => 'Otevřít zásady online';
+
+  @override
+  String get cameraTools => 'Funkce fotoaparátu';
+
+  @override
+  String get favoriteShots => 'Oblíbené';
+
+  @override
+  String get pairedShots => 'Seskupit RAW + JPEG';
+
+  @override
+  String get fileDetails => 'Podrobnosti souboru';
+
+  @override
+  String get lockedShots => 'Chráněné';
+
+  @override
+  String get missingCopy => 'Bez záznamu o stažení';
+
+  @override
+  String get resultUnknown => 'Nepotvrzeno';
+
+  @override
+  String get cardChanged => 'Zkontrolujte fotoaparát a SD kartu a obnovte seznam';
+
+  @override
+  String get queueBusy => 'Nejprve dokončete nebo zrušte přenosy';
+
+  @override
+  String get rawFavorites => 'Stáhnout oblíbené RAW';
+
+  @override
+  String get selectedOnly => 'Smažou se jen zobrazené soubory.';
+
+  @override
+  String get shareMarked => 'Označeno ve fotoaparátu';
 }

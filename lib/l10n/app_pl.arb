@@ -227,5 +227,17 @@
   "helpTroubleshootBody": "Nie pozwól aparatowi zasnąć i pozostaw włączone Wi-Fi. Sprawdź połączenie z siecią aparatu nawet bez Internetu oraz uprawnienia Wi-Fi i ponów próbę. Sprawdź kartę pamięci, jeśli lista plików jest niedostępna.",
   "helpLinkFailed": "Nie można otworzyć zawartości.",
   "helpPolicyEnglish": "Pełna wbudowana polityka prywatności jest dostępna po angielsku.",
-  "helpOnlinePolicy": "Otwórz politykę online"
+  "helpOnlinePolicy": "Otwórz politykę online",
+  "cameraTools": "Funkcje aparatu",
+  "favoriteShots": "Ulubione",
+  "pairedShots": "Grupuj RAW + JPEG",
+  "fileDetails": "Szczegóły pliku",
+  "lockedShots": "Chronione",
+  "missingCopy": "Brak zapisu pobrania",
+  "resultUnknown": "Niepotwierdzone",
+  "cardChanged": "Sprawdź aparat i kartę SD, a następnie odśwież",
+  "queueBusy": "Najpierw zakończ lub anuluj przesyłanie",
+  "rawFavorites": "Pobierz ulubione RAW",
+  "selectedOnly": "Usunięte zostaną tylko widoczne pliki.",
+  "shareMarked": "Oznaczone w aparacie"
 }

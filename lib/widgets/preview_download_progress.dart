@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../constants.dart';
 import '../l10n/l10n.dart';
 import '../services/background_download_service.dart';
+import '../services/camera_api.dart';
 import '../services/preview_download_queue.dart';
 import '../theme/olympus_theme.dart';
 
@@ -74,6 +75,9 @@ class _PreviewDownloadProgressState extends State<PreviewDownloadProgress> {
         final failed = nativeRunning
             ? (_native['failed'] as int? ?? 0)
             : downloads.failedCount;
+        final bytes = _native['bytes'] as int? ?? 0;
+        final size = _native['size'] as int? ?? 0;
+        final slot = _native['slot'] as int? ?? 0;
         final title = context.l10n.queueProgress(
           done.toString(),
           total.toString(),
@@ -118,6 +122,10 @@ class _PreviewDownloadProgressState extends State<PreviewDownloadProgress> {
                     ),
                 ],
               ),
+              if (recoverable && _native['error'] == 'camera_mismatch')
+                Text('${context.l10n.cardChanged} ${slot > 0 ? 'SD $slot' : ''}'),
+              if (bytes > 0 && size > 0)
+                Text('${CameraFile.formatSize(bytes)} / ${CameraFile.formatSize(size)}'),
               if (nativeRunning || recoverable)
                 Wrap(
                   spacing: 8,
@@ -153,7 +161,7 @@ class _PreviewDownloadProgressState extends State<PreviewDownloadProgress> {
                 ),
               const SizedBox(height: 6),
               LinearProgressIndicator(
-                value: total > 0 ? done / total : 0,
+                value: total > 0 ? (done + (size > 0 ? bytes / size : 0)) / total : 0,
                 minHeight: 4,
                 backgroundColor: kBorderColor,
                 valueColor: const AlwaysStoppedAnimation<Color>(kPrimaryColor),

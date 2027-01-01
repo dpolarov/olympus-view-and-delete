@@ -227,5 +227,17 @@
   "helpTroubleshootBody": "Halten Sie die Kamera wach und WLAN aktiv. Prüfen Sie die Verbindung zum Kamera-WLAN auch ohne Internet, die Berechtigungen und versuchen Sie es erneut. Prüfen Sie die Speicherkarte, falls die Dateiliste nicht lesbar ist.",
   "helpLinkFailed": "Inhalt konnte nicht geöffnet werden.",
   "helpPolicyEnglish": "Die vollständige integrierte Datenschutzerklärung ist auf Englisch.",
-  "helpOnlinePolicy": "Online-Datenschutzerklärung öffnen"
+  "helpOnlinePolicy": "Online-Datenschutzerklärung öffnen",
+  "cameraTools": "Kamerafunktionen",
+  "favoriteShots": "Favoriten",
+  "pairedShots": "RAW + JPEG gruppieren",
+  "fileDetails": "Dateidetails",
+  "lockedShots": "Geschützt",
+  "missingCopy": "Kein Download vermerkt",
+  "resultUnknown": "Unbestätigt",
+  "cardChanged": "Kamera und SD-Karte prüfen und Liste aktualisieren",
+  "queueBusy": "Zuerst Übertragung beenden oder abbrechen",
+  "rawFavorites": "RAW-Favoriten laden",
+  "selectedOnly": "Nur die angezeigten Dateien werden gelöscht.",
+  "shareMarked": "Auf der Kamera markiert"
 }

@@ -227,5 +227,17 @@
   "helpTroubleshootBody": "Nenechte fotoaparát usnout a ponechte Wi-Fi zapnutou. Ověřte připojení k síti fotoaparátu i bez internetu a oprávnění Wi-Fi. Zkuste připojení znovu. Pokud nelze načíst seznam souborů, zkontrolujte paměťovou kartu.",
   "helpLinkFailed": "Obsah nelze otevřít.",
   "helpPolicyEnglish": "Úplné přiložené zásady ochrany soukromí jsou v angličtině.",
-  "helpOnlinePolicy": "Otevřít zásady online"
+  "helpOnlinePolicy": "Otevřít zásady online",
+  "cameraTools": "Funkce fotoaparátu",
+  "favoriteShots": "Oblíbené",
+  "pairedShots": "Seskupit RAW + JPEG",
+  "fileDetails": "Podrobnosti souboru",
+  "lockedShots": "Chráněné",
+  "missingCopy": "Bez záznamu o stažení",
+  "resultUnknown": "Nepotvrzeno",
+  "cardChanged": "Zkontrolujte fotoaparát a SD kartu a obnovte seznam",
+  "queueBusy": "Nejprve dokončete nebo zrušte přenosy",
+  "rawFavorites": "Stáhnout oblíbené RAW",
+  "selectedOnly": "Smažou se jen zobrazené soubory.",
+  "shareMarked": "Označeno ve fotoaparátu"
 }

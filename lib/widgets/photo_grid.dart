@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../constants.dart';
 import '../services/camera_api.dart';
 import '../services/camera_wifi_connection.dart';
+import '../services/gallery_library.dart';
 import '../services/thumbnail_manager.dart';
 import '../theme/olympus_theme.dart';
 
@@ -35,6 +36,8 @@ BoxDecoration _itemDecoration({
 
 class PhotoGrid extends StatefulWidget {
   final List<CameraFile> files;
+  final GalleryLibrary? library;
+  final bool grouped;
   final bool gridView;
   final bool selectionMode;
   final Set<String> selectedPaths;
@@ -46,6 +49,8 @@ class PhotoGrid extends StatefulWidget {
   const PhotoGrid({
     super.key,
     required this.files,
+    this.library,
+    this.grouped = false,
     required this.gridView,
     required this.selectionMode,
     required this.selectedPaths,
@@ -95,6 +100,17 @@ class _PhotoGridState extends State<PhotoGrid> {
     return 3;
   }
 
+  String _badges(CameraFile file) {
+    final library = widget.library;
+    return [
+      if (file.isProtected) '🔒',
+      if (library?.starred(file) == true) '★',
+      if (library?.shared.contains(file.fullPath) == true) '↗',
+      if (widget.grouped && library?.pairs.containsKey(file.fullPath) == true)
+        '+RAW',
+    ].join(' ');
+  }
+
   Widget _buildGrid() {
     return GridView.builder(
       padding: const EdgeInsets.all(12),
@@ -107,6 +123,7 @@ class _PhotoGridState extends State<PhotoGrid> {
       itemCount: widget.files.length,
       itemBuilder: (ctx, i) => _GridItem(
         file: widget.files[i],
+        badges: _badges(widget.files[i]),
         index: i,
         selected: widget.selectedPaths.contains(widget.files[i].fullPath),
         downloaded: widget.downloadedKeys.contains(
@@ -128,6 +145,7 @@ class _PhotoGridState extends State<PhotoGrid> {
       itemCount: widget.files.length,
       itemBuilder: (ctx, i) => _ListItem(
         file: widget.files[i],
+        badges: _badges(widget.files[i]),
         index: i,
         selected: widget.selectedPaths.contains(widget.files[i].fullPath),
         downloaded: widget.downloadedKeys.contains(
@@ -146,6 +164,7 @@ class _PhotoGridState extends State<PhotoGrid> {
 
 class _GridItem extends StatelessWidget {
   final CameraFile file;
+  final String badges;
   final int index;
   final bool selected;
   final bool downloaded;
@@ -156,6 +175,7 @@ class _GridItem extends StatelessWidget {
 
   const _GridItem({
     required this.file,
+    required this.badges,
     required this.index,
     required this.selected,
     required this.downloaded,
@@ -196,6 +216,31 @@ class _GridItem extends StatelessWidget {
                     // invalid 480-preview entries are never reused.
                     imagePath: '${file.downloadHistoryKey}|grid1024',
                   ),
+                  if (badges.isNotEmpty)
+                    Positioned(
+                      top: 4,
+                      left: 4,
+                      right: 30,
+                      child: Align(
+                        alignment: Alignment.topLeft,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: OlympusPalette.photoBackground,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(3),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(badges, style: const TextStyle(
+                                fontSize: 11,
+                                color: OlympusPalette.text,
+                              )),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   if (selected)
                     Positioned(
                       top: 4,
@@ -261,6 +306,7 @@ class _GridItem extends StatelessWidget {
 
 class _ListItem extends StatelessWidget {
   final CameraFile file;
+  final String badges;
   final int index;
   final bool selected;
   final bool downloaded;
@@ -271,6 +317,7 @@ class _ListItem extends StatelessWidget {
 
   const _ListItem({
     required this.file,
+    required this.badges,
     required this.index,
     required this.selected,
     required this.downloaded,
@@ -324,7 +371,9 @@ class _ListItem extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      file.directory,
+                      '$badges ${file.directory}'.trim(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontSize: 11, color: OlympusPalette.mutedText),
                     ),

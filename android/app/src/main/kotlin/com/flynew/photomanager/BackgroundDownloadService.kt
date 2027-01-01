@@ -86,10 +86,10 @@ class BackgroundDownloadService : Service() {
                 var ok = false
                 var published = false
                 var interrupted = false
+                var sourceChanged = false
                 try {
                     check(!cancelActive)
-                    downloadAndSave(item.getString("url"), filename, item.optLong("size", 0),
-                        requireNotNull(identity))
+                    downloadAndSave(item, requireNotNull(identity))
                     published = true
                     history.mark(key, "${item.getString("cameraIdentity")}|${item.optString("requestId")}")
                     ok = true
@@ -99,22 +99,28 @@ class BackgroundDownloadService : Service() {
                     val current = try {
                         CameraDownloadIdentity.capture(this)
                     } catch (_: Exception) { null }
-                    interrupted = !published && (error is CameraTransferInterrupted ||
+                    sourceChanged = error is SourceChanged
+                    interrupted = !published && (sourceChanged || error is CameraTransferInterrupted ||
                         current == null || current != identity)
                 } finally {
                     synchronized(lock) {
+                        activeConnection = null
+                        activeInput = null
                         if (interrupted && !cancelActive) {
                             // Persist the original request ID and dedup key, at the
                             // front of the queue, before reporting it recoverable.
+                            if (item.has("dateRaw")) item.put("recheck", true)
                             pending.addFirst(item)
                             activeItem = null
                             activeFilename = null
-                            queueError = "network_interrupted"
+                            queueError = if (sourceChanged) "camera_mismatch" else "network_interrupted"
                             persist(this)
                             stopForegroundCompat()
                             stopSelf(startId)
                             isRunning = false
                         } else {
+                            partial(this, item)?.delete()
+                            activeBytes = 0
                             if (ok) historyRevision++
                             if (!ok) failed++
                             done++
@@ -135,43 +141,109 @@ class BackgroundDownloadService : Service() {
 
     private class CameraTransferInterrupted(cause: Throwable? = null) : IOException(cause)
 
-    private fun downloadAndSave(url: String, filename: String, expected: Long,
-        identity: CameraDownloadIdentity) {
-        val connection = try {
-            identity.network.openConnection(URL(url)) as HttpURLConnection
-        } catch (error: IOException) {
-            throw CameraTransferInterrupted(error)
-        }
+    private class SourceChanged : IOException()
+
+    private fun open(identity: CameraDownloadIdentity, url: String): HttpURLConnection {
+        val camera = URL(url)
+        require(camera.protocol == "http" && camera.host == "192.168.0.10")
+        val connection = identity.network.openConnection(camera) as HttpURLConnection
         synchronized(lock) {
             check(!cancelActive)
             activeConnection = connection
         }
-        try {
-            connection.connectTimeout = 15_000
-            connection.readTimeout = 120_000
-            connection.requestMethod = "GET"
-            connection.setRequestProperty("User-Agent", "OI.Share v2")
-            connection.setRequestProperty("Host", "192.168.0.10")
-            connection.setRequestProperty("Connection", "Keep-Alive")
-            val responseCode = try {
-                connection.connect()
-                connection.responseCode
-            } catch (error: IOException) {
-                throw CameraTransferInterrupted(error)
-            }
-            if (responseCode !in 200..299) {
-                error("Camera returned HTTP $responseCode")
-            }
+        connection.instanceFollowRedirects = false
+        connection.useCaches = false
+        connection.connectTimeout = 15_000
+        connection.readTimeout = 120_000
+        connection.setRequestProperty("User-Agent", "OI.Share v2")
+        connection.setRequestProperty("Accept-Encoding", "identity")
+        return connection
+    }
 
+    private fun verifySource(item: JSONObject, identity: CameraDownloadIdentity, resumed: Boolean) {
+        val slot = item.optInt("slot")
+        if (slot != 0) {
+            val probe = open(identity, "http://192.168.0.10/get_playtargetslot.cgi")
+            try {
+                if (probe.responseCode != 200) throw SourceChanged()
+                val xml = probe.inputStream.bufferedReader().use { it.readText() }
+                val match = Regex("<targetslot>\\s*([12])\\s*</targetslot>", RegexOption.IGNORE_CASE)
+                if (match.find(xml)?.groupValues?.get(1)?.toInt() != slot) throw SourceChanged()
+            } finally {
+                probe.disconnect()
+            }
+        }
+        if (!resumed) return
+        val path = URL(item.getString("url")).path
+        val dir = path.substringBeforeLast('/')
+        val listing = open(identity, "http://192.168.0.10/get_imglist.cgi?DIR=$dir")
+        try {
+            if (listing.responseCode != 200) throw SourceChanged()
+            val found = listing.inputStream.bufferedReader().useLines { rows ->
+                rows.any { row ->
+                    CameraRange.matches(row, path, item.getLong("size"),
+                        item.getInt("dateRaw"), item.getInt("timeRaw"))
+                }
+            }
+            if (!found) throw SourceChanged()
+        } finally {
+            listing.disconnect()
+        }
+    }
+
+    private fun downloadAndSave(item: JSONObject, identity: CameraDownloadIdentity) {
+        val filename = item.getString("filename")
+        val expected = item.optLong("size")
+        val part = partial(this, item)
+        val stage = part != null && isGalleryVideo(filename) && expected >= 16L * 1024 * 1024 &&
+            item.has("dateRaw") && item.has("timeRaw") &&
+            (part.exists() || cacheDir.usableSpace / 2 > expected)
+        val file = if (stage) part else null
+        val from = file?.length() ?: 0L
+        activeBytes = from
+        try {
+            verifySource(item, identity, from > 0 || item.optBoolean("recheck"))
+        } catch (e: SourceChanged) {
+            throw e
+        } catch (e: IOException) {
+            throw CameraTransferInterrupted(e)
+        }
+        if (file != null && from == expected) {
+            file.inputStream().buffered().use { saveStream(filename, it, expected) }
+            return
+        }
+        val connection = try {
+            open(identity, item.getString("url"))
+        } catch (e: IOException) {
+            throw CameraTransferInterrupted(e)
+        }
+        try {
+            if (from in 1L until expected) connection.setRequestProperty("Range", "bytes=$from-")
+            val status = try {
+                connection.responseCode
+            } catch (e: IOException) {
+                throw CameraTransferInterrupted(e)
+            }
+            val offset = CameraRange.offset(status, connection.getHeaderField("Content-Range"),
+                connection.contentLengthLong, from, expected)
+            activeBytes = offset
             val stream = try {
                 connection.inputStream.buffered()
-            } catch (error: IOException) {
-                throw CameraTransferInterrupted(error)
+            } catch (e: IOException) {
+                throw CameraTransferInterrupted(e)
             }
             stream.use { input ->
                 synchronized(lock) { activeInput = input }
-                saveStream(filename, input, expected)
+                if (file == null) {
+                    saveStream(filename, input, expected)
+                    return
+                }
+                FileOutputStream(file, offset > 0).use { output ->
+                    copyChecked(input, output, offset, expected)
+                }
+                if (file.length() != expected) throw CameraTransferInterrupted()
             }
+            requireNotNull(file).inputStream().buffered().use { saveStream(filename, it, expected) }
         } finally {
             connection.disconnect()
             synchronized(lock) { activeConnection = null; activeInput = null }
@@ -265,7 +337,8 @@ class BackgroundDownloadService : Service() {
         )
     }
 
-    private fun copyChecked(input: InputStream, output: java.io.OutputStream): Long {
+    private fun copyChecked(input: InputStream, output: java.io.OutputStream,
+        start: Long = 0, expected: Long = 0): Long {
         val buffer = ByteArray(64 * 1024)
         var count = 0L
         while (true) {
@@ -276,8 +349,10 @@ class BackgroundDownloadService : Service() {
                 throw CameraTransferInterrupted(error)
             }
             if (read < 0) break
+            if (expected > 0) check(start + count + read <= expected)
             output.write(buffer, 0, read)
             count += read
+            if (expected > 0) activeBytes = start + count
         }
         check(!cancelActive) { "Cancelled" }
         return count
@@ -440,6 +515,14 @@ class BackgroundDownloadService : Service() {
         @Volatile private var failed = 0
         @Volatile private var activeFilename: String? = null
 
+        @Volatile private var activeBytes = 0L
+
+        private fun partial(context: Context, item: JSONObject): File? {
+            val id = item.optString("requestId")
+            if (!id.matches(Regex("[0-9a-f-]{36}"))) return null
+            return File(context.cacheDir, "camera-$id.part")
+        }
+
         private var activeItem: JSONObject? = null
         @Volatile private var cancelActive = false
         @Volatile private var queueToken = ""
@@ -468,7 +551,12 @@ class BackgroundDownloadService : Service() {
                     val item = items.getJSONObject(i)
                     val key = item.getString("historyKey")
                     val cameraKey = "${item.optString("cameraIdentity")}|${item.optString("requestId")}|$key"
-                    if (!completed.contains(cameraKey) && keys.add(key)) pending.addLast(item)
+                    if (!completed.contains(cameraKey) && keys.add(key)) {
+                        if (item.has("dateRaw")) item.put("recheck", true)
+                        pending.addLast(item)
+                    } else {
+                        partial(context, item)?.delete()
+                    }
                 }
                 total = pending.size
                 restored = true
@@ -479,9 +567,13 @@ class BackgroundDownloadService : Service() {
             val resources = synchronized(lock) {
                 if (expectedToken != null &&
                     (!isRunning || queueToken != expectedToken)) return
-                pending.forEach { keys.remove(it.getString("historyKey")) }
+                pending.forEach {
+                    keys.remove(it.getString("historyKey"))
+                    partial(context, it)?.delete()
+                }
                 total -= pending.size
                 pending.clear()
+                activeBytes = 0
                 cancelActive = activeItem != null
                 activeItem?.let { keys.remove(it.getString("historyKey")) }
                 queueError = null
@@ -498,6 +590,9 @@ class BackgroundDownloadService : Service() {
             launch: () -> Unit) = synchronized(lock) {
             restore(context)
             val incoming = (0 until items.length()).map { items.getJSONObject(it) }
+            check(incoming.all {
+                !it.has("expectedNetwork") || it.optString("expectedNetwork") == identity.fingerprint
+            }) { "camera_mismatch" }
             check(pending.all { it.optString("cameraIdentity") == identity.fingerprint } &&
                 (activeItem == null || cancelActive ||
                     activeItem?.optString("cameraIdentity") == identity.fingerprint)) {
@@ -533,6 +628,9 @@ class BackgroundDownloadService : Service() {
         fun status(): Map<String, Any?> = synchronized(lock) {
             mapOf("running" to isRunning, "recoverable" to (!isRunning && pending.isNotEmpty()), "total" to total, "done" to done,
                 "failed" to failed, "filename" to activeFilename, "error" to queueError,
+                "bytes" to activeBytes,
+                "size" to (activeItem ?: pending.peekFirst())?.optLong("size"),
+                "slot" to (activeItem ?: pending.peekFirst())?.optInt("slot"),
                 "historyRevision" to historyRevision)
         }
 

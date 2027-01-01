@@ -734,4 +734,40 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get helpOnlinePolicy => '打开在线隐私政策';
+
+  @override
+  String get cameraTools => '相机功能';
+
+  @override
+  String get favoriteShots => '收藏';
+
+  @override
+  String get pairedShots => '合并 RAW + JPEG';
+
+  @override
+  String get fileDetails => '文件详情';
+
+  @override
+  String get lockedShots => '已保护';
+
+  @override
+  String get missingCopy => '无下载记录';
+
+  @override
+  String get resultUnknown => '未确认';
+
+  @override
+  String get cardChanged => '请检查相机和 SD 卡并刷新';
+
+  @override
+  String get queueBusy => '请先完成或取消传输';
+
+  @override
+  String get rawFavorites => '下载收藏的 RAW';
+
+  @override
+  String get selectedOnly => '仅删除显示的文件。';
+
+  @override
+  String get shareMarked => '相机已标记';
 }

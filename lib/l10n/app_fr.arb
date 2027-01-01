@@ -227,5 +227,17 @@
   "helpTroubleshootBody": "Gardez l’appareil photo actif et le Wi-Fi activé. Vérifiez la connexion à son réseau même sans Internet, les autorisations Wi-Fi, puis réessayez. Vérifiez la carte mémoire si la liste des fichiers est illisible.",
   "helpLinkFailed": "Impossible d’ouvrir le contenu.",
   "helpPolicyEnglish": "La politique de confidentialité intégrée complète est en anglais.",
-  "helpOnlinePolicy": "Ouvrir la politique en ligne"
+  "helpOnlinePolicy": "Ouvrir la politique en ligne",
+  "cameraTools": "Fonctions de la caméra",
+  "favoriteShots": "Favoris",
+  "pairedShots": "Grouper RAW + JPEG",
+  "fileDetails": "Détails du fichier",
+  "lockedShots": "Protégés",
+  "missingCopy": "Aucun téléchargement enregistré",
+  "resultUnknown": "Non confirmé",
+  "cardChanged": "Vérifiez la caméra et la carte SD puis actualisez",
+  "queueBusy": "Terminez ou annulez les transferts",
+  "rawFavorites": "Télécharger les RAW favoris",
+  "selectedOnly": "Seuls les fichiers affichés seront supprimés.",
+  "shareMarked": "Marqués sur la caméra"
 }

@@ -763,4 +763,40 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get helpOnlinePolicy => 'Online-Datenschutzerklärung öffnen';
+
+  @override
+  String get cameraTools => 'Kamerafunktionen';
+
+  @override
+  String get favoriteShots => 'Favoriten';
+
+  @override
+  String get pairedShots => 'RAW + JPEG gruppieren';
+
+  @override
+  String get fileDetails => 'Dateidetails';
+
+  @override
+  String get lockedShots => 'Geschützt';
+
+  @override
+  String get missingCopy => 'Kein Download vermerkt';
+
+  @override
+  String get resultUnknown => 'Unbestätigt';
+
+  @override
+  String get cardChanged => 'Kamera und SD-Karte prüfen und Liste aktualisieren';
+
+  @override
+  String get queueBusy => 'Zuerst Übertragung beenden oder abbrechen';
+
+  @override
+  String get rawFavorites => 'RAW-Favoriten laden';
+
+  @override
+  String get selectedOnly => 'Nur die angezeigten Dateien werden gelöscht.';
+
+  @override
+  String get shareMarked => 'Auf der Kamera markiert';
 }

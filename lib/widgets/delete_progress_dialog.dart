@@ -4,6 +4,7 @@ import '../constants.dart';
 import '../l10n/l10n.dart';
 import '../services/app_logger.dart';
 import '../services/camera_api.dart';
+import '../services/thumbnail_manager.dart';
 import '../theme/olympus_theme.dart';
 
 class DeleteProgressDialog extends StatefulWidget {
@@ -29,6 +30,7 @@ class _DeleteProgressDialogState extends State<DeleteProgressDialog> {
   void initState() {
     super.initState();
     _total = widget.files.length;
+    ThumbnailManager.instance.pauseNetwork(reason: 'erase');
     _startDelete();
   }
 
@@ -56,6 +58,7 @@ class _DeleteProgressDialogState extends State<DeleteProgressDialog> {
       );
       // result stays null, dialog pops in finally.
     } finally {
+      ThumbnailManager.instance.resumeNetwork(reason: 'erase');
       if (mounted) {
         Navigator.of(context).pop(result);
       }
@@ -66,7 +69,9 @@ class _DeleteProgressDialogState extends State<DeleteProgressDialog> {
   Widget build(BuildContext context) {
     final progress = _total > 0 ? _done / _total : 0.0;
 
-    return AlertDialog(
+    return PopScope(
+      canPop: false,
+      child: AlertDialog(
       backgroundColor: kBackgroundColor,
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -104,6 +109,7 @@ class _DeleteProgressDialogState extends State<DeleteProgressDialog> {
             overflow: TextOverflow.ellipsis,
           ),
         ],
+      ),
       ),
     );
   }

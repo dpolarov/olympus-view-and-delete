@@ -227,5 +227,17 @@
   "helpTroubleshootBody": "保持相机唤醒并开启 Wi-Fi。即使没有互联网，也应确认设备已连接相机网络，检查 Wi-Fi 权限并重试。如果无法读取文件列表，请检查存储卡。",
   "helpLinkFailed": "无法打开内容。",
   "helpPolicyEnglish": "内置的完整隐私政策以英文提供。",
-  "helpOnlinePolicy": "打开在线隐私政策"
+  "helpOnlinePolicy": "打开在线隐私政策",
+  "cameraTools": "相机功能",
+  "favoriteShots": "收藏",
+  "pairedShots": "合并 RAW + JPEG",
+  "fileDetails": "文件详情",
+  "lockedShots": "已保护",
+  "missingCopy": "无下载记录",
+  "resultUnknown": "未确认",
+  "cardChanged": "请检查相机和 SD 卡并刷新",
+  "queueBusy": "请先完成或取消传输",
+  "rawFavorites": "下载收藏的 RAW",
+  "selectedOnly": "仅删除显示的文件。",
+  "shareMarked": "相机已标记"
 }

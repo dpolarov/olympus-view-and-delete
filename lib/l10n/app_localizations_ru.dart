@@ -757,4 +757,40 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get helpOnlinePolicy => 'Открыть политику на сайте';
+
+  @override
+  String get cameraTools => 'Возможности камеры';
+
+  @override
+  String get favoriteShots => 'Избранное';
+
+  @override
+  String get pairedShots => 'Объединять RAW + JPEG';
+
+  @override
+  String get fileDetails => 'Сведения о файле';
+
+  @override
+  String get lockedShots => 'Защищено';
+
+  @override
+  String get missingCopy => 'Нет отметки о скачивании';
+
+  @override
+  String get resultUnknown => 'Не подтверждено';
+
+  @override
+  String get cardChanged => 'Проверьте камеру и карту SD, затем обновите список';
+
+  @override
+  String get queueBusy => 'Сначала завершите или отмените загрузки';
+
+  @override
+  String get rawFavorites => 'Скачать RAW из избранного';
+
+  @override
+  String get selectedOnly => 'Удалятся только показанные файлы.';
+
+  @override
+  String get shareMarked => 'Отмечено на камере';
 }

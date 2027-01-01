@@ -63,6 +63,9 @@ class BackgroundDownloadService {
       throw UnsupportedError('Background downloads are Android-only');
     }
 
+    if (files.any((file) => file.source?.safe == false)) {
+      throw PlatformException(code: 'camera_mismatch');
+    }
     final items = files
         .map(
           (file) => <String, Object>{
@@ -70,6 +73,10 @@ class BackgroundDownloadService {
             'filename': file.filename,
             'historyKey': file.downloadHistoryKey,
             'size': file.size,
+            'dateRaw': file.dateRaw,
+            'timeRaw': file.timeRaw,
+            if (file.source?.slot case final int slot) 'slot': slot,
+            if (file.source?.network case final String id) 'expectedNetwork': id,
           },
         )
         .toList(growable: false);

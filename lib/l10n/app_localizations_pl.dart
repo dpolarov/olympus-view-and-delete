@@ -471,7 +471,7 @@ class AppLocalizationsPl extends AppLocalizations {
       'Powiadomienia o zakończeniu pobierania z aparatu';
 
   @override
-  String get aboutChangelog => '• Dodano pomoc i FAQ offline, instrukcję połączenia aparatu i wbudowaną politykę prywatności.';
+  String get aboutChangelog => '• Camera WiFi Manager jest już w Google Play. Na stronie i w README znajdziesz link do pobrania i kod QR.';
 
   @override
   String get debugInformation => 'Diagnostyka';

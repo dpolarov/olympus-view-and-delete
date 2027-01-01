@@ -456,7 +456,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nativeCompleteDescription => '相机下载完成时提醒';
 
   @override
-  String get aboutChangelog => '• 新增离线帮助与常见问题、相机连接指南及应用内隐私政策。';
+  String get aboutChangelog => '• Camera WiFi Manager 现已在 Google Play 上架。网站和 README 新增了下载链接和二维码。';
 
   @override
   String get debugInformation => '诊断信息';

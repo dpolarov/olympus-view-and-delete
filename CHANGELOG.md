@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.4.7] - 2027-01-01
+
+### Changed
+- Camera WiFi Manager is now on [Google Play](https://play.google.com/store/apps/details?id=com.flynew.photomanager). The website and README include a download link and QR code.
+- Version **1.4.7+31**. Camera operations and permissions are unchanged.
+
 ## [1.4.6] - 2026-12-17
 
 ### Added

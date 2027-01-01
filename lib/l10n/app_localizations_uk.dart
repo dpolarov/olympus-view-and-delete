@@ -472,7 +472,7 @@ class AppLocalizationsUk extends AppLocalizations {
       'Сповіщення про завершення завантажень з камери';
 
   @override
-  String get aboutChangelog => '• Додано офлайн-довідку та FAQ, інструкцію підключення камери й вбудовану політику конфіденційності.';
+  String get aboutChangelog => '• Camera WiFi Manager тепер у Google Play. На сайті та в README є посилання й QR-код для завантаження.';
 
   @override
   String get debugInformation => 'Діагностика';

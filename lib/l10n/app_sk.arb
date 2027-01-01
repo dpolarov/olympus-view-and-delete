@@ -135,7 +135,7 @@
   "nativeProgressDescription": "Priebeh sťahovania fotografií a videí",
   "nativeCompleteChannel": "Sťahovanie dokončené",
   "nativeCompleteDescription": "Oznámenia po dokončení sťahovania z fotoaparátu",
-  "aboutChangelog": "• Pridaná offline pomoc a FAQ, návod na pripojenie fotoaparátu a integrované zásady ochrany súkromia.",
+  "aboutChangelog": "• Camera WiFi Manager je teraz na Google Play. Na webe a v README nájdete odkaz na stiahnutie a QR kód.",
   "debugInformation": "Diagnostika",
   "refresh": "Obnoviť",
   "debugCopied": "Diagnostická správa skopírovaná do schránky.",

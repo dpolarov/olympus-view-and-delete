@@ -135,7 +135,7 @@
   "nativeProgressDescription": "Postęp pobierania zdjęć i filmów",
   "nativeCompleteChannel": "Pobieranie zakończone",
   "nativeCompleteDescription": "Powiadomienia o zakończeniu pobierania z aparatu",
-  "aboutChangelog": "• Dodano pomoc i FAQ offline, instrukcję połączenia aparatu i wbudowaną politykę prywatności.",
+  "aboutChangelog": "• Camera WiFi Manager jest już w Google Play. Na stronie i w README znajdziesz link do pobrania i kod QR.",
   "debugInformation": "Diagnostyka",
   "refresh": "Odśwież",
   "debugCopied": "Raport diagnostyczny skopiowano do schowka.",

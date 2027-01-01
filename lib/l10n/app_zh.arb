@@ -135,7 +135,7 @@
   "nativeProgressDescription": "照片和视频的下载进度",
   "nativeCompleteChannel": "下载完成",
   "nativeCompleteDescription": "相机下载完成时提醒",
-  "aboutChangelog": "• 新增离线帮助与常见问题、相机连接指南及应用内隐私政策。",
+  "aboutChangelog": "• Camera WiFi Manager 现已在 Google Play 上架。网站和 README 新增了下载链接和二维码。",
   "debugInformation": "诊断信息",
   "refresh": "刷新",
   "debugCopied": "诊断报告已复制到剪贴板。",

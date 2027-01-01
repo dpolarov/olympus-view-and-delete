@@ -470,7 +470,7 @@ class AppLocalizationsCs extends AppLocalizations {
       'Oznámení po dokončení stahování z fotoaparátu';
 
   @override
-  String get aboutChangelog => '• Přidána offline nápověda a FAQ, návod k připojení fotoaparátu a integrované zásady ochrany soukromí.';
+  String get aboutChangelog => '• Camera WiFi Manager je nyní na Google Play. Na webu a v README najdete odkaz ke stažení a QR kód.';
 
   @override
   String get debugInformation => 'Diagnostika';

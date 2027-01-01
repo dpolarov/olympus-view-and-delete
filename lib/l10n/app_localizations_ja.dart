@@ -458,7 +458,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get nativeCompleteDescription => 'カメラからのダウンロード完了時の通知';
 
   @override
-  String get aboutChangelog => '• オフラインヘルプと FAQ、カメラ接続ガイド、アプリ内プライバシーポリシーを追加しました。';
+  String get aboutChangelog => '• Google Play で Camera WiFi Manager を公開しました。ウェブサイトと README にダウンロードリンクと QR コードを追加しました。';
 
   @override
   String get debugInformation => '診断情報';

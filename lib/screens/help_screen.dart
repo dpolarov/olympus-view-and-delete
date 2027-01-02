@@ -96,10 +96,11 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
           if (snapshot.hasError) {
             return Center(child: Text(l10n.helpLinkFailed));
           }
-          if (!snapshot.hasData) {
+          final policy = snapshot.data;
+          if (policy == null) {
             return const Center(child: CircularProgressIndicator());
           }
-          final paragraphs = snapshot.data!.trim().split(RegExp(r'\n\s*\n'));
+          final paragraphs = policy.trim().split(RegExp(r'\r?\n\s*\r?\n'));
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [

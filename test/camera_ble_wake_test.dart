@@ -112,7 +112,7 @@ void main() {
       };
       expect(await runWake(), 'accepted');
       // Flutter announces scan before permissions, then Android starts scanning.
-      expect(stages, anyOf(path, ['scan', ...path]));
+      expect(stages, anyOf(equals(path), equals(['scan', ...path])));
       expect(calls.where((call) => call.method == 'wake'), hasLength(1));
       expect(CameraBleWake.lastAttempt, [...path, 'accepted'].join(' → '));
       expect(wake.active, isFalse);

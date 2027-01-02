@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:http/http.dart' as http;
 
 import 'app_logger.dart';
+import 'camera_exif.dart';
 import 'file_saver.dart' as file_saver;
 import 'service_config.dart';
 

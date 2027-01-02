@@ -86,13 +86,23 @@ String? _serial(Map<String, String> info) {
 enum _EraseReply { ok, refused, unknown }
 
 extension CameraOperations on CameraApi {
-  Future<String?> _read(String path) async {
+  Future<String?> _read(String path) async => _body(await _response(path));
+
+  String? _body(http.Response? response) {
+    try {
+      return response?.body;
+    } on FormatException {
+      return null;
+    }
+  }
+
+  Future<http.Response?> _response(String path) async {
     try {
       final r = await _client.get(
         Uri.parse('$_cameraBase/$path'),
         headers: _headers,
       ).timeout(timeout);
-      return r.statusCode == 200 ? r.body : null;
+      return r.statusCode == 200 ? r : null;
     } catch (_) {
       return null;
     }
@@ -203,18 +213,33 @@ extension CameraOperations on CameraApi {
     final options = video ? ['get_movfileinfo'] : ['get_exif', 'get_imageinfo'];
     for (final name in options) {
       if (commands?.contains(name) != true) continue;
-      final xml = await _read('$name.cgi?DIR=${file.fullPath}');
-      if (xml == null || _refused(xml)) continue;
-      final values = <String, String>{};
-      for (final entry in _mediaTags.entries) {
-        final value = _tag(xml, entry.key);
-        if (value != null && value.length <= 96) {
-          values.putIfAbsent(entry.value, () => value);
+      final response = await _response('$name.cgi?DIR=${file.fullPath}');
+      if (response == null) continue;
+      if (name == 'get_exif') {
+        final values = readCameraExif(response.bodyBytes);
+        if (values.isNotEmpty) return values;
+        if (response.headers['content-type'] == 'application/octet-stream') {
+          continue;
         }
       }
+      final xml = _body(response);
+      if (xml == null) continue;
+      final values = _xmlMediaInfo(xml);
       if (values.isNotEmpty) return values;
     }
     return {};
+  }
+
+  Map<String, String> _xmlMediaInfo(String xml) {
+    if (_refused(xml)) return {};
+    final values = <String, String>{};
+    for (final entry in _mediaTags.entries) {
+      final value = _tag(xml, entry.key);
+      if (value != null && value.length <= 96) {
+        values.putIfAbsent(entry.value, () => value);
+      }
+    }
+    return values;
   }
 
   static const _mediaTags = {

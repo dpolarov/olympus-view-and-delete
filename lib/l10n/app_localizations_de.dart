@@ -763,4 +763,61 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get helpOnlinePolicy => 'Online-Datenschutzerklärung öffnen';
+
+  @override
+  String get cameraTools => 'Kamerafunktionen';
+
+  @override
+  String get favoriteShots => 'Favoriten';
+
+  @override
+  String get pairedShots => 'RAW + JPEG gruppieren';
+
+  @override
+  String get fileDetails => 'Dateidetails';
+
+  @override
+  String get lockedShots => 'Geschützt';
+
+  @override
+  String get missingCopy => 'Kein Download vermerkt';
+
+  @override
+  String get resultUnknown => 'Unbestätigt';
+
+  @override
+  String get cardChanged => 'Kamera und SD-Karte prüfen und Liste aktualisieren';
+
+  @override
+  String get queueBusy => 'Zuerst Übertragung beenden oder abbrechen';
+
+  @override
+  String get rawFavorites => 'RAW-Favoriten laden';
+
+  @override
+  String get selectedOnly => 'Nur die angezeigten Dateien werden gelöscht.';
+
+  @override
+  String get shareMarked => 'Auf der Kamera markiert';
+
+  @override
+  String get bleSearch => 'Kamera per Bluetooth suchen…';
+
+  @override
+  String get bleWake => 'Kamera aufwecken…';
+
+  @override
+  String get bleConnect => 'Bluetooth-Verbindung herstellen…';
+
+  @override
+  String get bleStartWifi => 'Kamera-WLAN starten…';
+
+  @override
+  String get bleFallback => 'Bluetooth nicht verfügbar. WLAN wird versucht…';
+
+  @override
+  String get bleDenied => 'Bluetooth-Code abgelehnt. QR-Code der Kamera erneut scannen.';
+
+  @override
+  String get bleStandby => 'Bluetooth und Ausschalt-Standby prüfen oder Kamera-WLAN manuell starten.';
 }

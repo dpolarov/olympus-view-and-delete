@@ -108,6 +108,51 @@ class MainActivity : FlutterActivity() {
         registerUpdateChannel(flutterEngine)
         registerDebugInfoChannel(flutterEngine)
         registerQrChannel(flutterEngine)
+        registerWakeChannel(flutterEngine)
+    }
+
+    private var wake: OmCameraWake? = null
+
+    override fun onStop() {
+        wake?.cancel()
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        wake?.cancel()
+        super.onDestroy()
+    }
+
+    private fun registerWakeChannel(engine: FlutterEngine) {
+        val channel = MethodChannel(engine.dartExecutor.binaryMessenger, "com.flynew.photomanager/ble")
+        channel.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "sdk" -> result.success(Build.VERSION.SDK_INT)
+                "connected" -> result.success(CameraDownloadIdentity.isCurrentSsid(
+                    applicationContext, call.arguments as? String ?: ""
+                ))
+                "cancel" -> {
+                    wake?.cancel()
+                    result.success(null)
+                }
+                "wake" -> {
+                    if (wake != null) {
+                        result.success("busy")
+                        return@setMethodCallHandler
+                    }
+                    val name = call.argument<String>("name").orEmpty()
+                    val code = call.argument<String>("passcode").orEmpty().toByteArray(Charsets.UTF_8)
+                    wake = OmCameraWake(applicationContext, name, code,
+                        { stage -> channel.invokeMethod("stage", stage) },
+                        { outcome ->
+                            wake = null
+                            result.success(outcome)
+                        })
+                    wake?.start()
+                }
+                else -> result.notImplemented()
+            }
+        }
     }
 
     private fun registerQrChannel(flutterEngine: FlutterEngine) {
@@ -260,6 +305,11 @@ class MainActivity : FlutterActivity() {
                                 null,
                             )
                         }
+                    }
+                    "hasPendingDownloads" -> {
+                        BackgroundDownloadService.restore(this)
+                        result.success(BackgroundDownloadService.status()["recoverable"] == true ||
+                            BackgroundDownloadService.isRunning)
                     }
                     "start" -> {
                         if (

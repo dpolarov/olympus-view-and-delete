@@ -9,7 +9,43 @@ CameraApi _apiReturning(
   FutureOr<http.Response> Function(http.Request request) handler,
 ) => CameraApi(client: MockClient((req) async => handler(req)));
 
+final _source = CameraSource(serial: 'TEST', commands: {'exec_erase'});
+
+CameraApi _camera(
+  http.Response Function(http.Request) erase, {
+  bool keep = false,
+  int attributes = 0,
+  bool truncated = false,
+}) {
+  final names = {'P1.JPG', 'P2.JPG', 'P3.JPG'};
+  var sent = false;
+  return _apiReturning((request) {
+    switch (request.url.path) {
+      case '/get_caminfo.cgi':
+        return http.Response('<Serial1>TEST</Serial1>', 200);
+      case '/switch_cammode.cgi':
+        return http.Response('OK', 200);
+      case '/get_imglist.cgi':
+        if (truncated && sent) return http.Response('VER100\nbroken', 200);
+        return http.Response([
+          'VER100',
+          for (final name in names) '/DCIM/100OLYMP,$name,100,$attributes,0,0',
+        ].join('\n'), 200);
+      case '/exec_erase.cgi':
+        sent = true;
+        final reply = erase(request);
+        if (!keep && reply.body == 'OK' && reply.statusCode == 200) {
+          names.remove(request.url.queryParameters['DIR']?.split('/').last);
+        }
+        return reply;
+      default:
+        return http.Response('', 404);
+    }
+  })..source = _source;
+}
+
 CameraFile _file(String name) => CameraFile(
+  source: _source,
   directory: '/DCIM/100OLYMP',
   filename: name,
   size: 100,
@@ -113,31 +149,57 @@ void main() {
 
   group('CameraApi.deleteFile', () {
     test('returns true on HTTP 200 with clean body', () async {
-      final api = _apiReturning((_) => http.Response('OK', 200));
+      final api = _camera((_) => http.Response('OK', 200));
       expect(await api.deleteFile(_file('P1.JPG')), isTrue);
     });
 
+    test('rejects NG, stale listings and changed protection', () async {
+      final refusal = _camera((_) => http.Response('<result>NG</result>', 200));
+      expect(await refusal.deleteFile(_file('P1.JPG')), isFalse);
+      expect(refusal.lastOperation, contains('NG'));
+      final stale = _camera((_) => http.Response('OK', 200), keep: true);
+      expect(await stale.deleteFile(_file('P1.JPG')), isFalse);
+      var calls = 0;
+      final locked = _camera((_) {
+        calls++;
+        return http.Response('OK', 200);
+      }, attributes: 1);
+      expect(await locked.deleteFile(_file('P1.JPG')), isFalse);
+      expect(calls, 0);
+    });
+
+    test('incomplete readback leaves the result unknown without retrying', () async {
+      var calls = 0;
+      final api = _camera((_) {
+        calls++;
+        return http.Response('OK', 200);
+      }, truncated: true);
+      expect(await api.deleteFile(_file('P1.JPG')), isFalse);
+      expect(api.unverified, 1);
+      expect(calls, 1);
+    });
+
     test('returns false on non-200 status', () async {
-      final api = _apiReturning((_) => http.Response('', 403));
+      final api = _camera((_) => http.Response('', 403));
       expect(await api.deleteFile(_file('P1.JPG')), isFalse);
     });
 
     test('returns false when 200 body contains error text', () async {
-      final api = _apiReturning((_) => http.Response('ERROR: locked', 200));
+      final api = _camera((_) => http.Response('ERROR: locked', 200));
       expect(await api.deleteFile(_file('P1.JPG')), isFalse);
     });
 
     test('returns false when the request throws', () async {
-      final api = _apiReturning((_) => throw const SocketExceptionLike());
+      final api = _camera((_) => throw const SocketExceptionLike());
       expect(await api.deleteFile(_file('P1.JPG')), isFalse);
     });
   });
 
   group('CameraApi.deleteFiles', () {
     test('aggregates success and failure counts', () async {
-      final api = _apiReturning((req) {
+      final api = _camera((req) {
         if (req.url.toString().contains('P2.JPG')) {
-          return http.Response('', 500);
+          return http.Response('', 403);
         }
         return http.Response('OK', 200);
       });

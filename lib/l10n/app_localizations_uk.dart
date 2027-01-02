@@ -760,4 +760,61 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get helpOnlinePolicy => 'Відкрити політику на сайті';
+
+  @override
+  String get cameraTools => 'Можливості камери';
+
+  @override
+  String get favoriteShots => 'Вибране';
+
+  @override
+  String get pairedShots => 'Об’єднувати RAW + JPEG';
+
+  @override
+  String get fileDetails => 'Відомості про файл';
+
+  @override
+  String get lockedShots => 'Захищено';
+
+  @override
+  String get missingCopy => 'Немає запису про завантаження';
+
+  @override
+  String get resultUnknown => 'Не підтверджено';
+
+  @override
+  String get cardChanged => 'Перевірте камеру й SD-карту та оновіть список';
+
+  @override
+  String get queueBusy => 'Спершу завершіть або скасуйте завантаження';
+
+  @override
+  String get rawFavorites => 'Завантажити вибрані RAW';
+
+  @override
+  String get selectedOnly => 'Буде видалено лише показані файли.';
+
+  @override
+  String get shareMarked => 'Позначено на камері';
+
+  @override
+  String get bleSearch => 'Шукаємо камеру через Bluetooth…';
+
+  @override
+  String get bleWake => 'Пробуджуємо камеру…';
+
+  @override
+  String get bleConnect => 'Підключаємося через Bluetooth…';
+
+  @override
+  String get bleStartWifi => 'Вмикаємо Wi-Fi камери…';
+
+  @override
+  String get bleFallback => 'Bluetooth недоступний. Пробуємо Wi-Fi…';
+
+  @override
+  String get bleDenied => 'Камера відхилила код Bluetooth. Знову відскануйте QR-код камери.';
+
+  @override
+  String get bleStandby => 'Перевірте Bluetooth і режим очікування після вимкнення камери або увімкніть Wi-Fi вручну.';
 }

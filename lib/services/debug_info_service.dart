@@ -7,6 +7,7 @@ import '../version.dart';
 import 'app_update_service.dart';
 import 'background_download_service.dart';
 import 'camera_api.dart';
+import 'camera_ble_wake.dart';
 import 'connection_history.dart';
 import 'download_history.dart';
 import 'thumbnail_manager.dart';
@@ -47,6 +48,7 @@ class DebugSnapshot {
 }
 
 class DebugInfoService {
+  static Map<String, String> cameraCapabilities = const {};
   DebugInfoService._();
 
   static const MethodChannel _channel =
@@ -127,6 +129,8 @@ class DebugInfoService {
         'Camera endpoint': baseUrl,
         'Camera IP': cameraIp,
         'Saved cameras': savedCameras,
+        'Bluetooth LE': CameraBleWake.lastAttempt,
+        ...cameraCapabilities,
       }),
       DebugSection('Application state', <String, String>{
         'Background download running': backgroundRunning,
@@ -201,7 +205,7 @@ class DebugInfoService {
     try {
       final status = await BackgroundDownloadService.status();
       return {
-        for (final key in ['running', 'recoverable', 'total', 'done', 'failed', 'error'])
+        for (final key in ['running', 'recoverable', 'total', 'done', 'failed', 'error', 'slot', 'bytes', 'size', 'range'])
           key: _string(status[key]),
       };
     } catch (_) {

@@ -734,4 +734,61 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get helpOnlinePolicy => '打开在线隐私政策';
+
+  @override
+  String get cameraTools => '相机功能';
+
+  @override
+  String get favoriteShots => '收藏';
+
+  @override
+  String get pairedShots => '合并 RAW + JPEG';
+
+  @override
+  String get fileDetails => '文件详情';
+
+  @override
+  String get lockedShots => '已保护';
+
+  @override
+  String get missingCopy => '无下载记录';
+
+  @override
+  String get resultUnknown => '未确认';
+
+  @override
+  String get cardChanged => '请检查相机和 SD 卡并刷新';
+
+  @override
+  String get queueBusy => '请先完成或取消传输';
+
+  @override
+  String get rawFavorites => '下载收藏的 RAW';
+
+  @override
+  String get selectedOnly => '仅删除显示的文件。';
+
+  @override
+  String get shareMarked => '相机已标记';
+
+  @override
+  String get bleSearch => '正在通过蓝牙搜索相机…';
+
+  @override
+  String get bleWake => '正在唤醒相机…';
+
+  @override
+  String get bleConnect => '正在连接蓝牙…';
+
+  @override
+  String get bleStartWifi => '正在开启相机 Wi-Fi…';
+
+  @override
+  String get bleFallback => '蓝牙不可用，正在尝试 Wi-Fi…';
+
+  @override
+  String get bleDenied => '蓝牙验证失败，请重新扫描相机上的二维码。';
+
+  @override
+  String get bleStandby => '请检查相机的蓝牙和关机待机设置，或手动开启相机 Wi-Fi。';
 }

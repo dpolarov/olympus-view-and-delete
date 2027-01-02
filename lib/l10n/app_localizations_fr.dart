@@ -767,4 +767,61 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get helpOnlinePolicy => 'Ouvrir la politique en ligne';
+
+  @override
+  String get cameraTools => 'Fonctions de la caméra';
+
+  @override
+  String get favoriteShots => 'Favoris';
+
+  @override
+  String get pairedShots => 'Grouper RAW + JPEG';
+
+  @override
+  String get fileDetails => 'Détails du fichier';
+
+  @override
+  String get lockedShots => 'Protégés';
+
+  @override
+  String get missingCopy => 'Aucun téléchargement enregistré';
+
+  @override
+  String get resultUnknown => 'Non confirmé';
+
+  @override
+  String get cardChanged => 'Vérifiez la caméra et la carte SD puis actualisez';
+
+  @override
+  String get queueBusy => 'Terminez ou annulez les transferts';
+
+  @override
+  String get rawFavorites => 'Télécharger les RAW favoris';
+
+  @override
+  String get selectedOnly => 'Seuls les fichiers affichés seront supprimés.';
+
+  @override
+  String get shareMarked => 'Marqués sur la caméra';
+
+  @override
+  String get bleSearch => 'Recherche de l’appareil via Bluetooth…';
+
+  @override
+  String get bleWake => 'Réveil de l’appareil…';
+
+  @override
+  String get bleConnect => 'Connexion Bluetooth…';
+
+  @override
+  String get bleStartWifi => 'Activation du Wi-Fi de l’appareil…';
+
+  @override
+  String get bleFallback => 'Bluetooth indisponible. Essai en Wi-Fi…';
+
+  @override
+  String get bleDenied => 'Code Bluetooth refusé. Scannez à nouveau le code QR de l’appareil.';
+
+  @override
+  String get bleStandby => 'Vérifiez le Bluetooth et la veille hors tension ou activez le Wi-Fi de l’appareil manuellement.';
 }

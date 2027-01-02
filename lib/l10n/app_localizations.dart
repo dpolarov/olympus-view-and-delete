@@ -1457,6 +1457,45 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'none'**
   String get diagnosticNone;
+
+  String get cameraTools;
+
+  String get favoriteShots;
+
+  String get pairedShots;
+
+  String get fileDetails;
+
+  String get lockedShots;
+
+  String get missingCopy;
+
+  String get resultUnknown;
+
+  String get cardChanged;
+
+  String get queueBusy;
+
+  String get rawFavorites;
+
+  String get selectedOnly;
+
+  String get shareMarked;
+
+  String get bleSearch;
+
+  String get bleWake;
+
+  String get bleConnect;
+
+  String get bleStartWifi;
+
+  String get bleFallback;
+
+  String get bleDenied;
+
+  String get bleStandby;
+
 }
 
 class _AppLocalizationsDelegate

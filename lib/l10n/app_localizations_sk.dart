@@ -762,4 +762,61 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get helpOnlinePolicy => 'Otvoriť zásady online';
+
+  @override
+  String get cameraTools => 'Funkcie fotoaparátu';
+
+  @override
+  String get favoriteShots => 'Obľúbené';
+
+  @override
+  String get pairedShots => 'Zoskupiť RAW + JPEG';
+
+  @override
+  String get fileDetails => 'Podrobnosti súboru';
+
+  @override
+  String get lockedShots => 'Chránené';
+
+  @override
+  String get missingCopy => 'Bez záznamu o stiahnutí';
+
+  @override
+  String get resultUnknown => 'Nepotvrdené';
+
+  @override
+  String get cardChanged => 'Skontrolujte fotoaparát a SD kartu a obnovte zoznam';
+
+  @override
+  String get queueBusy => 'Najprv dokončite alebo zrušte prenosy';
+
+  @override
+  String get rawFavorites => 'Stiahnuť obľúbené RAW';
+
+  @override
+  String get selectedOnly => 'Odstránia sa len zobrazené súbory.';
+
+  @override
+  String get shareMarked => 'Označené vo fotoaparáte';
+
+  @override
+  String get bleSearch => 'Hľadanie fotoaparátu cez Bluetooth…';
+
+  @override
+  String get bleWake => 'Prebúdzanie fotoaparátu…';
+
+  @override
+  String get bleConnect => 'Pripájanie cez Bluetooth…';
+
+  @override
+  String get bleStartWifi => 'Zapínanie Wi-Fi fotoaparátu…';
+
+  @override
+  String get bleFallback => 'Bluetooth nie je dostupný. Skúšam Wi-Fi…';
+
+  @override
+  String get bleDenied => 'Kód Bluetooth bol odmietnutý. Znova načítajte QR kód fotoaparátu.';
+
+  @override
+  String get bleStandby => 'Skontrolujte Bluetooth a pohotovostný režim pri vypnutí alebo zapnite Wi-Fi fotoaparátu ručne.';
 }

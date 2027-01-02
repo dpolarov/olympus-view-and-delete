@@ -20,6 +20,8 @@ On modern Android versions the app requests Nearby devices / Nearby WiFi access 
 
 Camera WiFi Manager does not use nearby WiFi information to derive, store, or transmit the user's physical location.
 
+For a saved compatible camera, tapping its entry or retrying can use Bluetooth Low Energy to wake it before WiFi import. On Android 12 and newer this uses Nearby devices permissions for Bluetooth scanning and connection. Earlier Android versions use location permission for scanning. The app scans only during the connection attempt, uses the saved Bluetooth name and QR passcode locally to authenticate with the camera, and does not derive location from scan results. Wake diagnostics contain stage names and outcomes, without Bluetooth addresses, names, passcodes or raw packets.
+
 ## Camera and QR scanning
 
 Camera permission is used only to scan a camera QR code containing connection information. QR image input and recognized barcode contents are processed on the device and are not sent by Camera WiFi Manager to the developer.

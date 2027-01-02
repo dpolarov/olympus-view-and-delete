@@ -12,6 +12,7 @@ import 'package:olympus_tg6_manager/constants.dart';
 import 'package:olympus_tg6_manager/screens/photo_preview_screen.dart';
 import 'package:olympus_tg6_manager/services/camera_api.dart';
 import 'package:olympus_tg6_manager/services/download_history.dart';
+import 'package:olympus_tg6_manager/services/gallery_library.dart';
 import 'package:olympus_tg6_manager/services/image_cache.dart';
 import 'package:olympus_tg6_manager/services/preview_download_queue.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
@@ -80,6 +81,7 @@ Future<void> _pumpPreview(
   required CameraApi api,
   http.Client? httpClient,
   PreviewDownloadQueue? downloadQueue,
+  GalleryLibrary? library,
 }) async {
   await tester.pumpWidget(MaterialApp(
     home: PhotoPreviewScreen(
@@ -89,6 +91,8 @@ Future<void> _pumpPreview(
       api: api,
       httpClient: httpClient ?? _makeMockClient(),
       downloadQueue: downloadQueue,
+      library: library,
+      grouped: library != null,
     ),
   ));
   await tester.pump();
@@ -157,6 +161,27 @@ void main() {
     );
     expect(find.text('B.JPG'), findsOneWidget);
     expect(find.text('2/3'), findsOneWidget);
+  });
+
+  testWidgets('a paired preview can star both and download just the RAW', (tester) async {
+    final jpg = _file('A.JPG');
+    final raw = _file('A.ORF');
+    final library = GalleryLibrary()..index([jpg, raw]);
+    final saved = <String>[];
+    final queue = PreviewDownloadQueue(
+      downloadAndSave: (f) async => saved.add(f.filename),
+      onQueueFinished: () async {},
+    );
+    await _pumpPreview(tester, files: [jpg], initialIndex: 0,
+        api: _FakeApi(), library: library, downloadQueue: queue);
+    await tester.tap(find.byTooltip('Favorites'));
+    await _settle(tester);
+    expect(library.starred(raw), isTrue);
+    await tester.tap(find.byTooltip('Download'));
+    await _settle(tester);
+    await tester.tap(find.text('RAW only'));
+    await _settle(tester);
+    expect(saved, ['A.ORF']);
   });
 
   testWidgets('does not mutate caller-supplied file list', (tester) async {

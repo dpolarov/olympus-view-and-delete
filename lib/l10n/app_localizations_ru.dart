@@ -757,4 +757,61 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get helpOnlinePolicy => 'Открыть политику на сайте';
+
+  @override
+  String get cameraTools => 'Возможности камеры';
+
+  @override
+  String get favoriteShots => 'Избранное';
+
+  @override
+  String get pairedShots => 'Объединять RAW + JPEG';
+
+  @override
+  String get fileDetails => 'Сведения о файле';
+
+  @override
+  String get lockedShots => 'Защищено';
+
+  @override
+  String get missingCopy => 'Нет отметки о скачивании';
+
+  @override
+  String get resultUnknown => 'Не подтверждено';
+
+  @override
+  String get cardChanged => 'Проверьте камеру и карту SD, затем обновите список';
+
+  @override
+  String get queueBusy => 'Сначала завершите или отмените загрузки';
+
+  @override
+  String get rawFavorites => 'Скачать RAW из избранного';
+
+  @override
+  String get selectedOnly => 'Удалятся только показанные файлы.';
+
+  @override
+  String get shareMarked => 'Отмечено на камере';
+
+  @override
+  String get bleSearch => 'Ищем камеру по Bluetooth…';
+
+  @override
+  String get bleWake => 'Пробуждаем камеру…';
+
+  @override
+  String get bleConnect => 'Подключаемся по Bluetooth…';
+
+  @override
+  String get bleStartWifi => 'Включаем Wi-Fi камеры…';
+
+  @override
+  String get bleFallback => 'Bluetooth недоступен. Пробуем Wi-Fi…';
+
+  @override
+  String get bleDenied => 'Камера отклонила код Bluetooth. Отсканируйте QR-код камеры заново.';
+
+  @override
+  String get bleStandby => 'Проверьте Bluetooth и режим ожидания при выключенном питании на камере или включите её Wi-Fi вручную.';
 }

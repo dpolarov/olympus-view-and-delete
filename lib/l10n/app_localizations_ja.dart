@@ -737,4 +737,61 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get helpOnlinePolicy => 'オンラインポリシーを開く';
+
+  @override
+  String get cameraTools => 'カメラの機能';
+
+  @override
+  String get favoriteShots => 'お気に入り';
+
+  @override
+  String get pairedShots => 'RAW + JPEGをまとめる';
+
+  @override
+  String get fileDetails => 'ファイル情報';
+
+  @override
+  String get lockedShots => '保護済み';
+
+  @override
+  String get missingCopy => 'ダウンロード記録なし';
+
+  @override
+  String get resultUnknown => '未確認';
+
+  @override
+  String get cardChanged => 'カメラとSDカードを確認して更新してください';
+
+  @override
+  String get queueBusy => '先に転送を完了またはキャンセルしてください';
+
+  @override
+  String get rawFavorites => 'お気に入りのRAWを保存';
+
+  @override
+  String get selectedOnly => '表示されたファイルのみ削除します。';
+
+  @override
+  String get shareMarked => 'カメラで選択済み';
+
+  @override
+  String get bleSearch => 'Bluetooth でカメラを検索中…';
+
+  @override
+  String get bleWake => 'カメラを起動中…';
+
+  @override
+  String get bleConnect => 'Bluetooth で接続中…';
+
+  @override
+  String get bleStartWifi => 'カメラの Wi-Fi を起動中…';
+
+  @override
+  String get bleFallback => 'Bluetooth を利用できません。Wi-Fi で接続します…';
+
+  @override
+  String get bleDenied => 'Bluetooth 認証に失敗しました。カメラの QR コードを再度読み取ってください。';
+
+  @override
+  String get bleStandby => 'カメラの Bluetooth とバックグラウンド通信を確認するか、手動で Wi-Fi をオンにしてください。';
 }

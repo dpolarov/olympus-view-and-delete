@@ -149,7 +149,12 @@ class ThumbnailManager {
       return bytes;
     }
     recordDiagnostic('thumbnail fallback ${Uri.parse(fallbackUrl).path}');
-    return load(fallbackUrl, index, isNeeded: isNeeded);
+    return load(
+      fallbackUrl,
+      index,
+      imagePath: imagePath.startsWith('v2|') ? '$imagePath|fallback' : '',
+      isNeeded: isNeeded,
+    );
   }
 
   /// Request a thumbnail. Returns cached data immediately if available.
@@ -157,14 +162,15 @@ class ThumbnailManager {
   Future<Uint8List?> load(String url, int index, {
     String imagePath = '', bool Function()? isNeeded,
   }) {
-    final cached = _cache.remove(url);
+    final key = _memoryKey(url, imagePath);
+    final cached = _cache.remove(key);
     if (cached != null) {
       _memoryHits++;
       // Re-insert to move to MRU end.
-      _cache[url] = cached;
+      _cache[key] = cached;
       return Future.value(cached);
     }
-    final existing = _inflight[url];
+    final existing = _inflight[key];
     if (existing != null) {
       existing.addConsumer(isNeeded);
       existing.index = index;
@@ -182,7 +188,7 @@ class ThumbnailManager {
       // No imagePath means there is no disk lookup to wait for.
       diskChecked: cacheImagePath.isEmpty,
     )..addConsumer(isNeeded);
-    _inflight[url] = request;
+    _inflight[key] = request;
     _queue.add(request);
 
     // Try disk cache first even while network traffic is paused. This lets
@@ -245,11 +251,11 @@ class ThumbnailManager {
 
     if (cached != null && isCompleteCameraJpeg(cached)) {
       _diskHits++;
-      _putInMemCache(request.url, cached);
+      _putInMemCache(request.key, cached);
       if (!request.completer.isCompleted) request.completer.complete(cached);
       _queue.removeWhere((r) => identical(r, request));
-      if (_inflight[request.url] == request) {
-        _inflight.remove(request.url);
+      if (_inflight[request.key] == request) {
+        _inflight.remove(request.key);
       }
       return;
     }
@@ -270,8 +276,8 @@ class ThumbnailManager {
       if (req.hasConsumers ? !req.isNeeded : _distToVisible(req.index) > 60) {
         _dropped++;
         if (!req.completer.isCompleted) req.completer.complete(null);
-        if (_inflight[req.url] == req) {
-          _inflight.remove(req.url);
+        if (_inflight[req.key] == req) {
+          _inflight.remove(req.key);
         }
         return true;
       }
@@ -378,7 +384,7 @@ class ThumbnailManager {
       if (req.generation != _generation) return;
 
       if (bytes != null) {
-        _putInMemCache(req.url, bytes);
+        _putInMemCache(req.key, bytes);
         if (req.imagePath.isNotEmpty) {
           try {
             // A thumbnail is considered successfully loaded only after its
@@ -405,8 +411,8 @@ class ThumbnailManager {
     } finally {
       _active--;
       if (_active < 0) _active = 0;
-      if (!requeued && _inflight[req.url] == req) {
-        _inflight.remove(req.url);
+      if (!requeued && _inflight[req.key] == req) {
+        _inflight.remove(req.key);
       }
       _processQueue();
     }
@@ -437,7 +443,12 @@ class ThumbnailManager {
   }
 }
 
+String _memoryKey(String url, String path) =>
+    path.startsWith('v2|') ? '$path|$url' : url;
+
 class _Request {
+  String get key => _memoryKey(url, imagePath);
+
   final String url;
   int index;
   final List<bool Function()> _consumers = [];
